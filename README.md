@@ -37,8 +37,8 @@ Kubernetes example: [deploy/kubernetes.yaml](deploy/kubernetes.yaml). Configurat
 
 ## Documentation
 
-- [Brief](docs/BRIEF.md): scope and deferred features
-- [Calculation rules](docs/CALCULATION_RULES.md) with sources and open questions
+- [Brief](docs/BRIEF.md): scope; deferred features and open questions in [GitHub Issues](https://github.com/BlackDark/mahlzeit/issues)
+- [Calculation rules](docs/CALCULATION_RULES.md) with sources
 - [Glossary](GLOSSARY.md), [decisions](docs/adr/)
 
 Not tax advice; confirm the rules with your tax adviser.

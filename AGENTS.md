@@ -13,7 +13,7 @@ Deviations: Go backend (Huma, code-first OpenAPI) + React SPA with a Hey API cli
 
 ## Map
 
-- Read first: [GLOSSARY.md](GLOSSARY.md) (use its English terms in code), [docs/BRIEF.md](docs/BRIEF.md) (scope, deferred items), [docs/CALCULATION_RULES.md](docs/CALCULATION_RULES.md) (rule IDs R1–R8).
+- Read first: [GLOSSARY.md](GLOSSARY.md) (use its English terms in code), [docs/BRIEF.md](docs/BRIEF.md) (scope; deferred items are GitHub issues), [docs/CALCULATION_RULES.md](docs/CALCULATION_RULES.md) (rule IDs R1–R8).
 - `internal/calc`: the only place for tax rules; pure functions, day lines carry rule IDs.
 - `internal/rates/benefit-values.csv`: benefit values per year; a new year is a new row, never code.
 - `internal/holidays`: public holidays per Bundesland.

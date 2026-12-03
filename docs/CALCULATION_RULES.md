@@ -36,8 +36,4 @@ Days: the checked receipts of one date form one meal day (highest receipt by def
 
 ## To verify
 
-- Full texts of BMF 18.01.2019 and BayLfSt 13.05.2026 (S 2334.1.1-43/10 St36); R4 rests on secondary sources.
-- Church-tax rate on the flat tax in Baden-Württemberg (simplified procedure); not needed while the owner proves non-membership.
-- R6/R7 are conservative: the employee's own payment above the allowance does not reduce the taxable part, because supermarket receipts may contain non-meal items. Whether it may (as in R8) is open.
-- Taxable part when the receipt is below the benefit value (R6 caps it at the allowance).
-- Whether several receipts of one day may be combined into one meal (R2); combining is offered with a warning until confirmed.
+Open questions are [GitHub issues labelled `question`](https://github.com/BlackDark/mahlzeit/issues?q=is%3Aissue+is%3Aopen+label%3Aquestion).

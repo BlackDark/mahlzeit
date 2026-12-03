@@ -114,7 +114,7 @@ A copy of the live SQLite file alone is not a backup. Use the built-in command; 
 kubectl exec deploy/mahlzeit -- mahlzeit backup /data/backups/$(date +%F)
 ```
 
-The target must not exist yet. Snapshots on the data volume protect against mistakes, not against losing the volume: back up the volume itself (Longhorn, Velero, k8up, …) as well. A built-in upload to S3 is on the list of deferred work ([BRIEF](BRIEF.md)).
+The target must not exist yet. Snapshots on the data volume protect against mistakes, not against losing the volume: back up the volume itself (Longhorn, Velero, k8up, …) as well. A built-in upload to S3 is deferred ([#86](https://github.com/BlackDark/mahlzeit/issues/86)).
 
 Restore: stop the deployment, replace the contents of `/data` with a backup directory, start it again and check every checksum:
 
