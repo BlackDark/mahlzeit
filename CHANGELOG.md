@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.8.0](https://github.com/BlackDark/mahlzeit/compare/v0.7.1...v0.8.0) (2026-12-03)
+
+
+### Features
+
+* **backup:** rotate snapshots for volume backup hooks ([#98](https://github.com/BlackDark/mahlzeit/issues/98)) ([a383588](https://github.com/BlackDark/mahlzeit/commit/a383588f2e888485af01421ecc0f3ce8a100f664)), closes [#86](https://github.com/BlackDark/mahlzeit/issues/86)
+
+
+### Bug Fixes
+
+* **deps:** update go modules (non-major) ([#74](https://github.com/BlackDark/mahlzeit/issues/74)) ([72f2506](https://github.com/BlackDark/mahlzeit/commit/72f2506adf0e8e0ec51936e486999ac183986bef))
+* **deps:** update go modules (non-major) ([#80](https://github.com/BlackDark/mahlzeit/issues/80)) ([d9bd8e7](https://github.com/BlackDark/mahlzeit/commit/d9bd8e74153f5f0bcebd2dc36d806d6d59bbce3a))
+
+
+### Documentation
+
+* move deferred features and open tax questions to GitHub issues ([#97](https://github.com/BlackDark/mahlzeit/issues/97)) ([d88528f](https://github.com/BlackDark/mahlzeit/commit/d88528fe84a5c7fb8b40f5d4b75f88588a50d016))
+
 ## [0.7.1](https://github.com/BlackDark/mahlzeit/compare/v0.7.0...v0.7.1) (2026-11-20)
 
 
