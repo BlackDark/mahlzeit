@@ -25,13 +25,6 @@ One employee (the managing shareholder), lunch from the supermarket on most work
 - German and English UI (browser language, switchable in the settings; the report stays German), PWA, dark by default (light and system selectable, PDF light), usable from 360 px.
 - Delivery: one OCI image (amd64/arm64, GHCR `ghcr.io/blackdark/mahlzeit`), Kubernetes single replica, SQLite and receipts on one PVC. Receipts included in any archived monthly report cannot be deleted, including after reopening (6-year retention for payroll records). Other receipts can be deleted with confirmation, even after checking; receipt numbers are never reused. `mahlzeit backup DIR` CLI and documented restore.
 
-## Deferred (recorded, not decided)
+## Deferred
 
-- **More than 15 days per month**: optional higher day limit with an Arbeitstage calendar (Urlaub, Krank marked; other days count) as proof.
-- **Backup to S3**: options are cluster volume backups (Longhorn/Velero/k8up), Litestream sidecar, or a built-in scheduled upload of DB snapshot + new files + reports, optionally encrypted. Owner decides later.
-- **Automatic reports**: generate at month start, deliver by mail or S3.
-- **Other meals**: breakfast or dinner instead of lunch (values already stored), see ADR 0002.
-- **Notifications** (low priority): mail-import failures, "month ready to close".
-- **Share target** (Android only; the owner uses iOS).
-- **TypeScript 7.1**: drop the TypeScript 6 codegen package once 7.1 ships its programmatic API and Hey API supports it (2026-10-22: `7.1.0-beta`; also on the agent-presets watch list).
-- **Further employees or companies**: the data model allows them; the UI does not.
+Deferred features are [GitHub issues labelled `enhancement`](https://github.com/BlackDark/mahlzeit/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement).
