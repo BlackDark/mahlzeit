@@ -114,7 +114,19 @@ A copy of the live SQLite file alone is not a backup. Use the built-in command; 
 kubectl exec deploy/mahlzeit -- mahlzeit backup /data/backups/$(date +%F)
 ```
 
-The target must not exist yet. Snapshots on the data volume protect against mistakes, not against losing the volume: back up the volume itself (Longhorn, Velero, k8up, …) as well. A built-in upload to S3 is deferred ([#86](https://github.com/BlackDark/mahlzeit/issues/86)).
+The target must not exist yet. Snapshots on the data volume protect against mistakes, not against losing the volume.
+
+### Off-site (S3)
+
+Mahlzeit has no S3 upload of its own: let your volume backup tool upload the volume, and run `mahlzeit backup --keep N DIR` right before it. That command writes a backup to `DIR/<UTC time>` (e.g. `20261203T020000Z`) and deletes all but the newest `N` such folders; other entries in `DIR` stay. The copy of the live database in the same upload is not consistent, the snapshot folder is. History and retention live in the backup tool, so `--keep 1` is enough.
+
+Velero: [deploy/kubernetes.yaml](../deploy/kubernetes.yaml) carries the pre-backup hook annotations. The image has no shell, so the command is a JSON array; the hook's default timeout of 30 s is raised to 5 min for the file copy. If the hook fails, Velero fails the backup ([backup hooks](https://velero.io/docs/main/backup-hooks/)). Other tools: run the same command from their pre-backup hook, or with Docker from a host cron job before restic or rclone:
+
+```sh
+docker exec mahlzeit mahlzeit backup --keep 1 /data/backups
+```
+
+Each snapshot is a full copy, so the volume needs room for the data twice.
 
 Restore: stop the deployment, replace the contents of `/data` with a backup directory, start it again and check every checksum:
 

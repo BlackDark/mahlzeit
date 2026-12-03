@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
+	"time"
 )
 
 // Backup writes a consistent copy of the database (VACUUM INTO) and the
@@ -30,6 +32,42 @@ func Backup(ctx context.Context, db *sql.DB, dataDir, dest string) error {
 		}
 	}
 	return nil
+}
+
+// rotatedBackupLayout names rotated backups so that name order is time order.
+const rotatedBackupLayout = "20060102T150405Z"
+
+// RotatingBackup writes a backup to parent/<UTC time> and then deletes all
+// but the newest keep rotated backups in parent. Other entries in parent stay.
+func RotatingBackup(ctx context.Context, db *sql.DB, dataDir, parent string, now time.Time, keep int) (string, error) {
+	if keep < 1 {
+		return "", errors.New("keep must be at least 1")
+	}
+	dest := filepath.Join(parent, now.UTC().Format(rotatedBackupLayout))
+	if err := Backup(ctx, db, dataDir, dest); err != nil {
+		return "", err
+	}
+	entries, err := os.ReadDir(parent)
+	if err != nil {
+		return dest, err
+	}
+	for _, name := range staleBackups(entries, keep) {
+		if err := os.RemoveAll(filepath.Join(parent, name)); err != nil {
+			return dest, err
+		}
+	}
+	return dest, nil
+}
+
+func staleBackups(entries []fs.DirEntry, keep int) []string {
+	var names []string
+	for _, e := range entries {
+		if _, err := time.Parse(rotatedBackupLayout, e.Name()); err == nil && e.IsDir() {
+			names = append(names, e.Name())
+		}
+	}
+	slices.Sort(names)
+	return names[:max(len(names)-keep, 0)]
 }
 
 func copyTree(src, dst string) error {

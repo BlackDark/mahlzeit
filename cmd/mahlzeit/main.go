@@ -3,6 +3,8 @@
 //	mahlzeit [serve]      run the server
 //	mahlzeit openapi      print the OpenAPI document
 //	mahlzeit backup DIR   write a consistent backup to DIR
+//	mahlzeit backup --keep N DIR
+//	                      write a backup to DIR/<UTC time>, keep the newest N there
 //	mahlzeit verify       check checksums of receipts and reports
 package main
 
@@ -10,7 +12,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -170,18 +174,15 @@ func printOpenAPI() error {
 // backup writes a consistent SQLite copy (VACUUM INTO) and copies the
 // referenced files. Run it while the server is running or stopped.
 func backup(args []string) error {
-	if len(args) != 1 {
-		return errors.New("usage: mahlzeit backup DIR")
+	const usage = "usage: mahlzeit backup DIR | mahlzeit backup --keep N DIR"
+	flags := flag.NewFlagSet("backup", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	keep := flags.Int("keep", 0, "")
+	if err := flags.Parse(args); err != nil || flags.NArg() != 1 || *keep < 0 {
+		return errors.New(usage)
 	}
 	cfg, err := LoadConfig()
 	if err != nil {
-		return err
-	}
-	dest := args[0]
-	if _, err := os.Stat(filepath.Join(dest, "mahlzeit.db")); err == nil {
-		return fmt.Errorf("%s already contains a backup", dest)
-	}
-	if err := os.MkdirAll(dest, 0o750); err != nil {
 		return err
 	}
 	ctx := context.Background()
@@ -190,7 +191,13 @@ func backup(args []string) error {
 		return err
 	}
 	defer conn.Close()
-	if err := app.Backup(ctx, conn, cfg.DataDir, dest); err != nil {
+	dest := flags.Arg(0)
+	if *keep > 0 {
+		dest, err = app.RotatingBackup(ctx, conn, cfg.DataDir, dest, time.Now(), *keep)
+	} else {
+		err = app.Backup(ctx, conn, cfg.DataDir, dest)
+	}
+	if err != nil {
 		return err
 	}
 	fmt.Println("backup written to", dest)
