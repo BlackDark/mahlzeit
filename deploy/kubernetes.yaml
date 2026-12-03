@@ -34,6 +34,12 @@ spec:
   template:
     metadata:
       labels: { app: mahlzeit }
+      annotations:
+        # Velero runs this before backing up the volume, so the upload holds a
+        # consistent snapshot; see docs/OPERATIONS.md.
+        pre.hook.backup.velero.io/container: mahlzeit
+        pre.hook.backup.velero.io/command: '["/usr/local/bin/mahlzeit", "backup", "--keep", "1", "/data/backups"]'
+        pre.hook.backup.velero.io/timeout: 5m
     spec:
       securityContext:
         runAsNonRoot: true
