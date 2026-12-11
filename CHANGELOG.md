@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/BlackDark/mahlzeit/compare/v0.8.0...v0.8.1) (2026-12-08)
+
+
+### Refactoring
+
+* **deps:** update dependencies (non-major) ([#81](https://github.com/BlackDark/mahlzeit/issues/81)) ([f903ab0](https://github.com/BlackDark/mahlzeit/commit/f903ab0695f12376a83210e37058b574592a9441))
+
 ## [0.8.0](https://github.com/BlackDark/mahlzeit/compare/v0.7.1...v0.8.0) (2026-12-03)
 
 
