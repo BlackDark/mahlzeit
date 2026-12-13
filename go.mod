@@ -12,7 +12,7 @@ require (
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/zitadel/oidc/v3 v3.55.1
 	golang.org/x/net v0.64.0
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	modernc.org/sqlite v1.64.0
 )
 
