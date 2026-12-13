@@ -4,16 +4,16 @@ go 1.27.5
 
 require (
 	github.com/alexedwards/argon2id v1.0.0
-	github.com/anthropics/anthropic-sdk-go/v2 v2.15.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/danielgtaylor/huma/v2 v2.41.0
-	github.com/emersion/go-imap/v2 v2.0.0-beta.9
+	github.com/emersion/go-imap/v2 v2.0.0-beta.10
 	github.com/emersion/go-message v0.18.2
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/pressly/goose/v3 v3.30.2
-	github.com/zitadel/oidc/v3 v3.53.0
+	github.com/zitadel/oidc/v3 v3.55.1
 	golang.org/x/net v0.63.0
 	golang.org/x/text v0.44.0
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
