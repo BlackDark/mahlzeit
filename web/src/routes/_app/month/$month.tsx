@@ -13,6 +13,7 @@ import {
 } from "@/api/gen/@tanstack/react-query.gen";
 import type { Day, Month, Receipt } from "@/api/gen/types.gen";
 import { Money, MonthStatusBadge, PageHeader, Row, taxModelText, warningText } from "@/components/common";
+import { DayMeal } from "@/components/day-meal";
 import { MonthSwitcher } from "@/components/month-switcher";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -121,6 +122,7 @@ function MonthView({ month: mo }: { month: Month }) {
                     editable={open}
                     receipts={receipts.data}
                     busy={choosing}
+                    onSuccess={onSuccess}
                     onChoose={(choice) => {
                       if (choice === "combined") combine.mutate({ body: { date: d.date, combined: true } });
                       else select.mutate({ body: { date: d.date, receiptId: Number(choice) } });
@@ -224,12 +226,14 @@ function DayRow({
   editable,
   receipts,
   busy,
+  onSuccess,
   onChoose,
 }: {
   day: Day;
   editable: boolean;
   receipts: Receipt[] | undefined;
   busy: boolean;
+  onSuccess: (m: Month) => void;
   onChoose: (choice: string) => void;
 }) {
   const ids = [...d.receiptIds, ...d.ignored].sort((a, b) => a - b);
@@ -266,6 +270,7 @@ function DayRow({
               {w === "holiday" && d.holiday ? d.holiday : warningText(w)}
             </span>
           ))}
+        <DayMeal day={d} editable={editable} onSuccess={onSuccess} />
       </div>
       {several || d.selectedReceiptId ? (
         <DayReceiptSelection

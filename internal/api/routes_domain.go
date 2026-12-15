@@ -119,6 +119,11 @@ type selectReceiptBody struct {
 	ReceiptID int64  `json:"receiptId" minimum:"0" doc:"checked receipt of this date; 0 restores automatic highest"`
 }
 
+type mealBody struct {
+	Date string    `json:"date" format:"date"`
+	Meal calc.Meal `json:"meal" enum:"breakfast,lunch,dinner"`
+}
+
 type markBody struct {
 	Date string    `json:"date" format:"date"`
 	Mark calc.Mark `json:"mark" enum:"vacation,sick,off,worked," doc:"empty clears the entry"`
@@ -145,6 +150,10 @@ func (s *Server) registerMonths(api huma.API) {
 	authed(s, api, huma.Operation{OperationID: "selectDayReceipt", Method: http.MethodPost, Path: "/api/days/select", Tags: tags, Summary: "Choose one checked receipt for the day, or restore automatic selection"},
 		func(ctx context.Context, u *app.User, in *body[selectReceiptBody]) (*body[*app.Month], error) {
 			return wrap(s.app.SetSelectedReceipt(ctx, u, in.Body.Date, in.Body.ReceiptID))
+		})
+	authed(s, api, huma.Operation{OperationID: "setDayMeal", Method: http.MethodPost, Path: "/api/days/meal", Tags: tags, Summary: "Set the meal a date's allowance is for"},
+		func(ctx context.Context, u *app.User, in *body[mealBody]) (*body[*app.Month], error) {
+			return wrap(s.app.SetMeal(ctx, u, in.Body.Date, in.Body.Meal))
 		})
 	authed(s, api, huma.Operation{OperationID: "setDayMark", Method: http.MethodPost, Path: "/api/days/mark", Tags: tags, Summary: "Set a date's working-day calendar entry"},
 		func(ctx context.Context, u *app.User, in *body[markBody]) (*body[*app.Month], error) {

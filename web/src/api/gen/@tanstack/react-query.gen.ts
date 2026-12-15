@@ -3,8 +3,8 @@
 import { queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { changePassword, checkConnection, checkReceipt, closeMonth, combineDay, deleteReceipt, getFolderStatus, getImportLog, getMailStatus, getMe, getMonth, getReaderStatus, getReceipt, getReceiptFile, getReceiptPreview, getReportPdf, getSession, getSettings, listMonths, listRates, listReceipts, login, logout, type Options, reopenMonth, retryExtraction, saveSettings, selectDayReceipt, setDayMark, setMonthPaid, setMonthProveDays, setup, uncheckReceipt, updateMe, updateReceipt, uploadReceipt, uploadReceiptData } from '../sdk.gen';
-import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CheckConnectionData, CheckConnectionError, CheckConnectionResponse, CheckReceiptData, CheckReceiptError, CheckReceiptResponse, CloseMonthData, CloseMonthError, CloseMonthResponse, CombineDayData, CombineDayError, CombineDayResponse, DeleteReceiptData, DeleteReceiptError, DeleteReceiptResponse, GetFolderStatusData, GetFolderStatusError, GetFolderStatusResponse, GetImportLogData, GetImportLogError, GetImportLogResponse, GetMailStatusData, GetMailStatusError, GetMailStatusResponse, GetMeData, GetMeError, GetMeResponse, GetMonthData, GetMonthError, GetMonthResponse, GetReaderStatusData, GetReaderStatusError, GetReaderStatusResponse, GetReceiptData, GetReceiptError, GetReceiptFileData, GetReceiptFileError, GetReceiptFileResponse, GetReceiptPreviewData, GetReceiptPreviewError, GetReceiptPreviewResponse, GetReceiptResponse, GetReportPdfData, GetReportPdfError, GetReportPdfResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListMonthsData, ListMonthsError, ListMonthsResponse, ListRatesData, ListRatesError, ListRatesResponse, ListReceiptsData, ListReceiptsError, ListReceiptsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, ReopenMonthData, ReopenMonthError, ReopenMonthResponse, RetryExtractionData, RetryExtractionError, RetryExtractionResponse, SaveSettingsData, SaveSettingsError, SaveSettingsResponse, SelectDayReceiptData, SelectDayReceiptError, SelectDayReceiptResponse, SetDayMarkData, SetDayMarkError, SetDayMarkResponse, SetMonthPaidData, SetMonthPaidError, SetMonthPaidResponse, SetMonthProveDaysData, SetMonthProveDaysError, SetMonthProveDaysResponse, SetupData, SetupError, SetupResponse, UncheckReceiptData, UncheckReceiptError, UncheckReceiptResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateReceiptData, UpdateReceiptError, UpdateReceiptResponse, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataError, UploadReceiptDataResponse, UploadReceiptError, UploadReceiptResponse } from '../types.gen';
+import { changePassword, checkConnection, checkReceipt, closeMonth, combineDay, deleteReceipt, getFolderStatus, getImportLog, getMailStatus, getMe, getMonth, getReaderStatus, getReceipt, getReceiptFile, getReceiptPreview, getReportPdf, getSession, getSettings, listMonths, listRates, listReceipts, login, logout, type Options, reopenMonth, retryExtraction, saveSettings, selectDayReceipt, setDayMark, setDayMeal, setMonthPaid, setMonthProveDays, setup, uncheckReceipt, updateMe, updateReceipt, uploadReceipt, uploadReceiptData } from '../sdk.gen';
+import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CheckConnectionData, CheckConnectionError, CheckConnectionResponse, CheckReceiptData, CheckReceiptError, CheckReceiptResponse, CloseMonthData, CloseMonthError, CloseMonthResponse, CombineDayData, CombineDayError, CombineDayResponse, DeleteReceiptData, DeleteReceiptError, DeleteReceiptResponse, GetFolderStatusData, GetFolderStatusError, GetFolderStatusResponse, GetImportLogData, GetImportLogError, GetImportLogResponse, GetMailStatusData, GetMailStatusError, GetMailStatusResponse, GetMeData, GetMeError, GetMeResponse, GetMonthData, GetMonthError, GetMonthResponse, GetReaderStatusData, GetReaderStatusError, GetReaderStatusResponse, GetReceiptData, GetReceiptError, GetReceiptFileData, GetReceiptFileError, GetReceiptFileResponse, GetReceiptPreviewData, GetReceiptPreviewError, GetReceiptPreviewResponse, GetReceiptResponse, GetReportPdfData, GetReportPdfError, GetReportPdfResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListMonthsData, ListMonthsError, ListMonthsResponse, ListRatesData, ListRatesError, ListRatesResponse, ListReceiptsData, ListReceiptsError, ListReceiptsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, ReopenMonthData, ReopenMonthError, ReopenMonthResponse, RetryExtractionData, RetryExtractionError, RetryExtractionResponse, SaveSettingsData, SaveSettingsError, SaveSettingsResponse, SelectDayReceiptData, SelectDayReceiptError, SelectDayReceiptResponse, SetDayMarkData, SetDayMarkError, SetDayMarkResponse, SetDayMealData, SetDayMealError, SetDayMealResponse, SetMonthPaidData, SetMonthPaidError, SetMonthPaidResponse, SetMonthProveDaysData, SetMonthProveDaysError, SetMonthProveDaysResponse, SetupData, SetupError, SetupResponse, UncheckReceiptData, UncheckReceiptError, UncheckReceiptResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateReceiptData, UpdateReceiptError, UpdateReceiptResponse, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataError, UploadReceiptDataResponse, UploadReceiptError, UploadReceiptResponse } from '../types.gen';
 
 /**
  * Combine the receipts of a date into one meal, or undo it
@@ -30,6 +30,23 @@ export const setDayMarkMutation = (options?: Partial<Options<SetDayMarkData>>): 
     const mutationOptions: UseMutationOptions<SetDayMarkResponse, SetDayMarkError, Options<SetDayMarkData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await setDayMark({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set the meal a date's allowance is for
+ */
+export const setDayMealMutation = (options?: Partial<Options<SetDayMealData>>): UseMutationOptions<SetDayMealResponse, SetDayMealError, Options<SetDayMealData>> => {
+    const mutationOptions: UseMutationOptions<SetDayMealResponse, SetDayMealError, Options<SetDayMealData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setDayMeal({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

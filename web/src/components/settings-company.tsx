@@ -10,7 +10,7 @@ import type { Settings } from "@/api/gen/types.gen";
 import { Money, taxModelText } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/misc";
 import { useSession } from "@/lib/session";
 import { m } from "@/paraglide/messages";
@@ -115,6 +115,17 @@ export function CompanyCard() {
               ))}
             </Select>
           </Field>
+          <label className="flex items-start gap-3 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={form.mealChoice}
+              onChange={(e) => set("mealChoice", e.target.checked)}
+            />
+            <span className="grid gap-0.5">
+              <span className="font-medium">{m.meal_choice()}</span>
+              <span className="text-xs text-muted-foreground">{m.meal_choice_hint()}</span>
+            </span>
+          </label>
           <Field label={m.church_tax()} htmlFor="church">
             <Select
               id="church"

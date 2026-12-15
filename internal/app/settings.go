@@ -18,6 +18,7 @@ type Settings struct {
 	LegalBasis     string `json:"legalBasis" maxLength:"500" doc:"printed on every report, e.g. a shareholder resolution"`
 	EmployeeName   string `json:"employeeName" minLength:"1" maxLength:"200"`
 	TaxModel       string `json:"taxModel" enum:"A,B,C"`
+	MealChoice     bool   `json:"mealChoice" doc:"breakfast or dinner selectable per meal day; otherwise every allowance is for lunch"`
 }
 
 // employeeSettings is what a month's calculation needs.
@@ -30,8 +31,8 @@ func (a *App) loadSettings(ctx context.Context, q interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }, employeeID int64) (*employeeSettings, error) {
 	s := &employeeSettings{EmployeeID: employeeID}
-	err := q.QueryRowContext(ctx, `SELECT c.name, c.address, c.state, c.church_tax_bp, c.legal_basis, e.name, e.tax_model FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?`, employeeID).
-		Scan(&s.CompanyName, &s.CompanyAddress, &s.State, &s.ChurchTaxBP, &s.LegalBasis, &s.EmployeeName, &s.TaxModel)
+	err := q.QueryRowContext(ctx, `SELECT c.name, c.address, c.state, c.church_tax_bp, c.legal_basis, e.name, e.tax_model, e.meal_choice FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?`, employeeID).
+		Scan(&s.CompanyName, &s.CompanyAddress, &s.State, &s.ChurchTaxBP, &s.LegalBasis, &s.EmployeeName, &s.TaxModel, &s.MealChoice)
 	return s, notFound(err)
 }
 
@@ -61,7 +62,7 @@ func (a *App) SaveSettings(ctx context.Context, u *User, in Settings) (*Settings
 			strings.TrimSpace(in.CompanyName), strings.TrimSpace(in.CompanyAddress), in.State, in.ChurchTaxBP, strings.TrimSpace(in.LegalBasis), u.EmployeeID); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE employees SET name = ?, tax_model = ? WHERE id = ?`, strings.TrimSpace(in.EmployeeName), in.TaxModel, u.EmployeeID); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE employees SET name = ?, tax_model = ?, meal_choice = ? WHERE id = ?`, strings.TrimSpace(in.EmployeeName), in.TaxModel, in.MealChoice, u.EmployeeID); err != nil {
 			return err
 		}
 		return a.audit(ctx, tx, u.ID, "settings", u.EmployeeID, "save", "", in)
