@@ -46,7 +46,7 @@ What happened to each incoming file (imported, already there, rejected with reas
 Breakfast, lunch or dinner. The allowance is granted for one meal per working day: lunch, unless the meal choice is switched on in the settings and the employee chooses another meal for the day. Breakfast has a lower benefit value.
 
 **Working day** (Arbeitstag):
-A day the employee worked, including Homeoffice. Within the 15-day simplification it is not proven individually.
+A day the employee worked, including Homeoffice but not business trips (Auswärtstätigkeit). Within the 15-day simplification it is not proven individually.
 
 **Working-day calendar** (Arbeitstage):
 The proof of working days for a month: Monday to Friday except public holidays count, unless marked vacation (Urlaub), sick (Krank) or off (Frei); weekends and holidays count when marked worked (gearbeitet). With it, every meal day on a working day counts and there is no day limit.
