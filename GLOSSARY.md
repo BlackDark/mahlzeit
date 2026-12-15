@@ -68,7 +68,7 @@ A date with at least one checked receipt. Its total is the highest receipt of th
 The employee's choice of which checked receipts form a meal day: automatically use the highest receipt, explicitly choose one receipt, or combine all receipts of that day. Other receipts remain available as evidence.
 
 **Counted day** (angesetzter Tag):
-A meal day that earns an allowance in its month. Above the day limit, the meal days with the highest totals count; the rest are **not counted** (nicht angesetzt).
+A meal day that earns an allowance in its month. Above the day limit, the meal days with the highest allowance count; the rest are **not counted** (nicht angesetzt).
 _Avoid_: counted receipt
 
 **Payout** (Auszahlung):
