@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { receiptPng } from "./helpers";
 
-// Last month always lies completely in the past, so it can be closed.
-const now = new Date();
-const last = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 1, 1));
-const month = last.toISOString().slice(0, 7);
+// A fixed past month: it can be closed and its benefit values never change.
+const month = "2026-06";
 
 test("setup, receipts, check, close month and download the report", async ({ page }) => {
   page.on("dialog", (d) => d.accept());
