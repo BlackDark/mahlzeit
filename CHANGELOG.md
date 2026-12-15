@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/BlackDark/mahlzeit/compare/v0.9.0...v0.10.0) (2026-12-15)
+
+
+### Features
+
+* **web:** show app version link in sidebar footer ([#122](https://github.com/BlackDark/mahlzeit/issues/122)) ([eab1cf3](https://github.com/BlackDark/mahlzeit/commit/eab1cf3432fc7578d883809df6e5924e8d855b96))
+
 ## [0.9.0](https://github.com/BlackDark/mahlzeit/compare/v0.8.0...v0.9.0) (2026-12-15)
 
 
