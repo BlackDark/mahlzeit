@@ -1,6 +1,6 @@
 # Calculation rules
 
-State of research 2026-10-22. Secondary sources only where marked; confirm with a tax adviser before production use.
+State of research 2026-12-16. The BMF letter of 18.01.2019 was read in full; secondary sources only where marked. Confirm with a tax adviser before production use.
 
 ## Values
 
@@ -15,21 +15,30 @@ Later years are added as rows; a missing year blocks the calculation of that yea
 
 | ID | Rule | Basis |
 |---|---|---|
-| R1 | One allowance per working day, for one meal: lunch, or breakfast or dinner when the meal choice is switched on and the day says so. | R 8.1 Abs. 7 Nr. 4 LStR; BMF 18.01.2019 |
-| R2 | Allowance ≤ receipt total and ≤ benefit value + €3.10 (2026 breakfast: €5.47). | BMF 18.01.2019 |
-| R3 | Food bought for eating right away or during the break counts (supermarket purchases included); extra items on a receipt do not harm when the meal part is identifiable. | BMF 18.01.2019; BayLfSt 13.05.2026 (secondary) |
-| R4 | At most 15 allowances per month need no proof of working days; above 15 every day must be a provable working day. With proof chosen for a month, every meal day on a working day counts and no day limit applies: Monday to Friday except public holidays, minus days marked vacation, sick or off, plus weekends and holidays marked worked. The report includes the calendar. | R 8.1 Abs. 7 Nr. 4 LStR (secondary sources) |
-| R5 | Homeoffice days and part-time days under 6 h qualify; a meal right after work counts. | BayLfSt 13.05.2026 (secondary) |
-| R6 | Model A: allowance ≤ receipt total and ≤ benefit value + top-up; taxable part = min(allowance, benefit value), the rest tax-free. The company pays 25 % flat tax on the month's taxable sum, Soli 5.5 % and church tax on that tax (fractions of a cent dropped); no social security. | § 40 Abs. 2 Satz 1 Nr. 1 EStG; § 4 SolZG |
+| R1 | One allowance per working day, for one meal: lunch, or breakfast or dinner when the meal choice is switched on and the day says so. One per day is stricter than the BMF letter, which allows one per working day and meal (Tz. 5). | R 8.1 Abs. 7 Nr. 4 LStR; BMF 18.01.2019 Tz. 1 a, b |
+| R2 | Allowance ≤ receipt total and ≤ benefit value + €3.10 (2026 breakfast: €5.47). | BMF 18.01.2019 Tz. 1 c, d |
+| R3 | Food bought for eating right away or during the break counts (supermarket purchases included); extra items on a receipt do not harm when the meal part is identifiable. Parts of one meal may come from several shops, so their receipts may be combined; food bought in advance for other days does not count. | BMF 18.01.2019 Tz. 1 a, 4, 5; BayLfSt 13.05.2026 Tz. 2.2, 3.1 |
+| R4 | At most 15 allowances per month (all meals together) need no proof of working days, provided business trips average at most three days per month over the year; otherwise every day must be a provable working day. Sick days, vacation and, in the first three months of an assignment, business trips never count. With proof chosen for a month, every meal day on a working day counts and no day limit applies: Monday to Friday except public holidays, minus days marked vacation, sick or off, plus weekends and holidays marked worked. Business trips are marked off. The report includes the calendar. | R 8.1 Abs. 7 Nr. 4 Buchst. a LStR; BMF 18.01.2019 Tz. 1 |
+| R5 | Homeoffice days and days of up to 6 h qualify; a meal right after work counts. | BMF 18.01.2019 Tz. 3; meal after work: BayLfSt 13.05.2026 (secondary) |
+| R6 | Model A: allowance ≤ receipt total and ≤ benefit value + top-up; taxable part = min(allowance, benefit value), the rest tax-free. A receipt below the benefit value is therefore taxable in full, never above the allowance. The company pays 25 % flat tax on the month's taxable sum, Soli 5.5 % and church tax on that tax (fractions of a cent dropped); no social security. | § 40 Abs. 2 Satz 1 Nr. 1 EStG; BMF 18.01.2019 Tz. 2; R 8.1 Abs. 7 Nr. 4 Buchst. b LStR; § 4 SolZG |
 | R7 | Model B: parts as in R6, the taxable part taxed individually through payroll. | § 8 Abs. 2 EStG |
 | R8 | Model C: allowance ≤ min(receipt total, top-up); the employee's own share (receipt − allowance) reduces the benefit value; taxable = min(allowance, benefit value − own share), taxed through payroll. Receipt ≥ benefit value + allowance → nothing taxable. | R 8.1 Abs. 7 Nr. 4 LStR |
 
 "Benefit value" in R2 and R6–R8 is the value of the day's meal.
 
+R6 and R7 tax more than required: the LStR deduct the employee's own payment for the meal from the benefit value (H 8.1 (7) LStH, Essenmarken example 3: meal €13, voucher €7.67, own payment €5.33, nothing taxable), and the BMF letter applies Buchst. b to allowances as well. Using it needs a receipt total that contains only the meal; see [#93](https://github.com/BlackDark/mahlzeit/issues/93).
+
+Church tax on the flat tax, simplified procedure: 4.5 % in Baden-Württemberg, 4.0 % from 2028. The rate is a setting, not part of the rules.
+
 Days: the checked receipts of one date form one meal day (highest receipt by default, one explicitly selected receipt, or all of them when combined); above the day limit the days with the highest allowance count (without proven working days); ties go to the smaller taxable part, then the higher receipt total, then the earlier date. R4 limits how many days count, not which. Receipt selection changes only which receipt total is used; allowance caps, tax models and the day limit remain the same. Selecting one receipt, automatic selection and combining are mutually exclusive. Unchecking, deleting or moving the selected receipt to another date restores automatic selection for its old date. Closed reports retain their frozen choice and amounts.
 
 ## Sources
 
+- [BMF 18.01.2019, IV C 5 - S 2334/08/10006-01 (full text)](https://betriebs-berater.ruw.de/news/media/2/BMF-Schreiben-12191.pdf)
+- [BayLfSt 13.05.2026, S 2334.1.1-43/10 St36 (full text, NWB)](https://datenbank.nwb.de/Dokument/1101855/)
+- [R 8.1 (7) LStR 2026](https://www.steuerschroeder.de/steuergesetze/lstr/8.1.7)
+- [H 8.1 (7) LStH 2026, examples (NWB)](https://datenbank.nwb.de/Dokument/1077333_8___1___7___/)
+- [Haufe: Kirchensteuerbeschlüsse Baden-Württemberg 2026](https://www.haufe.de/steuern/finanzverwaltung/kirchensteuerbeschluesse-im-land-baden-wuerttemberg_164_692186.html)
 - [lohn-info.de: Sachbezug Verpflegung](https://lohn-info.de/sachbezug_verpflegung.html)
 - [Haufe: Essenszuschuss](https://www.haufe.de/id/beitrag/essenszuschuss-HI521011.html)
 - [IWW: Spielregeln für Essensgutscheine (BMF 18.01.2019)](https://www.iww.de/lgp/lohnsteuer/sachbezuege-die-neuen-spielregeln-fuer-die-nutzung-von-papiermaessigen-und-digitalen-essensgutscheinen-f119261)

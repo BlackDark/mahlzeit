@@ -130,7 +130,7 @@ export function CompanyCard() {
             <Select
               id="church"
               value={churchProof ? "proof" : "simplified"}
-              onChange={(e) => set("churchTaxBp", e.target.value === "proof" ? 0 : 550)}
+              onChange={(e) => set("churchTaxBp", e.target.value === "proof" ? 0 : 450)}
             >
               <option value="proof">{m.church_tax_proof()}</option>
               <option value="simplified">{m.church_tax_simplified()}</option>
