@@ -119,7 +119,7 @@ func Compute(in Input) Result {
 		res.Calendar = calendar(in.Month, in.Marks, in.Holidays)
 		countWorking(res.Days, res.Calendar)
 	} else {
-		countBest(res.Days, res.DayLimit)
+		countBest(res.Days, res.DayLimit, in.Model, in.Values)
 	}
 	if in.Values != nil {
 		for i := range res.Days {
@@ -192,15 +192,22 @@ func dayWarnings(date string, holidays map[string]string) []string {
 	return w
 }
 
-// countBest marks the limit days with the highest totals as counted (R4);
-// ties go to the earlier date.
-func countBest(days []Day, limit int) {
+// countBest marks the limit days with the highest allowance as counted (R4);
+// ties go to the smaller taxable part, the higher total, the earlier date.
+func countBest(days []Day, limit int, model TaxModel, v *rates.Values) {
+	ranked := slices.Clone(days)
+	if v != nil {
+		for i := range ranked {
+			ranked[i].Allowance, ranked[i].Taxable = amounts(ranked[i], model, *v)
+		}
+	}
 	order := make([]int, len(days))
 	for i := range order {
 		order[i] = i
 	}
 	slices.SortStableFunc(order, func(a, b int) int {
-		return cmp.Or(cmp.Compare(days[b].Total, days[a].Total), cmp.Compare(days[a].Date, days[b].Date))
+		x, y := ranked[a], ranked[b]
+		return cmp.Or(cmp.Compare(y.Allowance, x.Allowance), cmp.Compare(x.Taxable, y.Taxable), cmp.Compare(y.Total, x.Total), cmp.Compare(x.Date, y.Date))
 	})
 	for rank, i := range order {
 		if rank < limit {
@@ -212,27 +219,27 @@ func countBest(days []Day, limit int) {
 	}
 }
 
-// split computes allowance, tax-free and taxable part of a counted day.
-func split(d *Day, model TaxModel, v rates.Values) {
+// amounts returns the day's allowance and its taxable part.
+func amounts(d Day, model TaxModel, v rates.Values) (allowance, taxable money.Cents) {
 	value := benefitValue(d.Meal, v)
-	switch model {
-	case ModelTaxFree:
+	if model == ModelTaxFree {
 		// R8: the employee's own share covers the benefit value as far as it goes.
-		d.Allowance = min(d.Total, v.TopUp)
-		own := d.Total - d.Allowance
-		d.Taxable = min(d.Allowance, max(0, value-own))
-		d.Rules = append(d.Rules, "R2", "R8")
-	default:
-		// R6/R7: up to the benefit value taxable, the top-up above it tax-free.
-		d.Allowance = min(d.Total, value+v.TopUp)
-		d.Taxable = min(d.Allowance, value)
-		rule := "R6"
-		if model == ModelIndividual {
-			rule = "R7"
-		}
-		d.Rules = append(d.Rules, "R2", rule)
+		allowance = min(d.Total, v.TopUp)
+		own := d.Total - allowance
+		return allowance, min(allowance, max(0, value-own))
 	}
+	// R6/R7: up to the benefit value taxable, the top-up above it tax-free.
+	allowance = min(d.Total, value+v.TopUp)
+	return allowance, min(allowance, value)
+}
+
+var modelRule = map[TaxModel]string{ModelFlat: "R6", ModelIndividual: "R7", ModelTaxFree: "R8"}
+
+// split sets allowance, tax-free and taxable part of a counted day.
+func split(d *Day, model TaxModel, v rates.Values) {
+	d.Allowance, d.Taxable = amounts(*d, model, v)
 	d.TaxFree = d.Allowance - d.Taxable
+	d.Rules = append(d.Rules, "R2", modelRule[model])
 }
 
 func sum(days []Day, model TaxModel, churchBP int64) Totals {

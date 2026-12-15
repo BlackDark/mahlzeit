@@ -170,3 +170,54 @@ func TestMissingSelectedReceiptFallsBackToHighest(t *testing.T) {
 		t.Fatalf("ineligible choice: %+v", d)
 	}
 }
+
+func TestDayLimitKeepsBestPayout(t *testing.T) {
+	compute := func(model TaxModel, meals map[string]Meal, totals ...money.Cents) []bool {
+		var rs []Receipt
+		for i, total := range totals {
+			rs = append(rs, Receipt{ID: int64(i + 1), Date: fmt.Sprintf("2026-10-%02d", i+5), Total: total})
+		}
+		var counted []bool
+		for _, d := range Compute(Input{Month: "2026-10", Model: model, DayLimit: 1, Values: v2026, Meals: meals, Receipts: rs}).Days {
+			counted = append(counted, d.Counted)
+		}
+		return counted
+	}
+	firstIsBreakfast := map[string]Meal{"2026-10-05": Breakfast}
+	for _, tt := range []struct {
+		name   string
+		model  TaxModel
+		meals  map[string]Meal
+		totals []money.Cents
+		want   []bool
+	}{
+		{"lunch pays more than a dearer breakfast", ModelFlat, firstIsBreakfast, []money.Cents{900, 800}, []bool{false, true}},
+		{"equal payout: less taxable", ModelFlat, firstIsBreakfast, []money.Cents{547, 547}, []bool{true, false}},
+		{"lunches: higher receipt", ModelFlat, nil, []money.Cents{800, 900}, []bool{false, true}},
+		{"lunches in model C: higher receipt", ModelTaxFree, nil, []money.Cents{400, 500}, []bool{false, true}},
+		{"all equal: earlier date", ModelFlat, nil, []money.Cents{900, 900}, []bool{true, false}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := compute(tt.model, tt.meals, tt.totals...); !slices.Equal(got, tt.want) {
+				t.Errorf("counted = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// Ranking by payout must pick the same days as ranking by receipt total
+// as long as every day has the same benefit value.
+func TestLunchOnlyRankingFollowsReceiptTotals(t *testing.T) {
+	totals := []money.Cents{100, 250, 310, 311, 400, 457, 458, 600, 766, 767, 768, 900, 1500}
+	for _, model := range []TaxModel{ModelFlat, ModelIndividual, ModelTaxFree} {
+		for _, a := range totals {
+			for _, b := range totals {
+				rs := []Receipt{{ID: 1, Date: "2026-10-05", Total: a}, {ID: 2, Date: "2026-10-06", Total: b}}
+				days := Compute(Input{Month: "2026-10", Model: model, DayLimit: 1, Values: v2026, Receipts: rs}).Days
+				if wantFirst := a >= b; days[0].Counted != wantFirst {
+					t.Errorf("model %s, %d and %d: first counted = %v", model, a, b, days[0].Counted)
+				}
+			}
+		}
+	}
+}

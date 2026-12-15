@@ -26,7 +26,7 @@ Later years are added as rows; a missing year blocks the calculation of that yea
 
 "Benefit value" in R2 and R6–R8 is the value of the day's meal.
 
-Days: the checked receipts of one date form one meal day (highest receipt by default, one explicitly selected receipt, or all of them when combined); above the day limit the days with the highest totals count, ties to the earlier date (without proven working days). Receipt selection changes only which receipt total is used; allowance caps, tax models and the day limit remain the same. Selecting one receipt, automatic selection and combining are mutually exclusive. Unchecking, deleting or moving the selected receipt to another date restores automatic selection for its old date. Closed reports retain their frozen choice and amounts.
+Days: the checked receipts of one date form one meal day (highest receipt by default, one explicitly selected receipt, or all of them when combined); above the day limit the days with the highest allowance count (without proven working days); ties go to the smaller taxable part, then the higher receipt total, then the earlier date. R4 limits how many days count, not which. Receipt selection changes only which receipt total is used; allowance caps, tax models and the day limit remain the same. Selecting one receipt, automatic selection and combining are mutually exclusive. Unchecking, deleting or moving the selected receipt to another date restores automatic selection for its old date. Closed reports retain their frozen choice and amounts.
 
 ## Sources
 
