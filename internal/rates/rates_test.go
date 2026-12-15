@@ -7,9 +7,15 @@ func TestEmbeddedTable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, ok := tab[2026]
-	if !ok || v.Lunch != 457 || v.Breakfast != 237 || v.TopUp != 310 {
-		t.Fatalf("2026 = %+v", v)
+	for _, want := range []Values{
+		{Year: 2026, Breakfast: 237, Lunch: 457, Dinner: 457, TopUp: 310},
+		{Year: 2027, Breakfast: 243, Lunch: 470, Dinner: 470, TopUp: 310},
+	} {
+		got := tab[want.Year]
+		got.Source = ""
+		if got != want {
+			t.Errorf("%d = %+v, want %+v", want.Year, got, want)
+		}
 	}
 }
 

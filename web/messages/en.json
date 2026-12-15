@@ -143,7 +143,7 @@
   "state_hint": "For public holidays.",
   "employee_name": "Employee name",
   "tax_model": "Tax model",
-  "tax_model_hint": "A: at most €7.67 per day, the company pays flat-rate tax on the benefit value (Sachbezugswert).",
+  "tax_model_hint": "A: at most the benefit value (Sachbezugswert) plus €3.10 per day, the company pays flat-rate tax on the benefit value.",
   "tax_model_a": "A · flat-rate tax paid by the company",
   "tax_model_b": "B · taxed through payroll",
   "tax_model_c": "C · tax-free top-up only (€3.10)",

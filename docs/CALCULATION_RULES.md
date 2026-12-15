@@ -7,6 +7,7 @@ State of research 2026-10-22. Secondary sources only where marked; confirm with 
 | Year | Breakfast | Lunch / dinner | Tax-free top-up | Max per day (lunch) | Source |
 |---|---|---|---|---|---|
 | 2026 | €2.37 | €4.57 | €3.10 | €7.67 | 16. SvEV-Änderungsverordnung, BGBl. 29.12.2025 (€71 / €137 per month) |
+| 2027 | €2.43 | €4.70 | €3.10 | €7.80 | 17. SvEV-Änderungsverordnung, BGBl. 2026 I Nr. 324, 29.10.2026 (€73 / €141 per month; secondary: NWB) |
 
 Later years are added as rows; a missing year blocks the calculation of that year.
 
@@ -32,6 +33,7 @@ Days: the checked receipts of one date form one meal day (highest receipt by def
 - [IWW: Spielregeln für Essensgutscheine (BMF 18.01.2019)](https://www.iww.de/lgp/lohnsteuer/sachbezuege-die-neuen-spielregeln-fuer-die-nutzung-von-papiermaessigen-und-digitalen-essensgutscheinen-f119261)
 - [IWW/WVV: Zuschuss zu Mahlzeiten](https://www.iww.de/wvv/steuergestaltung/lohnabrechnung-zuschuss-zu-mahlzeiten-und-essensmarken-die-neuen-spielregeln-kennen-und-umsetzen-f119716)
 - [lohnsteuer-kompakt: Menüschecks 2026 (BayLfSt 13.05.2026)](https://redaktion.lohnsteuer-kompakt.de/menueschecks-und-essenszuschuesse-wichtige-fragen-fuer-2026/)
+- [NWB: Sachbezugswerte 2027 (17. SvEV-Änderungsverordnung)](https://datenbank.nwb.de/Dokument/1103700/)
 - [Haufe: Gestellung arbeitstäglicher Mahlzeiten](https://www.haufe.de/steuern/finanzverwaltung/gestellung-arbeitstaeglicher-mahlzeiten-durch-den-arbeitgeber_164_698648.html)
 
 ## To verify
