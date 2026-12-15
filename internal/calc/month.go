@@ -52,6 +52,8 @@ type Input struct {
 	Receipts    []Receipt
 	Selected    map[string]int64  // date → explicitly selected receipt; 0 means automatic
 	Combined    map[string]bool   // dates whose receipts are combined into one meal
+	ProveDays   bool              // the calendar proves working days: no day limit (R4)
+	Marks       map[string]Mark   // working-day calendar entries
 	Holidays    map[string]string // date → name, for the company's state
 	ChurchTaxBP int64             // church tax on the flat tax; 0 with proof of non-membership
 }
@@ -69,37 +71,40 @@ type Day struct {
 	TaxFree           money.Cents `json:"taxFree"`
 	Taxable           money.Cents `json:"taxable"`
 	Rules             []string    `json:"rules"`
-	Warnings          []string    `json:"warnings" doc:"weekend, holiday, several_receipts, over_limit"`
+	Warnings          []string    `json:"warnings" doc:"weekend, holiday, several_receipts, over_limit, not_working_day"`
 	Holiday           string      `json:"holiday,omitempty"`
 }
 
 // Totals sum the counted days.
 type Totals struct {
-	Days       int         `json:"days"`
-	Receipts   money.Cents `json:"receipts" doc:"sum of the counted days' receipt totals"`
-	Allowance  money.Cents `json:"allowance" doc:"payout to the employee"`
-	TaxFree    money.Cents `json:"taxFree"`
-	Taxable    money.Cents `json:"taxable"`
-	FlatTax    money.Cents `json:"flatTax" doc:"model A: 25 % wage tax paid by the company"`
-	Soli       money.Cents `json:"soli"`
-	ChurchTax  money.Cents `json:"churchTax"`
-	CompanyTax money.Cents `json:"companyTax" doc:"flat tax + Soli + church tax"`
+	Days        int         `json:"days"`
+	WorkingDays int         `json:"workingDays" doc:"working days in the calendar; 0 without proof"`
+	Receipts    money.Cents `json:"receipts" doc:"sum of the counted days' receipt totals"`
+	Allowance   money.Cents `json:"allowance" doc:"payout to the employee"`
+	TaxFree     money.Cents `json:"taxFree"`
+	Taxable     money.Cents `json:"taxable"`
+	FlatTax     money.Cents `json:"flatTax" doc:"model A: 25 % wage tax paid by the company"`
+	Soli        money.Cents `json:"soli"`
+	ChurchTax   money.Cents `json:"churchTax"`
+	CompanyTax  money.Cents `json:"companyTax" doc:"flat tax + Soli + church tax"`
 }
 
 // Result is a computed month.
 type Result struct {
-	Month    string        `json:"month"`
-	Model    TaxModel      `json:"model"`
-	DayLimit int           `json:"dayLimit"`
-	Values   *rates.Values `json:"values,omitempty"`
-	Days     []Day         `json:"days"`
-	Totals   Totals        `json:"totals"`
-	Blockers []string      `json:"blockers" doc:"values_missing"`
+	Month     string        `json:"month"`
+	Model     TaxModel      `json:"model"`
+	DayLimit  int           `json:"dayLimit" doc:"0 when working days are proven"`
+	ProveDays bool          `json:"proveDays"`
+	Calendar  []CalendarDay `json:"calendar,omitempty" doc:"only when working days are proven"`
+	Values    *rates.Values `json:"values,omitempty"`
+	Days      []Day         `json:"days"`
+	Totals    Totals        `json:"totals"`
+	Blockers  []string      `json:"blockers" doc:"values_missing"`
 }
 
 // Compute calculates a month. Receipts outside the month are ignored.
 func Compute(in Input) Result {
-	res := Result{Month: in.Month, Model: in.Model, DayLimit: in.DayLimit, Values: in.Values, Days: []Day{}, Blockers: []string{}}
+	res := Result{Month: in.Month, Model: in.Model, DayLimit: in.DayLimit, ProveDays: in.ProveDays, Values: in.Values, Days: []Day{}, Blockers: []string{}}
 	if res.DayLimit <= 0 {
 		res.DayLimit = DefaultDayLimit
 	}
@@ -107,7 +112,13 @@ func Compute(in Input) Result {
 		res.Blockers = append(res.Blockers, "values_missing")
 	}
 	res.Days = mealDays(in)
-	countBest(res.Days, res.DayLimit)
+	if in.ProveDays {
+		res.DayLimit = 0
+		res.Calendar = calendar(in.Month, in.Marks, in.Holidays)
+		countWorking(res.Days, res.Calendar)
+	} else {
+		countBest(res.Days, res.DayLimit)
+	}
 	if in.Values != nil {
 		for i := range res.Days {
 			if res.Days[i].Counted {
@@ -116,6 +127,7 @@ func Compute(in Input) Result {
 		}
 	}
 	res.Totals = sum(res.Days, in.Model, in.ChurchTaxBP)
+	res.Totals.WorkingDays = workingDays(res.Calendar)
 	return res
 }
 
@@ -168,7 +180,7 @@ func mealDays(in Input) []Day {
 
 func dayWarnings(date string, holidays map[string]string) []string {
 	w := []string{}
-	if t, err := time.Parse(time.DateOnly, date); err == nil && (t.Weekday() == time.Saturday || t.Weekday() == time.Sunday) {
+	if t, err := time.Parse(time.DateOnly, date); err == nil && isWeekend(t) {
 		w = append(w, "weekend")
 	}
 	if _, ok := holidays[date]; ok {

@@ -29,7 +29,8 @@ function Start() {
   const mo = monthQ.data;
   const pending = pendingQ.data ?? [];
   const t = mo?.result.totals;
-  const limit = mo?.result.dayLimit ?? 15;
+  const proven = mo?.result.proveDays ?? false;
+  const limit = (proven ? t?.workingDays : mo?.result.dayLimit) ?? 15;
   const days = t?.days ?? 0;
 
   return (
@@ -48,12 +49,16 @@ function Start() {
               <>
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-semibold tabular">{days}</span>
-                  <span className="text-muted-foreground">{m.start_of_days({ limit: String(limit) })}</span>
+                  <span className="text-muted-foreground">
+                    {proven
+                      ? m.start_of_working_days({ count: String(limit) })
+                      : m.start_of_days({ limit: String(limit) })}
+                  </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
                   <div
                     className="h-full bg-primary"
-                    style={{ width: `${Math.min(100, (days / limit) * 100)}%` }}
+                    style={{ width: `${Math.min(100, (days / Math.max(1, limit)) * 100)}%` }}
                   />
                 </div>
                 <Row label={m.payout()} strong>

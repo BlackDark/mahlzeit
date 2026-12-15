@@ -2,8 +2,8 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckConnectionData, CheckConnectionErrors, CheckConnectionResponses, CheckReceiptData, CheckReceiptErrors, CheckReceiptResponses, CloseMonthData, CloseMonthErrors, CloseMonthResponses, CombineDayData, CombineDayErrors, CombineDayResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, GetFolderStatusData, GetFolderStatusErrors, GetFolderStatusResponses, GetImportLogData, GetImportLogErrors, GetImportLogResponses, GetMailStatusData, GetMailStatusErrors, GetMailStatusResponses, GetMeData, GetMeErrors, GetMeResponses, GetMonthData, GetMonthErrors, GetMonthResponses, GetReaderStatusData, GetReaderStatusErrors, GetReaderStatusResponses, GetReceiptData, GetReceiptErrors, GetReceiptFileData, GetReceiptFileErrors, GetReceiptFileResponses, GetReceiptPreviewData, GetReceiptPreviewErrors, GetReceiptPreviewResponses, GetReceiptResponses, GetReportPdfData, GetReportPdfErrors, GetReportPdfResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListMonthsData, ListMonthsErrors, ListMonthsResponses, ListRatesData, ListRatesErrors, ListRatesResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, ReopenMonthData, ReopenMonthErrors, ReopenMonthResponses, RetryExtractionData, RetryExtractionErrors, RetryExtractionResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, SelectDayReceiptData, SelectDayReceiptErrors, SelectDayReceiptResponses, SetMonthPaidData, SetMonthPaidErrors, SetMonthPaidResponses, SetupData, SetupErrors, SetupResponses, UncheckReceiptData, UncheckReceiptErrors, UncheckReceiptResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptResponses, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataErrors, UploadReceiptDataResponses, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
-import { zChangePasswordResponse, zCheckConnectionResponse, zCheckReceiptResponse, zCloseMonthResponse, zCombineDayResponse, zDeleteReceiptResponse, zGetFolderStatusResponse, zGetImportLogResponse, zGetMailStatusResponse, zGetMeResponse, zGetMonthResponse, zGetReaderStatusResponse, zGetReceiptFileResponse, zGetReceiptPreviewResponse, zGetReceiptResponse, zGetReportPdfResponse, zGetSessionResponse, zGetSettingsResponse, zListMonthsResponse, zListRatesResponse, zListReceiptsResponse, zLoginResponse, zLogoutResponse, zReopenMonthResponse, zRetryExtractionResponse, zSaveSettingsResponse, zSelectDayReceiptResponse, zSetMonthPaidResponse, zSetupResponse, zUncheckReceiptResponse, zUpdateMeResponse, zUpdateReceiptResponse, zUploadReceiptDataResponse, zUploadReceiptResponse } from './zod.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckConnectionData, CheckConnectionErrors, CheckConnectionResponses, CheckReceiptData, CheckReceiptErrors, CheckReceiptResponses, CloseMonthData, CloseMonthErrors, CloseMonthResponses, CombineDayData, CombineDayErrors, CombineDayResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, GetFolderStatusData, GetFolderStatusErrors, GetFolderStatusResponses, GetImportLogData, GetImportLogErrors, GetImportLogResponses, GetMailStatusData, GetMailStatusErrors, GetMailStatusResponses, GetMeData, GetMeErrors, GetMeResponses, GetMonthData, GetMonthErrors, GetMonthResponses, GetReaderStatusData, GetReaderStatusErrors, GetReaderStatusResponses, GetReceiptData, GetReceiptErrors, GetReceiptFileData, GetReceiptFileErrors, GetReceiptFileResponses, GetReceiptPreviewData, GetReceiptPreviewErrors, GetReceiptPreviewResponses, GetReceiptResponses, GetReportPdfData, GetReportPdfErrors, GetReportPdfResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListMonthsData, ListMonthsErrors, ListMonthsResponses, ListRatesData, ListRatesErrors, ListRatesResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, ReopenMonthData, ReopenMonthErrors, ReopenMonthResponses, RetryExtractionData, RetryExtractionErrors, RetryExtractionResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, SelectDayReceiptData, SelectDayReceiptErrors, SelectDayReceiptResponses, SetDayMarkData, SetDayMarkErrors, SetDayMarkResponses, SetMonthPaidData, SetMonthPaidErrors, SetMonthPaidResponses, SetMonthProveDaysData, SetMonthProveDaysErrors, SetMonthProveDaysResponses, SetupData, SetupErrors, SetupResponses, UncheckReceiptData, UncheckReceiptErrors, UncheckReceiptResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptResponses, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataErrors, UploadReceiptDataResponses, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
+import { zChangePasswordResponse, zCheckConnectionResponse, zCheckReceiptResponse, zCloseMonthResponse, zCombineDayResponse, zDeleteReceiptResponse, zGetFolderStatusResponse, zGetImportLogResponse, zGetMailStatusResponse, zGetMeResponse, zGetMonthResponse, zGetReaderStatusResponse, zGetReceiptFileResponse, zGetReceiptPreviewResponse, zGetReceiptResponse, zGetReportPdfResponse, zGetSessionResponse, zGetSettingsResponse, zListMonthsResponse, zListRatesResponse, zListReceiptsResponse, zLoginResponse, zLogoutResponse, zReopenMonthResponse, zRetryExtractionResponse, zSaveSettingsResponse, zSelectDayReceiptResponse, zSetDayMarkResponse, zSetMonthPaidResponse, zSetMonthProveDaysResponse, zSetupResponse, zUncheckReceiptResponse, zUpdateMeResponse, zUpdateReceiptResponse, zUploadReceiptDataResponse, zUploadReceiptResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -30,6 +30,24 @@ export const combineDay = <ThrowOnError extends boolean = false>(options: Option
             type: 'apiKey'
         }],
     url: '/api/days/combine',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set a date's working-day calendar entry
+ */
+export const setDayMark = <ThrowOnError extends boolean = false>(options: Options<SetDayMarkData, ThrowOnError>): RequestResult<SetDayMarkResponses, SetDayMarkErrors, ThrowOnError> => (options.client ?? client).post<SetDayMarkResponses, SetDayMarkErrors, ThrowOnError>({
+    responseValidator: async (data) => await zSetDayMarkResponse.parseAsync(data),
+    security: [{
+            in: 'cookie',
+            name: 'mahlzeit_session',
+            type: 'apiKey'
+        }],
+    url: '/api/days/mark',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -204,6 +222,24 @@ export const setMonthPaid = <ThrowOnError extends boolean = false>(options: Opti
             type: 'apiKey'
         }],
     url: '/api/months/{month}/paid',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Switch the month between the 15-day limit and proven working days
+ */
+export const setMonthProveDays = <ThrowOnError extends boolean = false>(options: Options<SetMonthProveDaysData, ThrowOnError>): RequestResult<SetMonthProveDaysResponses, SetMonthProveDaysErrors, ThrowOnError> => (options.client ?? client).post<SetMonthProveDaysResponses, SetMonthProveDaysErrors, ThrowOnError>({
+    responseValidator: async (data) => await zSetMonthProveDaysResponse.parseAsync(data),
+    security: [{
+            in: 'cookie',
+            name: 'mahlzeit_session',
+            type: 'apiKey'
+        }],
+    url: '/api/months/{month}/prove-days',
     ...options,
     headers: {
         'Content-Type': 'application/json',
