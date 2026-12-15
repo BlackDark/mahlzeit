@@ -33,6 +33,11 @@ export const zDay = z.object({
     date: z.string(),
     holiday: z.string().optional(),
     ignored: z.array(z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' })),
+    meal: z.enum([
+        'breakfast',
+        'lunch',
+        'dinner'
+    ]).optional(),
     receiptIds: z.array(z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' })),
     rules: z.array(z.string()),
     selectedReceiptId: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
@@ -125,6 +130,15 @@ export const zMarkBody = z.object({
         'off',
         'worked',
         ''
+    ])
+});
+
+export const zMealBody = z.object({
+    date: z.iso.date(),
+    meal: z.enum([
+        'breakfast',
+        'lunch',
+        'dinner'
     ])
 });
 
@@ -236,6 +250,7 @@ export const zSettings = z.object({
     companyName: z.string().max(200),
     employeeName: z.string().min(1).max(200),
     legalBasis: z.string().max(500),
+    mealChoice: z.boolean(),
     state: z.enum([
         'BW',
         'BY',
@@ -354,6 +369,13 @@ export const zSetDayMarkBody = zMarkBody;
  * OK
  */
 export const zSetDayMarkResponse = zMonth;
+
+export const zSetDayMealBody = zMealBody;
+
+/**
+ * OK
+ */
+export const zSetDayMealResponse = zMonth;
 
 export const zSelectDayReceiptBody = zSelectReceiptBody;
 

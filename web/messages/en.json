@@ -305,5 +305,13 @@
   "warning_not_working_day": "Not a working day, not counted",
   "working_days_count": "{days} of {working} working days",
   "start_of_working_days": "of {count} working days",
-  "err_day_mark": "The calendar entry is invalid."
+  "err_day_mark": "The calendar entry is invalid.",
+  "meal_breakfast": "Breakfast",
+  "meal_lunch": "Lunch",
+  "meal_dinner": "Dinner",
+  "meal_on": "Meal on {date}",
+  "meal_choice": "Choose the meal per day",
+  "meal_choice_hint": "Breakfast or dinner instead of lunch can be chosen per meal day; breakfast has a lower benefit value. Check with your tax adviser first. Unticked, open months always use lunch.",
+  "err_day_meal": "The meal is invalid.",
+  "err_day_meal_choice_off": "The meal choice is switched off in the settings."
 }

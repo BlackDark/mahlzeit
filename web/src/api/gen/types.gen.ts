@@ -39,6 +39,10 @@ export type Day = {
      */
     ignored: Array<number>;
     /**
+     * missing in reports frozen before meals existed: lunch
+     */
+    meal?: 'breakfast' | 'lunch' | 'dinner';
+    /**
      * receipts making up the day's total
      */
     receiptIds: Array<number>;
@@ -174,6 +178,11 @@ export type MarkBody = {
      * empty clears the entry
      */
     mark: 'vacation' | 'sick' | 'off' | 'worked' | '';
+};
+
+export type MealBody = {
+    date: string;
+    meal: 'breakfast' | 'lunch' | 'dinner';
 };
 
 export type Month = {
@@ -359,6 +368,10 @@ export type Settings = {
      */
     legalBasis: string;
     /**
+     * breakfast or dinner selectable per meal day; otherwise every allowance is for lunch
+     */
+    mealChoice: boolean;
+    /**
      * Bundesland for public holidays
      */
     state: 'BW' | 'BY' | 'BE' | 'BB' | 'HB' | 'HH' | 'HE' | 'MV' | 'NI' | 'NW' | 'RP' | 'SL' | 'SN' | 'ST' | 'SH' | 'TH';
@@ -471,6 +484,31 @@ export type SetDayMarkResponses = {
 };
 
 export type SetDayMarkResponse = SetDayMarkResponses[keyof SetDayMarkResponses];
+
+export type SetDayMealData = {
+    body: MealBody;
+    path?: never;
+    query?: never;
+    url: '/api/days/meal';
+};
+
+export type SetDayMealErrors = {
+    /**
+     * Error
+     */
+    default: ErrorModel;
+};
+
+export type SetDayMealError = SetDayMealErrors[keyof SetDayMealErrors];
+
+export type SetDayMealResponses = {
+    /**
+     * OK
+     */
+    200: Month;
+};
+
+export type SetDayMealResponse = SetDayMealResponses[keyof SetDayMealResponses];
 
 export type SelectDayReceiptData = {
     body: SelectReceiptBody;

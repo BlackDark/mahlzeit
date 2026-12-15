@@ -98,6 +98,15 @@
             },
             "type": "array"
           },
+          "meal": {
+            "description": "missing in reports frozen before meals existed: lunch",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ],
+            "type": "string"
+          },
           "receiptIds": {
             "description": "receipts making up the day's total",
             "items": {
@@ -438,6 +447,28 @@
         "required": [
           "date",
           "mark"
+        ],
+        "type": "object"
+      },
+      "MealBody": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "meal"
         ],
         "type": "object"
       },
@@ -972,6 +1003,10 @@
             "maxLength": 500,
             "type": "string"
           },
+          "mealChoice": {
+            "description": "breakfast or dinner selectable per meal day; otherwise every allowance is for lunch",
+            "type": "boolean"
+          },
           "state": {
             "description": "Bundesland for public holidays",
             "enum": [
@@ -1010,7 +1045,8 @@
           "churchTaxBp",
           "legalBasis",
           "employeeName",
-          "taxModel"
+          "taxModel",
+          "mealChoice"
         ],
         "type": "object"
       },
@@ -1291,6 +1327,52 @@
           }
         ],
         "summary": "Set a date's working-day calendar entry",
+        "tags": [
+          "months"
+        ]
+      }
+    },
+    "/api/days/meal": {
+      "post": {
+        "operationId": "setDayMeal",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Month"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set the meal a date's allowance is for",
         "tags": [
           "months"
         ]

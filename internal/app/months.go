@@ -87,6 +87,11 @@ func (a *App) compute(ctx context.Context, q querier, s *employeeSettings, month
 	if err := loadWorkingDayProof(ctx, q, s.EmployeeID, &in); err != nil {
 		return calc.Result{}, err
 	}
+	if s.MealChoice {
+		if in.Meals, err = loadMeals(ctx, q, s.EmployeeID, month); err != nil {
+			return calc.Result{}, err
+		}
+	}
 	return calc.Compute(in), nil
 }
 

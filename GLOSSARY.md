@@ -43,7 +43,7 @@ What happened to each incoming file (imported, already there, rejected with reas
 ### Calculation
 
 **Meal** (Mahlzeit):
-Breakfast, lunch or dinner. The allowance is granted for one meal per working day; lunch is the default.
+Breakfast, lunch or dinner. The allowance is granted for one meal per working day: lunch, unless the meal choice is switched on in the settings and the employee chooses another meal for the day. Breakfast has a lower benefit value.
 
 **Working day** (Arbeitstag):
 A day the employee worked, including Homeoffice. Within the 15-day simplification it is not proven individually.

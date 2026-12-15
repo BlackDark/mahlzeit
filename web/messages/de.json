@@ -305,5 +305,13 @@
   "warning_not_working_day": "Kein Arbeitstag, nicht angesetzt",
   "working_days_count": "{days} von {working} Arbeitstagen",
   "start_of_working_days": "von {count} Arbeitstagen",
-  "err_day_mark": "Der Kalendereintrag ist ungültig."
+  "err_day_mark": "Der Kalendereintrag ist ungültig.",
+  "meal_breakfast": "Frühstück",
+  "meal_lunch": "Mittagessen",
+  "meal_dinner": "Abendessen",
+  "meal_on": "Mahlzeit am {date}",
+  "meal_choice": "Mahlzeit je Tag wählen",
+  "meal_choice_hint": "Frühstück oder Abendessen statt Mittagessen je Essenstag wählbar; Frühstück hat einen niedrigeren Sachbezugswert. Vorher mit dem Steuerberater klären. Ohne Häkchen gilt in offenen Monaten immer Mittagessen.",
+  "err_day_meal": "Die Mahlzeit ist ungültig.",
+  "err_day_meal_choice_off": "Die Mahlzeitenwahl ist in den Einstellungen ausgeschaltet."
 }
