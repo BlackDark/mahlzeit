@@ -290,5 +290,20 @@
   "err_data_extra_number_invalid": "Eine Zahl in „extra“ ist zu groß oder zu klein.",
   "err_data_entry_too_large": "Der Eintrag ist zu groß (höchstens {limitKb} KB).",
   "received_from_data": "Aus einer Datendatei erstellt",
-  "open_data_record": "Datensatz öffnen"
+  "open_data_record": "Datensatz öffnen",
+  "prove_days": "Arbeitstage nachweisen",
+  "prove_days_hint": "Statt der 15-Tage-Grenze zählt jeder Belegtag an einem Arbeitstag. Urlaub, Krankheit und freie Tage im Kalender erfassen.",
+  "working_days_title": "Arbeitstage ({count})",
+  "working_days_hint": "Tippen: Werktage wechseln zwischen Arbeitstag, Urlaub, Krank und Frei; Wochenenden und Feiertage zwischen frei und gearbeitet.",
+  "working_days_frozen": "Mit dem Monat abgeschlossen.",
+  "mark_working": "Arbeitstag",
+  "mark_vacation": "Urlaub",
+  "mark_sick": "Krank",
+  "mark_off": "Frei",
+  "mark_worked": "gearbeitet",
+  "mark_free": "frei",
+  "warning_not_working_day": "Kein Arbeitstag, nicht angesetzt",
+  "working_days_count": "{days} von {working} Arbeitstagen",
+  "start_of_working_days": "von {count} Arbeitstagen",
+  "err_day_mark": "Der Kalendereintrag ist ungültig."
 }

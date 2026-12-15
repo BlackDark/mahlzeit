@@ -9,6 +9,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/blackdark/mahlzeit/internal/app"
+	"github.com/blackdark/mahlzeit/internal/calc"
 )
 
 type receiptListQuery struct {
@@ -118,6 +119,15 @@ type selectReceiptBody struct {
 	ReceiptID int64  `json:"receiptId" minimum:"0" doc:"checked receipt of this date; 0 restores automatic highest"`
 }
 
+type markBody struct {
+	Date string    `json:"date" format:"date"`
+	Mark calc.Mark `json:"mark" enum:"vacation,sick,off,worked," doc:"empty clears the entry"`
+}
+
+type proveBody struct {
+	Prove bool `json:"prove"`
+}
+
 func (s *Server) registerMonths(api huma.API) {
 	tags := []string{"months"}
 	authed(s, api, huma.Operation{OperationID: "listMonths", Method: http.MethodGet, Path: "/api/months", Tags: tags},
@@ -135,6 +145,14 @@ func (s *Server) registerMonths(api huma.API) {
 	authed(s, api, huma.Operation{OperationID: "selectDayReceipt", Method: http.MethodPost, Path: "/api/days/select", Tags: tags, Summary: "Choose one checked receipt for the day, or restore automatic selection"},
 		func(ctx context.Context, u *app.User, in *body[selectReceiptBody]) (*body[*app.Month], error) {
 			return wrap(s.app.SetSelectedReceipt(ctx, u, in.Body.Date, in.Body.ReceiptID))
+		})
+	authed(s, api, huma.Operation{OperationID: "setDayMark", Method: http.MethodPost, Path: "/api/days/mark", Tags: tags, Summary: "Set a date's working-day calendar entry"},
+		func(ctx context.Context, u *app.User, in *body[markBody]) (*body[*app.Month], error) {
+			return wrap(s.app.SetMark(ctx, u, in.Body.Date, in.Body.Mark))
+		})
+	authed(s, api, huma.Operation{OperationID: "setMonthProveDays", Method: http.MethodPost, Path: "/api/months/{month}/prove-days", Tags: tags, Summary: "Switch the month between the 15-day limit and proven working days"},
+		func(ctx context.Context, u *app.User, in *monthBody[proveBody]) (*body[*app.Month], error) {
+			return wrap(s.app.SetProveDays(ctx, u, in.Month, in.Body.Prove))
 		})
 	authed(s, api, huma.Operation{OperationID: "closeMonth", Method: http.MethodPost, Path: "/api/months/{month}/close", Tags: tags, Summary: "Freeze the month and generate the next report version"},
 		func(ctx context.Context, u *app.User, in *monthIn) (*body[*app.Month], error) {
