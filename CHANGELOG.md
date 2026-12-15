@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.9.0](https://github.com/BlackDark/mahlzeit/compare/v0.8.0...v0.9.0) (2026-12-15)
+
+
+### Features
+
+* add the 2027 meal benefit values ([#117](https://github.com/BlackDark/mahlzeit/issues/117)) ([5dee634](https://github.com/BlackDark/mahlzeit/commit/5dee634ea91cdfd3fda0bb2da5b73c0aadb2a0dd))
+* choose breakfast or dinner per meal day as an opt-in ([bd73a08](https://github.com/BlackDark/mahlzeit/commit/bd73a08a27dc72dc9f307301cbb0f231a328484c)), closes [#85](https://github.com/BlackDark/mahlzeit/issues/85)
+* prove working days to count more than 15 days ([#118](https://github.com/BlackDark/mahlzeit/issues/118)) ([0f0a541](https://github.com/BlackDark/mahlzeit/commit/0f0a5415f3356e5ad34763df0f0bfb9d05eaa04c)), closes [#84](https://github.com/BlackDark/mahlzeit/issues/84)
+* rank days above the limit by allowance ([da24645](https://github.com/BlackDark/mahlzeit/commit/da2464580ee6300145148059b0fc663f97b1f4d8))
+
+
+### Bug Fixes
+
+* **deps:** update go modules (non-major) ([#110](https://github.com/BlackDark/mahlzeit/issues/110)) ([23a173d](https://github.com/BlackDark/mahlzeit/commit/23a173d3d6e5d6994e4fb10bb623ecbb5d3c2799))
+* **deps:** update module golang.org/x/net to v0.64.0 [security] ([8dc5786](https://github.com/BlackDark/mahlzeit/commit/8dc57862886816d2effc9d68ac2d1133e87de8d7))
+* **deps:** update module golang.org/x/net to v0.64.0 [security] ([0bb0467](https://github.com/BlackDark/mahlzeit/commit/0bb0467289612ddce1187eaa053494d57b223272))
+* **deps:** update module golang.org/x/net to v0.65.0 ([#113](https://github.com/BlackDark/mahlzeit/issues/113)) ([57ac00f](https://github.com/BlackDark/mahlzeit/commit/57ac00f3e7d2bbd9b34bda771fd431bceae6171a))
+* **deps:** update module golang.org/x/text to v0.45.0 ([#111](https://github.com/BlackDark/mahlzeit/issues/111)) ([82f245f](https://github.com/BlackDark/mahlzeit/commit/82f245f680fe35fa60f2cd32eb85945413f892e9))
+* settle open tax questions from the BMF letter ([#121](https://github.com/BlackDark/mahlzeit/issues/121)) ([797f6c7](https://github.com/BlackDark/mahlzeit/commit/797f6c7a7401fddf936f3f5bf6858063e42b8ea7)), closes [#92](https://github.com/BlackDark/mahlzeit/issues/92) [#94](https://github.com/BlackDark/mahlzeit/issues/94) [#95](https://github.com/BlackDark/mahlzeit/issues/95) [#96](https://github.com/BlackDark/mahlzeit/issues/96) [#93](https://github.com/BlackDark/mahlzeit/issues/93)
+
+
+### Refactoring
+
+* **deps:** update dependencies (non-major) ([#104](https://github.com/BlackDark/mahlzeit/issues/104)) ([c96b672](https://github.com/BlackDark/mahlzeit/commit/c96b672aa186fee502ee2fac74d9cfe8fcd45e07))
+* **deps:** update dependencies (non-major) ([#81](https://github.com/BlackDark/mahlzeit/issues/81)) ([f903ab0](https://github.com/BlackDark/mahlzeit/commit/f903ab0695f12376a83210e37058b574592a9441))
+
 ## [0.8.0](https://github.com/BlackDark/mahlzeit/compare/v0.7.1...v0.8.0) (2026-12-03)
 
 
