@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { FileTextIcon } from "lucide-react";
 import { listMonthsOptions } from "@/api/gen/@tanstack/react-query.gen";
 import { Money, MonthStatusBadge, PageHeader } from "@/components/common";
+import { HoverHint } from "@/components/explain";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
 import { errorText } from "@/lib/api";
@@ -43,15 +44,19 @@ function Reports() {
                 <ul className="flex flex-wrap gap-2">
                   {mo.reports.map((r) => (
                     <li key={r.id}>
-                      <a
-                        href={`/api/reports/${r.id}/pdf`}
-                        download
-                        title={r.reopenReason || undefined}
-                        className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs hover:bg-accent"
-                      >
-                        <FileTextIcon className="size-3.5" />
-                        {m.report_version({ version: String(r.version), date: formatDate(r.createdAt) })}
-                      </a>
+                      <HoverHint
+                        content={r.reopenReason}
+                        trigger={
+                          <a
+                            href={`/api/reports/${r.id}/pdf`}
+                            download
+                            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs hover:bg-accent"
+                          >
+                            <FileTextIcon className="size-3.5" />
+                            {m.report_version({ version: String(r.version), date: formatDate(r.createdAt) })}
+                          </a>
+                        }
+                      />
                     </li>
                   ))}
                 </ul>
