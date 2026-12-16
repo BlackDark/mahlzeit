@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/BlackDark/mahlzeit/compare/v0.10.0...v0.11.0) (2026-12-16)
+
+
+### Features
+
+* deduct the employee's own payment from the taxable part ([#124](https://github.com/BlackDark/mahlzeit/issues/124)) ([3e045d8](https://github.com/BlackDark/mahlzeit/commit/3e045d86814a0f2faecbe1d27867f5a304940036)), closes [#93](https://github.com/BlackDark/mahlzeit/issues/93)
+
 ## [0.10.0](https://github.com/BlackDark/mahlzeit/compare/v0.9.0...v0.10.0) (2026-12-15)
 
 
