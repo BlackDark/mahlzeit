@@ -1,4 +1,4 @@
-// Package export renders claim PDFs with Typst and builds the evidence ZIP.
+// Package export renders the monthly report and receipt previews with Typst.
 package export
 
 import (
@@ -18,16 +18,32 @@ import (
 type Typst struct {
 	Bin     string
 	FontDir string
-	Timeout time.Duration
 }
 
-// Compile compiles main.typ in dir to out. format is "pdf" or "png".
-func (t *Typst) Compile(ctx context.Context, dir, main, out, format string, ppi int) error {
-	timeout := t.Timeout
-	if timeout == 0 {
-		timeout = 60 * time.Second
+const compileTimeout = 60 * time.Second
+
+// render compiles main.typ among files and returns the output: the whole
+// document as "pdf", or its first page as "png" at ppi.
+func (t *Typst) render(ctx context.Context, files map[string][]byte, format string, ppi int) ([]byte, error) {
+	dir, err := os.MkdirTemp("", "typst-*")
+	if err != nil {
+		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer os.RemoveAll(dir)
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), content, 0o600); err != nil {
+			return nil, err
+		}
+	}
+	out := filepath.Join(dir, "out."+format)
+	if err := t.compile(ctx, dir, out, format, ppi); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(out)
+}
+
+func (t *Typst) compile(ctx context.Context, dir, out, format string, ppi int) error {
+	ctx, cancel := context.WithTimeout(ctx, compileTimeout)
 	defer cancel()
 	args := []string{"compile", "--root", dir, "--format", format}
 	if t.FontDir != "" {
@@ -36,7 +52,7 @@ func (t *Typst) Compile(ctx context.Context, dir, main, out, format string, ppi 
 	if format == "png" {
 		args = append(args, "--ppi", strconv.Itoa(ppi), "--pages", "1")
 	}
-	args = append(args, filepath.Join(dir, main), out)
+	args = append(args, filepath.Join(dir, "main.typ"), out)
 	cmd := exec.CommandContext(ctx, t.Bin, args...)
 	cmd.Env = []string{"TYPST_PACKAGE_PATH=" + filepath.Join(dir, ".no-packages"), "HOME=" + dir}
 	var stderr bytes.Buffer
@@ -60,21 +76,10 @@ var pageHint = regexp.MustCompile(`only has (\d+) page`)
 // PDFInfo probes a PDF with Typst: it returns the page count or an error
 // for encrypted, malformed or unsupported files.
 func (t *Typst) PDFInfo(ctx context.Context, pdf []byte) (int, error) {
-	dir, err := os.MkdirTemp("", "probe-*")
-	if err != nil {
-		return 0, err
-	}
-	defer os.RemoveAll(dir)
-	if err := os.WriteFile(filepath.Join(dir, "in.pdf"), pdf, 0o600); err != nil {
-		return 0, err
-	}
-	src := "#set page(width: auto, height: auto, margin: 0pt)\n#image(\"in.pdf\", page: 100000)\n"
-	if err := os.WriteFile(filepath.Join(dir, "main.typ"), []byte(src), 0o600); err != nil {
-		return 0, err
-	}
-	err = t.Compile(ctx, dir, "main.typ", filepath.Join(dir, "out.pdf"), "pdf", 0)
-	var ce *CompileError
-	if errors.As(err, &ce) {
+	const beyondLastPage = 100000
+	src := fmt.Sprintf("#set page(width: auto, height: auto, margin: 0pt)\n#image(\"in.pdf\", page: %d)\n", beyondLastPage)
+	_, err := t.render(ctx, map[string][]byte{"in.pdf": pdf, "main.typ": []byte(src)}, "pdf", 0)
+	if ce, ok := errors.AsType[*CompileError](err); ok {
 		if m := pageHint.FindStringSubmatch(ce.Output); m != nil {
 			return strconv.Atoi(m[1])
 		}
@@ -83,57 +88,32 @@ func (t *Typst) PDFInfo(ctx context.Context, pdf []byte) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	return 100000, nil
+	return beyondLastPage, nil
 }
 
 // Preview renders the first page of an image or PDF as a PNG of the given
 // width in points. Rendering strips metadata such as EXIF/GPS.
 func (t *Typst) Preview(ctx context.Context, file []byte, ext string, widthPt int) ([]byte, error) {
-	dir, err := os.MkdirTemp("", "preview-*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(dir)
+	return t.renderFile(ctx, file, ext, widthPt, 96)
+}
+
+func (t *Typst) renderFile(ctx context.Context, file []byte, ext string, widthPt, ppi int) ([]byte, error) {
 	name := "in" + ext
-	if err := os.WriteFile(filepath.Join(dir, name), file, 0o600); err != nil {
-		return nil, err
-	}
 	page := ""
 	if ext == ".pdf" {
 		page = ", page: 1"
 	}
 	src := fmt.Sprintf("#set page(width: auto, height: auto, margin: 0pt)\n#image(%q, width: %dpt%s)\n", name, widthPt, page)
-	if err := os.WriteFile(filepath.Join(dir, "main.typ"), []byte(src), 0o600); err != nil {
-		return nil, err
-	}
-	out := filepath.Join(dir, "out.png")
-	if err := t.Compile(ctx, dir, "main.typ", out, "png", 96); err != nil {
-		return nil, err
-	}
-	return os.ReadFile(out)
+	return t.render(ctx, map[string][]byte{name: file, "main.typ": []byte(src)}, "png", ppi)
 }
 
 // DataReceiptPreview renders the data receipt page of a canonical record as
 // a PNG of the given width in points.
 func (t *Typst) DataReceiptPreview(ctx context.Context, record []byte, widthPt int) ([]byte, error) {
-	dir, err := os.MkdirTemp("", "preview-*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(dir)
 	tpl, err := templates.ReadFile("templates/datareceipt.typ")
 	if err != nil {
 		return nil, err
 	}
 	src := fmt.Sprintf("#import \"datareceipt.typ\": data-receipt\n#set page(width: %dpt, height: auto, margin: 10pt)\n#set text(font: \"Inter\", lang: \"de\")\n#data-receipt(json(\"in.json\"))\n", widthPt)
-	for name, content := range map[string][]byte{"datareceipt.typ": tpl, "in.json": record, "main.typ": []byte(src)} {
-		if err := os.WriteFile(filepath.Join(dir, name), content, 0o600); err != nil {
-			return nil, err
-		}
-	}
-	out := filepath.Join(dir, "out.png")
-	if err := t.Compile(ctx, dir, "main.typ", out, "png", 96); err != nil {
-		return nil, err
-	}
-	return os.ReadFile(out)
+	return t.render(ctx, map[string][]byte{"datareceipt.typ": tpl, "in.json": record, "main.typ": []byte(src)}, "png", 96)
 }
