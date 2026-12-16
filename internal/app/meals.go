@@ -7,24 +7,6 @@ import (
 	"github.com/blackdark/mahlzeit/internal/calc"
 )
 
-func loadMeals(ctx context.Context, q querier, employeeID int64, month string) (map[string]calc.Meal, error) {
-	rows, err := q.QueryContext(ctx, `SELECT date, meal FROM day_meals WHERE employee_id = ? AND date LIKE ?`, employeeID, month+"-%")
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	meals := map[string]calc.Meal{}
-	for rows.Next() {
-		var date string
-		var meal calc.Meal
-		if err := rows.Scan(&date, &meal); err != nil {
-			return nil, err
-		}
-		meals[date] = meal
-	}
-	return meals, rows.Err()
-}
-
 // SetMeal sets the meal a date's allowance is for; lunch is the default.
 func (a *App) SetMeal(ctx context.Context, u *User, date string, meal calc.Meal) (*Month, error) {
 	if err := validDate(date); err != nil {

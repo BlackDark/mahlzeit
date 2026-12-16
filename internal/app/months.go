@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -45,11 +46,6 @@ type MonthSummary struct {
 	Reports []ReportRef `json:"reports"`
 }
 
-type querier interface {
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}
-
 func validMonth(m string) error {
 	if _, err := time.Parse("2006-01", m); err != nil || len(m) != 7 {
 		return Invalid("month.invalid", "the month must be YYYY-MM")
@@ -59,26 +55,17 @@ func validMonth(m string) error {
 
 // compute runs the calculation for an open month from the stored data.
 func (a *App) compute(ctx context.Context, q querier, s *employeeSettings, month string) (calc.Result, error) {
-	in := calc.Input{Month: month, Model: calc.TaxModel(s.TaxModel), DayLimit: calc.DefaultDayLimit, Combined: map[string]bool{}, DeductOwnShare: s.DeductOwnShare, ChurchTaxBP: s.ChurchTaxBP}
+	in := calc.Input{Month: month, Model: calc.TaxModel(s.TaxModel), DayLimit: calc.DefaultDayLimit, DeductOwnShare: s.DeductOwnShare, ChurchTaxBP: s.ChurchTaxBP}
 	year, _ := strconv.Atoi(month[:4])
 	if v, ok := a.Rates[year]; ok {
 		in.Values = &v
 	}
 	in.Holidays = holidays.Year(s.State, year)
-	rows, err := q.QueryContext(ctx, `SELECT id, date, coalesce(meal_price, total) FROM receipts WHERE employee_id = ? AND status = 'checked' AND date LIKE ?`, s.EmployeeID, month+"-%")
-	if err != nil {
-		return calc.Result{}, err
-	}
-	for rows.Next() {
-		var r calc.Receipt
-		if err := rows.Scan(&r.ID, &r.Date, &r.Total); err != nil {
-			rows.Close()
-			return calc.Result{}, err
-		}
-		in.Receipts = append(in.Receipts, r)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
+	var err error
+	if in.Receipts, err = queryAll(ctx, q, func(rows *sql.Rows) (r calc.Receipt, err error) {
+		err = rows.Scan(&r.ID, &r.Date, &r.Total)
+		return r, err
+	}, `SELECT id, date, coalesce(meal_price, total) FROM receipts WHERE employee_id = ? AND status = 'checked' AND date LIKE ?`, s.EmployeeID, month+"-%"); err != nil {
 		return calc.Result{}, err
 	}
 	if err := loadDayChoices(ctx, q, s.EmployeeID, &in); err != nil {
@@ -88,28 +75,18 @@ func (a *App) compute(ctx context.Context, q querier, s *employeeSettings, month
 		return calc.Result{}, err
 	}
 	if s.MealChoice {
-		if in.Meals, err = loadMeals(ctx, q, s.EmployeeID, month); err != nil {
+		if in.Meals, err = queryDays[calc.Meal](ctx, q, `SELECT date, meal FROM day_meals WHERE employee_id = ? AND date LIKE ?`, s.EmployeeID, month); err != nil {
 			return calc.Result{}, err
 		}
 	}
 	return calc.Compute(in), nil
 }
 
-func (a *App) reportRefs(ctx context.Context, q querier, monthID int64) ([]ReportRef, error) {
-	out := []ReportRef{}
-	rows, err := q.QueryContext(ctx, `SELECT id, version, payout, reopen_reason, created_at FROM reports WHERE month_id = ? ORDER BY version DESC`, monthID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var r ReportRef
-		if err := rows.Scan(&r.ID, &r.Version, &r.Payout, &r.ReopenReason, &r.CreatedAt); err != nil {
-			return nil, err
-		}
-		out = append(out, r)
-	}
-	return out, rows.Err()
+func reportRefs(ctx context.Context, q querier, monthID int64) ([]ReportRef, error) {
+	return queryAll(ctx, q, func(rows *sql.Rows) (r ReportRef, err error) {
+		err = rows.Scan(&r.ID, &r.Version, &r.Payout, &r.ReopenReason, &r.CreatedAt)
+		return r, err
+	}, `SELECT id, version, payout, reopen_reason, created_at FROM reports WHERE month_id = ? ORDER BY version DESC`, monthID)
 }
 
 // GetMonth returns a month with its calculation and what blocks closing it.
@@ -130,7 +107,7 @@ func (a *App) loadMonth(ctx context.Context, q querier, u *User, month string) (
 	}
 	m.PaidOn = paid.String
 	if id != 0 {
-		if m.Reports, err = a.reportRefs(ctx, q, id); err != nil {
+		if m.Reports, err = reportRefs(ctx, q, id); err != nil {
 			return nil, err
 		}
 	}
@@ -195,22 +172,15 @@ func (a *App) SetCombined(ctx context.Context, u *User, date string, combined bo
 
 // ListMonths returns every month that has receipts or a report, newest first.
 func (a *App) ListMonths(ctx context.Context, u *User) ([]MonthSummary, error) {
-	rows, err := a.DB.QueryContext(ctx, `SELECT month FROM (
+	months, err := queryAll(ctx, a.DB, func(rows *sql.Rows) (month string, err error) {
+		err = rows.Scan(&month)
+		return month, err
+	}, `SELECT month FROM (
 		SELECT DISTINCT substr(date, 1, 7) AS month FROM receipts WHERE employee_id = ? AND date IS NOT NULL
 		UNION SELECT month FROM months WHERE employee_id = ?) ORDER BY month DESC`, u.EmployeeID, u.EmployeeID)
 	if err != nil {
 		return nil, err
 	}
-	var months []string
-	for rows.Next() {
-		var m string
-		if err := rows.Scan(&m); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		months = append(months, m)
-	}
-	rows.Close()
 	out := []MonthSummary{}
 	for _, month := range months {
 		m, err := a.loadMonth(ctx, a.DB, u, month)
@@ -252,7 +222,7 @@ func (a *App) CloseMonth(ctx context.Context, u *User, month string) (*Month, er
 			return err
 		}
 		var sum string
-		pdfKey, sum, _, err = a.Files.Put("exports", ".pdf", strings.NewReader(string(pdf)), 1<<30)
+		pdfKey, sum, _, err = a.Files.Put("exports", ".pdf", bytes.NewReader(pdf), 1<<30)
 		if err != nil {
 			return err
 		}

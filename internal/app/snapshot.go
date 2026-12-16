@@ -15,7 +15,7 @@ func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *
 		Version: version, Month: m.Month, ReopenReason: m.ReopenReason,
 		GeneratedAt:  a.now().In(berlin).Format("02.01.2006 15:04"),
 		Company:      export.SnapshotCompany{Name: s.CompanyName, Address: s.CompanyAddress, State: s.State, ChurchTaxBP: s.ChurchTaxBP, LegalBasis: s.LegalBasis},
-		EmployeeName: s.EmployeeName, Result: m.Result, Receipts: []export.SnapReceipt{},
+		EmployeeName: s.EmployeeName, Result: m.Result,
 	}
 	appended := map[int64]bool{}
 	for _, d := range m.Result.Days {
@@ -23,26 +23,20 @@ func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *
 			appended[id] = d.Counted
 		}
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id, number, date, merchant, total, coalesce(meal_price, 0), filename, mime, pages, sha256, storage_key FROM receipts
+	keys := map[int64]string{}
+	var err error
+	snap.Receipts, err = queryAll(ctx, tx, func(rows *sql.Rows) (r export.SnapReceipt, err error) {
+		var key string
+		err = rows.Scan(&r.ID, &r.Number, &r.Date, &r.Merchant, &r.Total, &r.MealPrice, &r.Filename, &r.Mime, &r.Pages, &r.SHA256, &key)
+		if r.Appended = appended[r.ID]; r.Appended {
+			keys[r.ID] = key
+		}
+		return r, err
+	}, `SELECT id, number, date, merchant, total, coalesce(meal_price, 0), filename, mime, pages, sha256, storage_key FROM receipts
 		WHERE employee_id = ? AND status = 'checked' AND date LIKE ? ORDER BY date, id`, s.EmployeeID, m.Month+"-%")
 	if err != nil {
 		return snap, nil, err
 	}
-	keys := map[int64]string{}
-	for rows.Next() {
-		var r export.SnapReceipt
-		var key string
-		if err := rows.Scan(&r.ID, &r.Number, &r.Date, &r.Merchant, &r.Total, &r.MealPrice, &r.Filename, &r.Mime, &r.Pages, &r.SHA256, &key); err != nil {
-			rows.Close()
-			return snap, nil, err
-		}
-		r.Appended = appended[r.ID]
-		if r.Appended {
-			keys[r.ID] = key
-		}
-		snap.Receipts = append(snap.Receipts, r)
-	}
-	rows.Close()
 	files := map[int64][]byte{}
 	for id, key := range keys {
 		b, err := a.Files.Read(key)
@@ -51,7 +45,7 @@ func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *
 		}
 		files[id] = b
 	}
-	return snap, files, rows.Err()
+	return snap, files, nil
 }
 
 // berlin is the report's time zone; the image ships tzdata.

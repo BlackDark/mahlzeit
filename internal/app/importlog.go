@@ -57,23 +57,13 @@ func (a *App) record(ctx context.Context, q logWriter, u *User, e LogEntry) erro
 
 // ImportLog returns the latest entries, newest first.
 func (a *App) ImportLog(ctx context.Context, u *User, limit int) ([]LogEntry, error) {
-	rows, err := a.DB.QueryContext(ctx, `SELECT id, at, source, filename, outcome, message, code, params_json, COALESCE(receipt_id, 0) FROM import_log WHERE employee_id = ? ORDER BY at DESC, id DESC LIMIT ?`, u.EmployeeID, limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []LogEntry{}
-	for rows.Next() {
-		var e LogEntry
+	return queryAll(ctx, a.DB, func(rows *sql.Rows) (LogEntry, error) {
+		e := LogEntry{Params: map[string]string{}}
 		var params string
-		if err := rows.Scan(&e.ID, &e.At, &e.Source, &e.Filename, &e.Outcome, &e.Message, &e.Code, &params, &e.ReceiptID); err != nil {
-			return nil, err
-		}
-		e.Params = map[string]string{}
+		err := rows.Scan(&e.ID, &e.At, &e.Source, &e.Filename, &e.Outcome, &e.Message, &e.Code, &params, &e.ReceiptID)
 		_ = json.Unmarshal([]byte(params), &e.Params)
-		out = append(out, e)
-	}
-	return out, rows.Err()
+		return e, err
+	}, `SELECT id, at, source, filename, outcome, message, code, params_json, COALESCE(receipt_id, 0) FROM import_log WHERE employee_id = ? ORDER BY at DESC, id DESC LIMIT ?`, u.EmployeeID, limit)
 }
 
 // recordImport logs the outcome of Import: a receipt, or why the file was
