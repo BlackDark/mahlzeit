@@ -70,6 +70,7 @@ type answer struct {
 const (
 	maxExcludedItems = 50
 	maxItemRunes     = 100
+	maxMerchantRunes = 200
 )
 
 // convert validates the answer; implausible values are dropped and marked
@@ -97,22 +98,24 @@ func convert(a answer) app.Extraction {
 		}
 	}
 	if a.Merchant != nil {
-		ex.Merchant = strings.TrimSpace(*a.Merchant)
-		if len(ex.Merchant) > 200 {
-			ex.Merchant = ex.Merchant[:200]
-		}
+		ex.Merchant = truncate(strings.TrimSpace(*a.Merchant), maxMerchantRunes)
 	}
 	return ex
+}
+
+func truncate(s string, maxRunes int) string {
+	r := []rune(s)
+	return string(r[:min(len(r), maxRunes)])
 }
 
 func excludedItems(items []string) []string {
 	var out []string
 	for _, item := range items {
-		r := []rune(strings.TrimSpace(item))
-		if len(r) == 0 {
+		item = strings.TrimSpace(item)
+		if item == "" {
 			continue
 		}
-		out = append(out, string(r[:min(len(r), maxItemRunes)]))
+		out = append(out, truncate(item, maxItemRunes))
 		if len(out) == maxExcludedItems {
 			break
 		}

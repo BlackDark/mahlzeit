@@ -21,6 +21,9 @@ func TestConvert(t *testing.T) {
 	if ex.Date != "" || ex.Total != 0 || !slices.Contains(ex.Uncertain, "date") || !slices.Contains(ex.Uncertain, "total") {
 		t.Fatalf("implausible values kept: %+v", ex)
 	}
+	if ex := convert(answer{Merchant: new("a" + strings.Repeat("ä", 250))}); ex.Merchant != "a"+strings.Repeat("ä", 199) {
+		t.Errorf("long merchant = %q", ex.Merchant)
+	}
 	if ex := convert(answer{Total: new(0.1 + 0.2)}); ex.Total != 30 {
 		t.Fatalf("rounding: %d", ex.Total)
 	}

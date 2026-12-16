@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -263,5 +264,13 @@ func TestMailFileImportedMatchesMailAndContent(t *testing.T) {
 		if got := must(a.MailFileImported(ctx, u, c.messageID, c.data)); got != c.want {
 			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
 		}
+	}
+}
+
+func TestLongFilenameKeepsWholeCharacters(t *testing.T) {
+	a, u := newTestApp(t, nil)
+	r := must(a.Import(context.Background(), u, "upload", "a"+strings.Repeat("ä", 150)+".png", receiptImage(162), "", nil))
+	if r.Filename != "a"+strings.Repeat("ä", 119) {
+		t.Fatalf("filename = %q", r.Filename)
 	}
 }

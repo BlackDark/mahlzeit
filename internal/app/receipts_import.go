@@ -147,8 +147,6 @@ func sanitizeName(name, ext string) string {
 	if name == "" || name == "." {
 		name = "beleg" + ext
 	}
-	if len(name) > 120 {
-		name = name[:120]
-	}
-	return name
+	r := []rune(name)
+	return string(r[:min(len(r), 120)])
 }
