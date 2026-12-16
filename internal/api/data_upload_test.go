@@ -13,9 +13,7 @@ func TestUploadReceiptData(t *testing.T) {
 	if st := c.do("POST", "/api/receipts/data?filename=tag.json", file, nil); st != 401 {
 		t.Fatalf("anonymous upload: %d", st)
 	}
-	if st := c.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 200 {
-		t.Fatalf("setup: %d", st)
-	}
+	c.setup()
 	var list []app.Receipt
 	if st := c.do("POST", "/api/receipts/data?filename=tag.json", file, &list); st != 201 || len(list) != 2 {
 		t.Fatalf("upload: %d %+v", st, list)

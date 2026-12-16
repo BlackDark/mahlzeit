@@ -17,9 +17,7 @@ func TestWorkingDayProofRequiresLoginAndValidMark(t *testing.T) {
 	if st := c.do("POST", "/api/days/mark", mark, nil); st != 401 {
 		t.Fatalf("anonymous mark: %d", st)
 	}
-	if st := c.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 200 {
-		t.Fatalf("setup: %d", st)
-	}
+	c.setup()
 	var m app.Month
 	if st := c.do("POST", "/api/months/2026-09/prove-days", prove, &m); st != 200 || !m.Result.ProveDays || m.Result.Totals.WorkingDays != 22 {
 		t.Fatalf("proof: %d %+v", st, m.Result)

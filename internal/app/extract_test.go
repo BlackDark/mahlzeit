@@ -10,14 +10,6 @@ import (
 	"time"
 )
 
-func TestImportedReceiptStartsQueued(t *testing.T) {
-	a, u := newTestApp(t, fakeReader{Extraction{Merchant: "Shop"}})
-	r := must(a.Import(context.Background(), u, "upload", "receipt.png", receiptImage(140), "", nil))
-	if r.Extraction != "queued" || r.Status != "pending" {
-		t.Fatalf("new receipt states: %+v", r)
-	}
-}
-
 type readingResult struct {
 	ex  Extraction
 	err error

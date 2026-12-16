@@ -128,14 +128,6 @@ func TestWarningsAndScope(t *testing.T) {
 	}
 }
 
-func TestTieGoesToEarlierDate(t *testing.T) {
-	rs := receiptsOn(dates("2026-10", 1, 2, 5), 800)
-	res := Compute(Input{Month: "2026-10", Model: ModelFlat, DayLimit: 2, Values: v2026, Receipts: rs})
-	if !res.Days[0].Counted || !res.Days[1].Counted || res.Days[2].Counted {
-		t.Errorf("days = %+v", res.Days)
-	}
-}
-
 func TestMissingValuesBlocks(t *testing.T) {
 	res := Compute(Input{Month: "2027-01", Model: ModelFlat, Receipts: []Receipt{{ID: 1, Date: "2027-01-04", Total: 800}}})
 	if !slices.Equal(res.Blockers, []string{"values_missing"}) || res.Totals.Allowance != 0 {

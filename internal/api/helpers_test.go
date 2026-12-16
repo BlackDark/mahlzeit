@@ -104,3 +104,11 @@ func (c *client) do(method, path string, in, out any) int {
 	}
 	return resp.StatusCode
 }
+
+// setup creates the account and leaves the client logged in.
+func (c *client) setup() {
+	c.t.Helper()
+	if st := c.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 200 {
+		c.t.Fatalf("setup: %d", st)
+	}
+}
