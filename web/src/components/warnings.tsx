@@ -6,6 +6,7 @@ import type { Day, Receipt } from "@/api/gen/types.gen";
 import { extractionText, warningText, warningWhy } from "@/components/common";
 import { ExplainPopover, HoverHint } from "@/components/explain";
 import { Alert } from "@/components/ui/misc";
+import { m } from "@/paraglide/messages";
 
 const dayWarningText = (code: string, day: Day): string =>
   code === "holiday" && day.holiday ? day.holiday : warningText(code);
@@ -65,17 +66,25 @@ export function ReceiptWarningsAlert({ receipt: r }: { receipt: Receipt }) {
     ...r.warnings.map((code) => ({ code, text: warningText(code) })),
     ...(day ? dayWarnings.map((code) => ({ code, text: dayWarningText(code, day) })) : []),
   ];
-  if (!warnings.length) return null;
   return (
-    <Alert variant="warning" className="mb-4">
-      <ul className="grid gap-2">
-        {warnings.map(({ code, text }) => (
-          <li key={code}>
-            <span className="font-medium text-foreground">{text}</span>
-            <p>{warningWhy(code)}</p>
-          </li>
-        ))}
-      </ul>
-    </Alert>
+    <>
+      {warnings.length ? (
+        <Alert variant="warning" className="mb-4">
+          <ul className="grid gap-2">
+            {warnings.map(({ code, text }) => (
+              <li key={code}>
+                <span className="font-medium text-foreground">{text}</span>
+                <p>{warningWhy(code)}</p>
+              </li>
+            ))}
+          </ul>
+        </Alert>
+      ) : null}
+      {month.isError ? (
+        <Alert variant="error" className="mb-4">
+          {m.day_warnings_failed()}
+        </Alert>
+      ) : null}
+    </>
   );
 }

@@ -20,6 +20,8 @@ test("warnings explain themselves on hover and on the opened receipt", async ({ 
 
   await page.getByRole("link", { name: /warned\.png/ }).click();
   await expect(page).toHaveURL(/\/receipts\/\d+/);
+  await page.getByRole("button", { name: "zu prüfen", exact: true }).press("Enter");
+  await expect(page.getByText(/Zählt noch nicht/)).toBeVisible();
   for (const size of [
     { width: 1280, height: 720 },
     { width: 360, height: 780 },
@@ -58,4 +60,8 @@ test("a meal day's warnings show in the month and on its receipt", async ({ page
   await page.goto(receipt);
   await expect(weekendWhy).toBeInViewport({ ratio: 1 });
   await expect(notCountedWhy).toBeInViewport({ ratio: 1 });
+
+  await page.route("**/api/months/2026-08", (route) => route.fulfill({ status: 500 }));
+  await page.reload();
+  await expect(page.getByText("Die Hinweise zum Essenstag konnten nicht geladen werden.")).toBeVisible();
 });

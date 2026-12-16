@@ -68,6 +68,7 @@
   "filter_source_data": "Datenbeleg",
   "filter_warnings": "Mit Hinweisen",
   "receipt_status_pending": "zu prüfen",
+  "day_warnings_failed": "Die Hinweise zum Essenstag konnten nicht geladen werden. Bitte die Seite neu laden.",
   "receipt_status_pending_why": "Zählt noch nicht. Werte mit dem Beleg vergleichen und bestätigen.",
   "filter_undated": "Ohne Datum",
   "undated_hint": "Belege ohne Datum, unabhängig vom Monat",

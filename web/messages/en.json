@@ -68,6 +68,7 @@
   "filter_source_data": "Data receipt",
   "filter_warnings": "With warnings",
   "receipt_status_pending": "to check",
+  "day_warnings_failed": "The warnings of the meal day could not be loaded. Please reload the page.",
   "receipt_status_pending_why": "Does not count yet. Compare the values with the receipt and confirm them.",
   "filter_undated": "No date",
   "undated_hint": "Receipts without a date, regardless of month",

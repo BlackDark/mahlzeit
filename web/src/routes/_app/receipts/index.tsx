@@ -204,7 +204,7 @@ function Receipts() {
               </span>
               <span className="grid justify-items-end gap-1">
                 {r.total ? <Money cents={countedCents(r)} className="text-sm font-medium" /> : null}
-                <ReceiptStatusBadge status={r.status} />
+                <ReceiptStatusBadge status={r.status} inLink />
               </span>
               <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
             </Link>
