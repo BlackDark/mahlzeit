@@ -49,15 +49,15 @@ func TestMealPriceIsRequestedOnlyWhenOn(t *testing.T) {
 
 func TestImplausibleMealPriceIsDropped(t *testing.T) {
 	for name, a := range map[string]answer{
-		"above total":   {Total: ptr(8.0), MealPrice: ptr(8.01)},
-		"zero":          {Total: ptr(8.0), MealPrice: ptr(0.0)},
-		"total missing": {MealPrice: ptr(5.0)},
+		"above total":   {Total: new(8.0), MealPrice: new(8.01)},
+		"zero":          {Total: new(8.0), MealPrice: new(0.0)},
+		"total missing": {MealPrice: new(5.0)},
 	} {
 		if ex := convert(a); ex.MealPrice != 0 || !slices.Contains(ex.Uncertain, "mealPrice") {
 			t.Errorf("%s: %+v", name, ex)
 		}
 	}
-	if ex := convert(answer{Total: ptr(8.0), MealPrice: ptr(8.0)}); ex.MealPrice != 800 || len(ex.Uncertain) != 0 {
+	if ex := convert(answer{Total: new(8.0), MealPrice: new(8.0)}); ex.MealPrice != 800 || len(ex.Uncertain) != 0 {
 		t.Errorf("whole receipt: %+v", ex)
 	}
 }

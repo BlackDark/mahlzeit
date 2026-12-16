@@ -9,9 +9,7 @@ import (
 func TestListReceiptsFilterParameters(t *testing.T) {
 	s := newServer(t)
 	c := s.client(t)
-	if st := c.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 200 {
-		t.Fatalf("setup: %d", st)
-	}
+	c.setup()
 	var r app.Receipt
 	if st := c.do("POST", "/api/receipts?filename=receipt.png", pngBytes(), &r); st != 201 {
 		t.Fatalf("upload: %d", st)

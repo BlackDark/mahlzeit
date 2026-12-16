@@ -25,9 +25,7 @@ func TestPasswordLoginAndAccess(t *testing.T) {
 	if st := anon.do("POST", "/api/setup", map[string]any{"token": "wrong", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 422 {
 		t.Fatalf("setup with wrong token: %d", st)
 	}
-	if st := anon.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 200 {
-		t.Fatalf("setup: %d", st)
-	}
+	anon.setup()
 	if st := s.client(t).do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "eve", "name": "Eve", "password": "correct horse battery"}, nil); st != 409 {
 		t.Fatalf("second setup: %d", st)
 	}

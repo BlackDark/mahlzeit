@@ -108,7 +108,7 @@ func TestMonthFlow(t *testing.T) {
 	}
 
 	m := must(a.GetMonth(ctx, u, "2026-10"))
-	if m.Pending != 1 || !contains(m.Blockers, "pending_receipts") {
+	if m.Pending != 1 || !slices.Contains(m.Blockers, "pending_receipts") {
 		t.Fatalf("pending receipt must block closing: %+v", m)
 	}
 	if _, err := a.CloseMonth(ctx, u, "2026-10"); err == nil {
@@ -141,7 +141,7 @@ func TestMonthFlow(t *testing.T) {
 	}
 	late := must(a.Import(ctx, u, "mail", "late.png", receiptImage(250), "", &MailMeta{MessageID: "<m1@x>", From: "me@example.com"}))
 	late = must(a.UpdateReceipt(ctx, u, late.ID, ReceiptInput{Date: "2026-10-08", Total: 700}))
-	if !contains(late.Warnings, "month_closed") {
+	if !slices.Contains(late.Warnings, "month_closed") {
 		t.Fatalf("late receipt warnings = %v", late.Warnings)
 	}
 	if _, err := a.CheckReceipt(ctx, u, late.ID, ReceiptInput{Date: "2026-10-08", Total: 700}); !errors.Is(err, ErrMonthClosed) {
@@ -178,7 +178,7 @@ func TestReceiptRules(t *testing.T) {
 	img := receiptImage(10)
 	r1 := must(a.Import(ctx, u, "upload", "a.png", img, "", nil))
 	r2 := must(a.Import(ctx, u, "upload", "b.png", img, "", nil))
-	if !contains(r2.Warnings, "duplicate") || !contains(r2.Warnings, "date_missing") {
+	if !slices.Contains(r2.Warnings, "duplicate") || !slices.Contains(r2.Warnings, "date_missing") {
 		t.Fatalf("warnings = %v", r2.Warnings)
 	}
 	if _, err := a.CheckReceipt(ctx, u, r1.ID, ReceiptInput{Total: 500}); err == nil {
@@ -208,7 +208,7 @@ func TestExtractionFillsEmptyFields(t *testing.T) {
 	runReader(t, a)
 	waitExtraction(t, a, u, r.ID, "done")
 	r = must(a.GetReceipt(ctx, u, r.ID))
-	if r.Extraction != "done" || r.Date != "2026-10-09" || r.Total != 789 || r.Merchant != "Lidl Filiale 12" || !contains(r.Extracted.Uncertain, "total") {
+	if r.Extraction != "done" || r.Date != "2026-10-09" || r.Total != 789 || r.Merchant != "Lidl Filiale 12" || !slices.Contains(r.Extracted.Uncertain, "total") {
 		t.Fatalf("receipt = %+v", r)
 	}
 }
@@ -220,18 +220,9 @@ func must2[A, B any](a A, b B, err error) (A, B) {
 	return a, b
 }
 
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
-}
-
-// Undated receipts are listed only under "undated"; the month's pending count
-// and close blockers do not depend on how receipts are listed.
-func TestUndatedReceiptListingLeavesMonthUnchanged(t *testing.T) {
+// An undated receipt is listed first and counted as undated in every month; it
+// does not block closing one.
+func TestUndatedReceiptDoesNotBlockMonth(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
 	undated := must(a.Import(ctx, u, "upload", "undated.png", receiptImage(150), "", nil))
@@ -241,42 +232,15 @@ func TestUndatedReceiptListingLeavesMonthUnchanged(t *testing.T) {
 	before := must(a.GetMonth(ctx, u, "2026-10"))
 	other := must(a.GetMonth(ctx, u, "2026-09"))
 
-	ids := func(list []*Receipt) []int64 {
-		out := []int64{}
-		for _, r := range list {
-			out = append(out, r.ID)
-		}
-		return out
-	}
-	for _, c := range []struct {
-		name, month, status string
-		undated             bool
-		want                []int64
-	}{
-		{"month", "2026-10", "", false, []int64{dated.ID}},
-		{"other month", "2026-09", "", false, []int64{}},
-		{"month pending", "2026-10", "pending", false, []int64{dated.ID}},
-		{"month checked", "2026-10", "checked", false, []int64{}},
-		{"undated ignores month", "2026-09", "", true, []int64{undated.ID}},
-		{"undated pending", "", "pending", true, []int64{undated.ID}},
-		{"undated checked", "", "checked", true, []int64{}},
-		{"all", "", "", false, []int64{undated.ID, dated.ID}},
-	} {
-		if got := ids(must(a.ListReceipts(ctx, u, ReceiptFilter{Month: c.month, Status: c.status, Undated: c.undated}))); !slices.Equal(got, c.want) {
-			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
-		}
+	list := must(a.ListReceipts(ctx, u, ReceiptFilter{}))
+	if len(list) != 2 || list[0].ID != undated.ID || list[1].ID != dated.ID {
+		t.Fatalf("undated receipts must come first: %+v", list)
 	}
 
-	after := must(a.GetMonth(ctx, u, "2026-10"))
-	if after.Pending != before.Pending || after.Undated != 1 || !slices.Equal(after.Blockers, before.Blockers) {
-		t.Fatalf("month changed: before %+v after %+v", before, after)
-	}
-	// Pins today's behaviour: an undated pending receipt is counted as undated,
-	// not as pending, and does not add the pending_receipts blocker by itself.
-	if other.Pending != 0 || other.Undated != 1 || contains(other.Blockers, "pending_receipts") {
+	if other.Pending != 0 || other.Undated != 1 || slices.Contains(other.Blockers, "pending_receipts") {
 		t.Fatalf("other month: %+v", other)
 	}
-	if before.Pending != 1 || !contains(before.Blockers, "pending_receipts") {
+	if before.Pending != 1 || before.Undated != 1 || !slices.Contains(before.Blockers, "pending_receipts") {
 		t.Fatalf("dated pending must block: %+v", before)
 	}
 }

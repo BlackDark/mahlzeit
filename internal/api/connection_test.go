@@ -19,9 +19,7 @@ func TestConnectionCheckRequiresLogin(t *testing.T) {
 func TestConnectionCheckResults(t *testing.T) {
 	s := newServer(t)
 	c := s.client(t)
-	if status := c.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); status != 200 {
-		t.Fatal(status)
-	}
+	c.setup()
 	if status := c.do("POST", "/api/services/reader/check", nil, nil); status != 422 {
 		t.Fatalf("disabled service status=%d", status)
 	}

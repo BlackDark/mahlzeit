@@ -14,9 +14,7 @@ func TestSelectReceiptRequiresLoginAndEligibleReceipt(t *testing.T) {
 	if st := c.do("POST", "/api/days/select", choice, nil); st != 401 {
 		t.Fatalf("anonymous selection: %d", st)
 	}
-	if st := c.do("POST", "/api/setup", map[string]any{"token": "setup-token", "username": "max", "name": "Max", "password": "correct horse battery"}, nil); st != 200 {
-		t.Fatalf("setup: %d", st)
-	}
+	c.setup()
 	var low int64
 	for _, total := range []int{320, 900} {
 		var r app.Receipt

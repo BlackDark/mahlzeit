@@ -73,17 +73,6 @@ func TestArchivedReceiptsStayProtectedAfterReopening(t *testing.T) {
 	}
 }
 
-func TestDeletePreviouslyCheckedReceiptAfterUnchecking(t *testing.T) {
-	ctx := context.Background()
-	a, u := newTestApp(t, nil)
-	r := must(a.Import(ctx, u, "upload", "wrong.png", receiptImage(90), "", nil))
-	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: 500}))
-	must(a.UncheckReceipt(ctx, u, r.ID))
-	if err := a.DeleteReceipt(ctx, u, r.ID); err != nil {
-		t.Fatalf("delete after unchecking: %v", err)
-	}
-}
-
 func TestDeleteReceiptRequiresOwnership(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)

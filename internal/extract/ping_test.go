@@ -9,16 +9,10 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 )
 
-type pinger interface{ Ping(context.Context) error }
-
 func TestOpenAIConnectionPing(t *testing.T) {
 	f := newFakeJSON(t, ok, openAIReply("stop", "pong", ""))
 	reader := NewOpenAI("key", "configured-model", f.srv.URL)
-	p, ok := any(reader).(pinger)
-	if !ok {
-		t.Fatal("OpenAI does not support a connection ping")
-	}
-	if err := p.Ping(context.Background()); err != nil {
+	if err := reader.Ping(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := json.Marshal(f.body)
@@ -32,11 +26,7 @@ func TestOpenAIConnectionPing(t *testing.T) {
 
 func TestGeminiConnectionPing(t *testing.T) {
 	f := newFakeJSON(t, ok, geminiReply("STOP", "pong"))
-	p, ok := any(NewGemini("key", "configured-model", f.srv.URL)).(pinger)
-	if !ok {
-		t.Fatal("Gemini does not support a connection ping")
-	}
-	if err := p.Ping(context.Background()); err != nil {
+	if err := NewGemini("key", "configured-model", f.srv.URL).Ping(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := json.Marshal(f.body)
@@ -47,11 +37,7 @@ func TestGeminiConnectionPing(t *testing.T) {
 
 func TestClaudeConnectionPing(t *testing.T) {
 	srv, body, _ := fakeAPI(t, "end_turn", "pong")
-	p, ok := any(NewClaude("key", "configured-model", true, option.WithBaseURL(srv.URL), option.WithMaxRetries(0))).(pinger)
-	if !ok {
-		t.Fatal("Claude does not support a connection ping")
-	}
-	if err := p.Ping(context.Background()); err != nil {
+	if err := NewClaude("key", "configured-model", true, option.WithBaseURL(srv.URL), option.WithMaxRetries(0)).Ping(context.Background()); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := json.Marshal(body)
