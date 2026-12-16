@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { setDayMarkMutation, setMonthProveDaysMutation } from "@/api/gen/@tanstack/react-query.gen";
 import type { CalendarDay, Month } from "@/api/gen/types.gen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/input";
+import { CheckboxField } from "@/components/ui/input";
 import { formatDate, intlLocale } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -34,18 +34,13 @@ function nextMark(c: CalendarDay): Mark {
 export function ProveDaysToggle({ month: mo, onSuccess }: { month: Month; onSuccess: (m: Month) => void }) {
   const prove = useMutation({ ...setMonthProveDaysMutation(), onSuccess });
   return (
-    <label className="flex items-start gap-3 text-sm">
-      <Checkbox
-        className="mt-0.5"
-        checked={mo.result.proveDays}
-        disabled={mo.status !== "open" || prove.isPending}
-        onChange={(e) => prove.mutate({ path: { month: mo.month }, body: { prove: e.target.checked } })}
-      />
-      <span className="grid gap-0.5">
-        <span className="font-medium">{m.prove_days()}</span>
-        <span className="text-xs text-muted-foreground">{m.prove_days_hint()}</span>
-      </span>
-    </label>
+    <CheckboxField
+      label={m.prove_days()}
+      hint={m.prove_days_hint()}
+      checked={mo.result.proveDays}
+      disabled={mo.status !== "open" || prove.isPending}
+      onChange={(e) => prove.mutate({ path: { month: mo.month }, body: { prove: e.target.checked } })}
+    />
   );
 }
 

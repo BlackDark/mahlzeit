@@ -17,7 +17,7 @@ export function Select({ className, ...props }: React.ComponentProps<"select">) 
   return <select className={cn(field, "h-10 py-2 pr-8", className)} {...props} />;
 }
 
-export function Label({ className, ...props }: React.ComponentProps<"label">) {
+function Label({ className, ...props }: React.ComponentProps<"label">) {
   return <label className={cn("text-sm font-medium leading-none text-foreground", className)} {...props} />;
 }
 
@@ -28,6 +28,23 @@ export function Checkbox({ className, ...props }: Omit<React.ComponentProps<"inp
       className={cn("size-4.5 shrink-0 rounded border-input accent-[var(--primary)]", className)}
       {...props}
     />
+  );
+}
+
+/** A checkbox with its title and an explanation. */
+export function CheckboxField({
+  label,
+  hint,
+  ...props
+}: { label: string; hint: string } & Omit<React.ComponentProps<"input">, "type" | "className">) {
+  return (
+    <label className="flex items-start gap-3 text-sm">
+      <Checkbox className="mt-0.5" {...props} />
+      <span className="grid gap-0.5">
+        <span className="font-medium">{label}</span>
+        <span className="text-xs text-muted-foreground">{hint}</span>
+      </span>
+    </label>
   );
 }
 

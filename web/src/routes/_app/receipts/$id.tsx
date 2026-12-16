@@ -286,17 +286,14 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                     {check.isPending ? <Loader2Icon className="animate-spin" /> : <CheckIcon />}
                     {m.check_and_next()}
                   </Button>
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="flex-1"
-                      disabled={busy || amountsInvalid}
-                      onClick={() => save.mutate({ path: { id: r.id }, body: body() })}
-                    >
-                      {m.save()}
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy || amountsInvalid}
+                    onClick={() => save.mutate({ path: { id: r.id }, body: body() })}
+                  >
+                    {m.save()}
+                  </Button>
                 </div>
               ) : (
                 <div className="grid gap-2">

@@ -9,6 +9,7 @@ import { sessionQuery, useSession, useUser } from "@/lib/session";
 import { applyTheme, type Theme } from "@/lib/theme";
 import { m } from "@/paraglide/messages";
 import { getLocale, setLocale } from "@/paraglide/runtime";
+
 export function ProfileCard() {
   const user = useUser();
   const qc = useQueryClient();

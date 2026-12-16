@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/misc";
 import { formatDateTime } from "@/lib/format";
 import { m } from "@/paraglide/messages";
+
 export function MailCard() {
   const q = useQuery({ ...getMailStatusOptions(), refetchInterval: 30_000 });
   return (

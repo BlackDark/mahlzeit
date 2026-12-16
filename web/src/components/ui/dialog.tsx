@@ -5,22 +5,16 @@ import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
 export const Dialog = Base.Root;
-export const DialogTrigger = Base.Trigger;
-export const DialogClose = Base.Close;
 
 /** Bottom sheet on phones, centred dialog from sm upwards. */
 export function DialogContent({
   title,
   description,
-  className,
   children,
-  wide,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
-  className?: string;
   children: React.ReactNode;
-  wide?: boolean;
 }) {
   return (
     <Base.Portal>
@@ -29,9 +23,7 @@ export function DialogContent({
         className={cn(
           "fixed z-50 flex max-h-[92dvh] flex-col overflow-hidden border bg-popover text-popover-foreground shadow-xl outline-none transition-all",
           "inset-x-0 bottom-0 rounded-t-2xl data-[ending-style]:translate-y-8 data-[starting-style]:translate-y-8 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0",
-          "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:data-[starting-style]:translate-y-[-48%]",
-          wide ? "sm:max-w-3xl" : "sm:max-w-lg",
-          className,
+          "sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-w-lg sm:rounded-xl sm:data-[starting-style]:translate-y-[-48%]",
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b px-5 py-4">

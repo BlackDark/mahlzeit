@@ -10,7 +10,7 @@ import type { Settings } from "@/api/gen/types.gen";
 import { Money, taxModelText } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
+import { CheckboxField, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Alert, Skeleton } from "@/components/ui/misc";
 import { useSession } from "@/lib/session";
 import { m } from "@/paraglide/messages";
@@ -118,41 +118,26 @@ export function CompanyCard() {
           <Alert title={m.meal_price_only()}>
             {form.readMealPrice ? m.meal_price_separate_text() : m.meal_price_only_text()}
           </Alert>
-          <label className="flex items-start gap-3 text-sm">
-            <Checkbox
-              className="mt-0.5"
-              checked={form.readMealPrice}
-              onChange={(e) => set("readMealPrice", e.target.checked)}
-            />
-            <span className="grid gap-0.5">
-              <span className="font-medium">{m.read_meal_price()}</span>
-              <span className="text-xs text-muted-foreground">{m.read_meal_price_hint()}</span>
-            </span>
-          </label>
+          <CheckboxField
+            label={m.read_meal_price()}
+            hint={m.read_meal_price_hint()}
+            checked={form.readMealPrice}
+            onChange={(e) => set("readMealPrice", e.target.checked)}
+          />
           {form.taxModel !== "C" ? (
-            <label className="flex items-start gap-3 text-sm">
-              <Checkbox
-                className="mt-0.5"
-                checked={form.deductOwnShare}
-                onChange={(e) => set("deductOwnShare", e.target.checked)}
-              />
-              <span className="grid gap-0.5">
-                <span className="font-medium">{m.deduct_own_share()}</span>
-                <span className="text-xs text-muted-foreground">{m.deduct_own_share_hint()}</span>
-              </span>
-            </label>
-          ) : null}
-          <label className="flex items-start gap-3 text-sm">
-            <Checkbox
-              className="mt-0.5"
-              checked={form.mealChoice}
-              onChange={(e) => set("mealChoice", e.target.checked)}
+            <CheckboxField
+              label={m.deduct_own_share()}
+              hint={m.deduct_own_share_hint()}
+              checked={form.deductOwnShare}
+              onChange={(e) => set("deductOwnShare", e.target.checked)}
             />
-            <span className="grid gap-0.5">
-              <span className="font-medium">{m.meal_choice()}</span>
-              <span className="text-xs text-muted-foreground">{m.meal_choice_hint()}</span>
-            </span>
-          </label>
+          ) : null}
+          <CheckboxField
+            label={m.meal_choice()}
+            hint={m.meal_choice_hint()}
+            checked={form.mealChoice}
+            onChange={(e) => set("mealChoice", e.target.checked)}
+          />
           <Field label={m.church_tax()} htmlFor="church">
             <Select
               id="church"
