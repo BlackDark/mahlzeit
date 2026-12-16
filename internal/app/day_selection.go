@@ -48,37 +48,10 @@ func (a *App) SetSelectedReceipt(ctx context.Context, u *User, date string, rece
 	return a.GetMonth(ctx, u, date[:7])
 }
 
-func loadDayChoices(ctx context.Context, q querier, employeeID int64, in *calc.Input) error {
-	in.Combined, in.Selected = map[string]bool{}, map[string]int64{}
-	rows, err := q.QueryContext(ctx, `SELECT date FROM combined_days WHERE employee_id = ? AND date LIKE ?`, employeeID, in.Month+"-%")
-	if err != nil {
+func loadDayChoices(ctx context.Context, q querier, employeeID int64, in *calc.Input) (err error) {
+	if in.Combined, err = queryDays[bool](ctx, q, `SELECT date, 1 FROM combined_days WHERE employee_id = ? AND date LIKE ?`, employeeID, in.Month); err != nil {
 		return err
 	}
-	for rows.Next() {
-		var date string
-		if err := rows.Scan(&date); err != nil {
-			rows.Close()
-			return err
-		}
-		in.Combined[date] = true
-	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return err
-	}
-	rows, err = q.QueryContext(ctx, `SELECT date, receipt_id FROM selected_receipts WHERE employee_id = ? AND date LIKE ?`, employeeID, in.Month+"-%")
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var date string
-		var id int64
-		if err := rows.Scan(&date, &id); err != nil {
-			return err
-		}
-		in.Selected[date] = id
-	}
-	return rows.Err()
+	in.Selected, err = queryDays[int64](ctx, q, `SELECT date, receipt_id FROM selected_receipts WHERE employee_id = ? AND date LIKE ?`, employeeID, in.Month)
+	return err
 }

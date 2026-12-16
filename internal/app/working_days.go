@@ -12,21 +12,8 @@ func loadWorkingDayProof(ctx context.Context, q querier, employeeID int64, in *c
 	if err != nil && err != sql.ErrNoRows {
 		return err
 	}
-	in.Marks = map[string]calc.Mark{}
-	rows, err := q.QueryContext(ctx, `SELECT date, mark FROM day_marks WHERE employee_id = ? AND date LIKE ?`, employeeID, in.Month+"-%")
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var date string
-		var mark calc.Mark
-		if err := rows.Scan(&date, &mark); err != nil {
-			return err
-		}
-		in.Marks[date] = mark
-	}
-	return rows.Err()
+	in.Marks, err = queryDays[calc.Mark](ctx, q, `SELECT date, mark FROM day_marks WHERE employee_id = ? AND date LIKE ?`, employeeID, in.Month)
+	return err
 }
 
 // SetProveDays switches an open month between the 15-day limit and proven

@@ -29,9 +29,7 @@ type employeeSettings struct {
 	EmployeeID int64
 }
 
-func (a *App) loadSettings(ctx context.Context, q interface {
-	QueryRowContext(context.Context, string, ...any) *sql.Row
-}, employeeID int64) (*employeeSettings, error) {
+func (a *App) loadSettings(ctx context.Context, q querier, employeeID int64) (*employeeSettings, error) {
 	s := &employeeSettings{EmployeeID: employeeID}
 	err := q.QueryRowContext(ctx, `SELECT c.name, c.address, c.state, c.church_tax_bp, c.legal_basis, e.name, e.tax_model, e.meal_choice, e.deduct_own_share, e.read_meal_price FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?`, employeeID).
 		Scan(&s.CompanyName, &s.CompanyAddress, &s.State, &s.ChurchTaxBP, &s.LegalBasis, &s.EmployeeName, &s.TaxModel, &s.MealChoice, &s.DeductOwnShare, &s.ReadMealPrice)

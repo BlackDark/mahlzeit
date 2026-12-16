@@ -2,7 +2,9 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
+	"slices"
 )
 
 // VerifyReport summarizes an integrity check of stored receipts and reports.
@@ -15,41 +17,23 @@ type VerifyReport struct {
 // Verify recomputes the SHA-256 of every stored receipt original and every
 // report PDF and compares it with the database (backup/restore check).
 func (a *App) Verify(ctx context.Context) (*VerifyReport, error) {
-	r := &VerifyReport{Problems: []string{}}
 	type item struct{ label, key, sum string }
-	var items []item
-	rows, err := a.DB.QueryContext(ctx, `SELECT coalesce(number, 'receipt #' || id), storage_key, sha256 FROM receipts`)
+	receipts, err := queryAll(ctx, a.DB, func(rows *sql.Rows) (it item, err error) {
+		err = rows.Scan(&it.label, &it.key, &it.sum)
+		return it, err
+	}, `SELECT coalesce(number, 'receipt #' || id), storage_key, sha256 FROM receipts`)
 	if err != nil {
 		return nil, err
 	}
-	for rows.Next() {
-		var it item
-		if err := rows.Scan(&it.label, &it.key, &it.sum); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		items = append(items, it)
-		r.Receipts++
-	}
-	rows.Close()
-	rows, err = a.DB.QueryContext(ctx, `SELECT m.month, r.version, r.pdf_key, r.pdf_sha256 FROM reports r JOIN months m ON m.id = r.month_id`)
+	reports, err := queryAll(ctx, a.DB, func(rows *sql.Rows) (it item, err error) {
+		err = rows.Scan(&it.label, &it.key, &it.sum)
+		return it, err
+	}, `SELECT 'report ' || m.month || ' v' || r.version, r.pdf_key, r.pdf_sha256 FROM reports r JOIN months m ON m.id = r.month_id`)
 	if err != nil {
 		return nil, err
 	}
-	for rows.Next() {
-		var month string
-		var version int
-		var it item
-		if err := rows.Scan(&month, &version, &it.key, &it.sum); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		it.label = fmt.Sprintf("report %s v%d", month, version)
-		items = append(items, it)
-		r.Reports++
-	}
-	rows.Close()
-	for _, it := range items {
+	r := &VerifyReport{Receipts: len(receipts), Reports: len(reports), Problems: []string{}}
+	for _, it := range slices.Concat(receipts, reports) {
 		sum, err := a.Files.SHA256(it.key)
 		switch {
 		case err != nil:

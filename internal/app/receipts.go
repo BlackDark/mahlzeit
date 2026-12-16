@@ -221,7 +221,7 @@ type ReceiptFilter struct {
 	Undated    bool   // only receipts without a date, of any month; Month is ignored
 	Status     string // pending or checked
 	Extraction string // off, done, failed, or active (queued or processing)
-	Source     string // upload, mail or folder
+	Source     string // upload, mail, folder or data
 	Warnings   bool   // only receipts with at least one warning
 }
 
@@ -265,17 +265,8 @@ func extractionMatches(state, want string) bool {
 }
 
 func (a *App) loadReceipts(ctx context.Context, employeeID int64, where string, args ...any) ([]*Receipt, error) {
-	rows, err := a.DB.QueryContext(ctx, `SELECT r.id, r.status, r.source, coalesce(r.number, ''), r.filename, r.mime, r.pages, coalesce(r.date, ''), coalesce(r.total, 0), coalesce(r.meal_price, 0), r.merchant, r.note, r.mail_from, CASE WHEN r.extraction = 'pending' THEN CASE WHEN r.extracting = 1 THEN 'processing' ELSE 'queued' END ELSE r.extraction END, r.extraction_json, r.created_at, coalesce(r.checked_at, ''), `+archivedReceiptSQL+`,
-		EXISTS (SELECT 1 FROM receipts d WHERE d.employee_id = r.employee_id AND d.sha256 = r.sha256 AND d.id <> r.id),
-		coalesce((SELECT m.status <> 'open' FROM months m WHERE m.employee_id = r.employee_id AND m.month = substr(r.date, 1, 7)), 0)
-		FROM receipts r WHERE r.employee_id = ? AND `+where+` ORDER BY r.date IS NOT NULL, r.date DESC, r.id DESC`, append([]any{employeeID}, args...)...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
 	today := a.now().Format(time.DateOnly)
-	out := []*Receipt{}
-	for rows.Next() {
+	return queryAll(ctx, a.DB, func(rows *sql.Rows) (*Receipt, error) {
 		r := &Receipt{}
 		var extracted string
 		var dup, closed bool
@@ -284,9 +275,11 @@ func (a *App) loadReceipts(ctx context.Context, employeeID int64, where string, 
 		}
 		_ = json.Unmarshal([]byte(extracted), &r.Extracted)
 		r.Warnings = receiptWarnings(r, dup, closed, today)
-		out = append(out, r)
-	}
-	return out, rows.Err()
+		return r, nil
+	}, `SELECT r.id, r.status, r.source, coalesce(r.number, ''), r.filename, r.mime, r.pages, coalesce(r.date, ''), coalesce(r.total, 0), coalesce(r.meal_price, 0), r.merchant, r.note, r.mail_from, CASE WHEN r.extraction = 'pending' THEN CASE WHEN r.extracting = 1 THEN 'processing' ELSE 'queued' END ELSE r.extraction END, r.extraction_json, r.created_at, coalesce(r.checked_at, ''), `+archivedReceiptSQL+`,
+		EXISTS (SELECT 1 FROM receipts d WHERE d.employee_id = r.employee_id AND d.sha256 = r.sha256 AND d.id <> r.id),
+		coalesce((SELECT m.status <> 'open' FROM months m WHERE m.employee_id = r.employee_id AND m.month = substr(r.date, 1, 7)), 0)
+		FROM receipts r WHERE r.employee_id = ? AND `+where+` ORDER BY r.date IS NOT NULL, r.date DESC, r.id DESC`, append([]any{employeeID}, args...)...)
 }
 
 func receiptWarnings(r *Receipt, dup, closed bool, today string) []string {
