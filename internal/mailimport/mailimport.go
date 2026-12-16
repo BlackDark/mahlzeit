@@ -37,6 +37,13 @@ type Config struct {
 	Interval        time.Duration
 }
 
+// target is the part of the app the importer needs.
+type target interface {
+	MailFileImported(ctx context.Context, u *app.User, messageID string, data []byte) (bool, error)
+	Import(ctx context.Context, u *app.User, source, filename string, data []byte, note string, mail *app.MailMeta) (*app.Receipt, error)
+	Record(ctx context.Context, u *app.User, e app.LogEntry)
+}
+
 // Attachment is a receipt file found in a mail.
 type Attachment struct {
 	Filename string
@@ -124,7 +131,11 @@ func poll(ctx context.Context, cfg Config, a *app.App, log *slog.Logger) (int, e
 		if err != nil {
 			log.Warn("mail import: unreadable mail", "uid", uid, "err", err)
 		} else {
-			imported += importMail(ctx, a, u, cfg, m, log)
+			n, err := importMail(ctx, a, u, cfg, m, log)
+			imported += n
+			if err != nil {
+				return imported, fmt.Errorf("import: %w", err)
+			}
 		}
 		if err := finish(c, set, cfg); err != nil {
 			return imported, err
@@ -137,27 +148,39 @@ func poll(ctx context.Context, cfg Config, a *app.App, log *slog.Logger) (int, e
 }
 
 // importMail imports the attachments of an allowed sender and returns how
-// many receipts were created. Failures of single files are logged; the mail
-// still counts as processed.
-func importMail(ctx context.Context, a *app.App, u *app.User, cfg Config, m *Mail, log *slog.Logger) int {
+// many receipts were created. Rejected files are logged and the mail still
+// counts as processed; any other error means it must stay for the next run.
+func importMail(ctx context.Context, a target, u *app.User, cfg Config, m *Mail, log *slog.Logger) (int, error) {
 	log.Info("mail import: mail", "attachments", len(m.Attachments))
 	if !Allowed(cfg.AllowedSenders, m.From) {
 		log.Info("mail import: sender not allowed", "from", m.From)
 		a.Record(ctx, u, app.LogEntry{Source: "mail", Filename: m.Subject, Outcome: "rejected", Message: "sender not allowed: " + m.From})
-		return 0
-	}
-	if done, err := a.MailImported(ctx, u, m.MessageID); err != nil || done {
-		return 0
+		return 0, nil
 	}
 	n := 0
 	for _, att := range m.Attachments {
-		if _, err := a.Import(ctx, u, "mail", att.Filename, att.Data, m.Subject, &app.MailMeta{MessageID: m.MessageID, From: m.From}); err != nil {
+		done, err := a.MailFileImported(ctx, u, m.MessageID, att.Data)
+		if err != nil {
+			return n, err
+		}
+		if done {
+			continue
+		}
+		_, err = a.Import(ctx, u, "mail", att.Filename, att.Data, m.Subject, &app.MailMeta{MessageID: m.MessageID, From: m.From})
+		if ctx.Err() != nil {
+			// A cancelled import reports the file as unreadable.
+			return n, ctx.Err()
+		}
+		if _, rejected := errors.AsType[*app.Error](err); rejected {
 			log.Warn("mail import: attachment rejected", "file", att.Filename, "err", err)
 			continue
 		}
+		if err != nil {
+			return n, err
+		}
 		n++
 	}
-	return n
+	return n, nil
 }
 
 // finish marks the mail read and moves or deletes it.

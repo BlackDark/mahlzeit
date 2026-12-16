@@ -244,3 +244,24 @@ func TestUndatedReceiptDoesNotBlockMonth(t *testing.T) {
 		t.Fatalf("dated pending must block: %+v", before)
 	}
 }
+
+func TestMailFileImportedMatchesMailAndContent(t *testing.T) {
+	ctx := context.Background()
+	a, u := newTestApp(t, nil)
+	file, other := receiptImage(160), receiptImage(161)
+	must(a.Import(ctx, u, "mail", "a.png", file, "", &MailMeta{MessageID: "m1", From: "me@example.com"}))
+	for _, c := range []struct {
+		name, messageID string
+		data            []byte
+		want            bool
+	}{
+		{"same attachment", "m1", file, true},
+		{"other attachment of the mail", "m1", other, false},
+		{"same file in another mail", "m2", file, false},
+		{"mail without an ID", "", file, false},
+	} {
+		if got := must(a.MailFileImported(ctx, u, c.messageID, c.data)); got != c.want {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+}
