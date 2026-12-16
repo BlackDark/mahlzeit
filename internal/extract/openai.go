@@ -45,7 +45,7 @@ type openAIResponse struct {
 }
 
 // Extract implements app.Extractor.
-func (o *OpenAI) Extract(ctx context.Context, mime string, data []byte) (app.Extraction, error) {
+func (o *OpenAI) Extract(ctx context.Context, mime string, data []byte, mealPrice bool) (app.Extraction, error) {
 	dataURL := "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(data)
 	file := map[string]any{"type": "image_url", "image_url": map[string]any{"url": dataURL}}
 	if mime == "application/pdf" {
@@ -54,11 +54,11 @@ func (o *OpenAI) Extract(ctx context.Context, mime string, data []byte) (app.Ext
 	body := map[string]any{
 		"messages": []any{map[string]any{"role": "user", "content": []any{
 			file,
-			map[string]any{"type": "text", "text": prompt},
+			map[string]any{"type": "text", "text": promptFor(mealPrice)},
 		}}},
 		"response_format": map[string]any{
 			"type":        "json_schema",
-			"json_schema": map[string]any{"name": "receipt", "strict": true, "schema": schema},
+			"json_schema": map[string]any{"name": "receipt", "strict": true, "schema": schemaFor(mealPrice)},
 		},
 	}
 	resp, err := o.request(ctx, body)

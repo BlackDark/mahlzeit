@@ -22,7 +22,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
 import { ProveDaysToggle, WorkingDayCalendar } from "@/components/working-days";
-import { formatCents, formatDate, formatMonth, formatWeekday, todayISO } from "@/lib/format";
+import { countedCents, formatCents, formatDate, formatMonth, formatWeekday, todayISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
@@ -288,7 +288,7 @@ function DayRow({
 function receiptLabel(id: number, receipts: Receipt[] | undefined): string {
   const receipt = receipts?.find((r) => r.id === id);
   return receipt
-    ? `${receipt.number} · ${receipt.merchant || receipt.filename} · ${formatCents(receipt.total)}`
+    ? `${receipt.number} · ${receipt.merchant || receipt.filename} · ${formatCents(countedCents(receipt))}`
     : m.receipt_n({ n: String(id) });
 }
 

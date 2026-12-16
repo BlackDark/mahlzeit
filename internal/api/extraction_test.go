@@ -12,7 +12,7 @@ import (
 
 type testReader struct{ calls chan chan error }
 
-func (r *testReader) Extract(ctx context.Context, _ string, _ []byte) (app.Extraction, error) {
+func (r *testReader) Extract(ctx context.Context, _ string, _ []byte, _ bool) (app.Extraction, error) {
 	result := make(chan error, 1)
 	select {
 	case r.calls <- result:

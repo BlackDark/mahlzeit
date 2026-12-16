@@ -16,7 +16,7 @@ import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card } from "@/components/ui/card";
 import { Checkbox, Select } from "@/components/ui/input";
 import { EmptyState, Skeleton } from "@/components/ui/misc";
-import { currentMonth, formatWeekday } from "@/lib/format";
+import { countedCents, currentMonth, formatWeekday } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
@@ -200,7 +200,7 @@ function Receipts() {
                 ) : null}
               </span>
               <span className="grid justify-items-end gap-1">
-                {r.total ? <Money cents={r.total} className="text-sm font-medium" /> : null}
+                {r.total ? <Money cents={countedCents(r)} className="text-sm font-medium" /> : null}
                 <ReceiptStatusBadge status={r.status} />
               </span>
               <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />

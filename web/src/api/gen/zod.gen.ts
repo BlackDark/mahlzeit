@@ -73,6 +73,8 @@ export const zErrorModel = z.object({
 export const zExtraction = z.object({
     date: z.string().optional(),
     error: z.string().optional(),
+    excludedItems: z.array(z.string()).optional(),
+    mealPrice: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
     merchant: z.string().optional(),
     total: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
     uncertain: z.array(z.string()).optional()
@@ -196,6 +198,7 @@ export const zReceipt = z.object({
     filename: z.string(),
     id: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
     mailFrom: z.string(),
+    mealPrice: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
     merchant: z.string(),
     mime: z.string(),
     note: z.string(),
@@ -214,6 +217,7 @@ export const zReceipt = z.object({
 
 export const zReceiptInput = z.object({
     date: z.string().max(10),
+    mealPrice: z.coerce.bigint().gte(BigInt(0)).lte(BigInt(100000)).optional(),
     merchant: z.string().max(200),
     note: z.string().max(500),
     total: z.coerce.bigint().gte(BigInt(0)).lte(BigInt(100000))
@@ -252,6 +256,7 @@ export const zSettings = z.object({
     employeeName: z.string().min(1).max(200),
     legalBasis: z.string().max(500),
     mealChoice: z.boolean(),
+    readMealPrice: z.boolean(),
     state: z.enum([
         'BW',
         'BY',

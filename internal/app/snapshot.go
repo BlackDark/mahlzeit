@@ -23,7 +23,7 @@ func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *
 			appended[id] = d.Counted
 		}
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id, number, date, merchant, total, filename, mime, pages, sha256, storage_key FROM receipts
+	rows, err := tx.QueryContext(ctx, `SELECT id, number, date, merchant, total, coalesce(meal_price, 0), filename, mime, pages, sha256, storage_key FROM receipts
 		WHERE employee_id = ? AND status = 'checked' AND date LIKE ? ORDER BY date, id`, s.EmployeeID, m.Month+"-%")
 	if err != nil {
 		return snap, nil, err
@@ -32,7 +32,7 @@ func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *
 	for rows.Next() {
 		var r export.SnapReceipt
 		var key string
-		if err := rows.Scan(&r.ID, &r.Number, &r.Date, &r.Merchant, &r.Total, &r.Filename, &r.Mime, &r.Pages, &r.SHA256, &key); err != nil {
+		if err := rows.Scan(&r.ID, &r.Number, &r.Date, &r.Merchant, &r.Total, &r.MealPrice, &r.Filename, &r.Mime, &r.Pages, &r.SHA256, &key); err != nil {
 			rows.Close()
 			return snap, nil, err
 		}

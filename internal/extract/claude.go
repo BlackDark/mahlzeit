@@ -35,7 +35,7 @@ func NewClaude(apiKey, model string, fallback bool, opts ...option.RequestOption
 }
 
 // Extract implements app.Extractor.
-func (c *Claude) Extract(ctx context.Context, mime string, data []byte) (app.Extraction, error) {
+func (c *Claude) Extract(ctx context.Context, mime string, data []byte, mealPrice bool) (app.Extraction, error) {
 	b64 := base64.StdEncoding.EncodeToString(data)
 	var file anthropic.BetaContentBlockParamUnion
 	if mime == "application/pdf" {
@@ -44,8 +44,8 @@ func (c *Claude) Extract(ctx context.Context, mime string, data []byte) (app.Ext
 		file = anthropic.NewBetaImageBlock(anthropic.BetaBase64ImageSourceParam{Data: b64, MediaType: anthropic.BetaBase64ImageSourceMediaType(mime)})
 	}
 	params := c.params()
-	params.OutputConfig.Format = anthropic.BetaJSONOutputFormatParam{Schema: schema}
-	params.Messages = []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(file, anthropic.NewBetaTextBlock(prompt))}
+	params.OutputConfig.Format = anthropic.BetaJSONOutputFormatParam{Schema: schemaFor(mealPrice)}
+	params.Messages = []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(file, anthropic.NewBetaTextBlock(promptFor(mealPrice)))}
 	text, err := c.request(ctx, params)
 	if err != nil {
 		return app.Extraction{}, err

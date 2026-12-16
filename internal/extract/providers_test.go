@@ -57,7 +57,7 @@ func openAIReply(finish, content, refusal string) map[string]any {
 
 func TestGemini(t *testing.T) {
 	f := newFakeJSON(t, ok, geminiReply("STOP", `{"date":"2026-10-05","total":7.89,"merchant":"REWE","uncertain":["total"]}`))
-	ex, err := NewGemini("gkey", "", f.srv.URL).Extract(context.Background(), "application/pdf", []byte("%PDF-1"))
+	ex, err := NewGemini("gkey", "", f.srv.URL).Extract(context.Background(), "application/pdf", []byte("%PDF-1"), false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,7 +83,7 @@ func TestGeminiDeclined(t *testing.T) {
 		"blocked": map[string]any{"promptFeedback": map[string]any{"blockReason": "OTHER"}},
 	} {
 		f := newFakeJSON(t, ok, reply)
-		if _, err := NewGemini("k", "", f.srv.URL).Extract(context.Background(), "image/png", []byte("png")); !errors.Is(err, errDeclined) {
+		if _, err := NewGemini("k", "", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"), false); !errors.Is(err, errDeclined) {
 			t.Errorf("%s: err = %v", name, err)
 		}
 	}
@@ -91,7 +91,7 @@ func TestGeminiDeclined(t *testing.T) {
 
 func TestOpenAI(t *testing.T) {
 	f := newFakeJSON(t, ok, openAIReply("stop", "```json\n{\"date\":\"2026-10-05\",\"total\":7.89,\"merchant\":\"REWE\",\"uncertain\":[]}\n```", ""))
-	ex, err := NewOpenAI("okey", "google/gemini-flash", f.srv.URL+"/api/v1/").Extract(context.Background(), "image/jpeg", []byte("jpg"))
+	ex, err := NewOpenAI("okey", "google/gemini-flash", f.srv.URL+"/api/v1/").Extract(context.Background(), "image/jpeg", []byte("jpg"), false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestOpenAI(t *testing.T) {
 
 func TestOpenAIPDFAndNoKey(t *testing.T) {
 	f := newFakeJSON(t, ok, openAIReply("stop", `{"date":null,"total":null,"merchant":null,"uncertain":[]}`, ""))
-	if _, err := NewOpenAI("", "llava", f.srv.URL).Extract(context.Background(), "application/pdf", []byte("%PDF-1")); err != nil {
+	if _, err := NewOpenAI("", "llava", f.srv.URL).Extract(context.Background(), "application/pdf", []byte("%PDF-1"), false); err != nil {
 		t.Fatal(err)
 	}
 	content := f.body["messages"].([]any)[0].(map[string]any)["content"].([]any)
@@ -129,7 +129,7 @@ func TestOpenAIDeclined(t *testing.T) {
 		"filter":  openAIReply("content_filter", "", ""),
 	} {
 		f := newFakeJSON(t, ok, reply)
-		if _, err := NewOpenAI("k", "m", f.srv.URL).Extract(context.Background(), "image/png", []byte("png")); !errors.Is(err, errDeclined) {
+		if _, err := NewOpenAI("k", "m", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"), false); !errors.Is(err, errDeclined) {
 			t.Errorf("%s: err = %v", name, err)
 		}
 	}
@@ -150,14 +150,14 @@ func TestRetries(t *testing.T) {
 		}
 		return http.StatusOK
 	}, openAIReply("stop", `{"date":null,"total":7.5,"merchant":null,"uncertain":[]}`, ""))
-	ex, err := NewOpenAI("k", "m", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"))
+	ex, err := NewOpenAI("k", "m", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"), false)
 	if err != nil || ex.Total != 750 || f.calls.Load() != 3 {
 		t.Fatalf("ex = %+v, err = %v, calls = %d", ex, err, f.calls.Load())
 	}
 
 	// Client errors are not retried and keep the body out of the error.
 	f = newFakeJSON(t, func(int) int { return http.StatusBadRequest }, map[string]any{"error": "receipt text"})
-	_, err = NewGemini("k", "", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"))
+	_, err = NewGemini("k", "", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"), false)
 	if err == nil || err.Error() != "api: status 400" || f.calls.Load() != 1 {
 		t.Fatalf("err = %v, calls = %d", err, f.calls.Load())
 	}

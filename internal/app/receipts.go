@@ -19,11 +19,13 @@ import (
 // Extraction is what the reader found on a receipt. Uncertain lists the
 // fields it was not sure about.
 type Extraction struct {
-	Date      string      `json:"date,omitempty"`
-	Total     money.Cents `json:"total,omitempty"`
-	Merchant  string      `json:"merchant,omitempty"`
-	Uncertain []string    `json:"uncertain,omitempty" doc:"date, total, merchant"`
-	Error     string      `json:"error,omitempty"`
+	Date          string      `json:"date,omitempty"`
+	Total         money.Cents `json:"total,omitempty"`
+	MealPrice     money.Cents `json:"mealPrice,omitempty" doc:"price of the meal among the receipt's items"`
+	ExcludedItems []string    `json:"excludedItems,omitempty" doc:"items left out of the meal price, name and price"`
+	Merchant      string      `json:"merchant,omitempty"`
+	Uncertain     []string    `json:"uncertain,omitempty" doc:"date, total, mealPrice, merchant"`
+	Error         string      `json:"error,omitempty"`
 }
 
 // Receipt is an imported receipt (Beleg).
@@ -38,6 +40,7 @@ type Receipt struct {
 	Pages      int         `json:"pages"`
 	Date       string      `json:"date"`
 	Total      money.Cents `json:"total"`
+	MealPrice  money.Cents `json:"mealPrice" doc:"the part of the total that counts; 0 when the whole receipt is the meal"`
 	Merchant   string      `json:"merchant"`
 	Note       string      `json:"note"`
 	MailFrom   string      `json:"mailFrom"`
@@ -176,10 +179,18 @@ func sanitizeName(name, ext string) string {
 
 // ReceiptInput is what the employee confirms or corrects.
 type ReceiptInput struct {
-	Date     string      `json:"date" doc:"YYYY-MM-DD or empty" maxLength:"10"`
-	Total    money.Cents `json:"total" minimum:"0" maximum:"100000" doc:"cents; 0 when unknown"`
-	Merchant string      `json:"merchant" maxLength:"200"`
-	Note     string      `json:"note" maxLength:"500"`
+	Date      string      `json:"date" doc:"YYYY-MM-DD or empty" maxLength:"10"`
+	Total     money.Cents `json:"total" minimum:"0" maximum:"100000" doc:"cents; 0 when unknown"`
+	MealPrice money.Cents `json:"mealPrice,omitempty" minimum:"0" maximum:"100000" doc:"cents; the part of the total that is the meal, 0 for the whole receipt"`
+	Merchant  string      `json:"merchant" maxLength:"200"`
+	Note      string      `json:"note" maxLength:"500"`
+}
+
+func (in ReceiptInput) validMealPrice() error {
+	if in.MealPrice > in.Total {
+		return Invalid("receipt.meal_price", "the meal price must not exceed the receipt total")
+	}
+	return nil
 }
 
 func validDate(s string) error {
@@ -232,6 +243,9 @@ func (a *App) UpdateReceipt(ctx context.Context, u *User, id int64, in ReceiptIn
 			return nil, err
 		}
 	}
+	if err := in.validMealPrice(); err != nil {
+		return nil, err
+	}
 	err := a.tx(ctx, func(tx *sql.Tx) error {
 		status, _, err := editable(ctx, tx, u, id)
 		if err != nil {
@@ -245,8 +259,8 @@ func (a *App) UpdateReceipt(ctx context.Context, u *User, id int64, in ReceiptIn
 				return err
 			}
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE receipts SET date = ?, total = ?, merchant = ?, note = ? WHERE id = ?`,
-			nullable(in.Date), nullable(in.Total), strings.TrimSpace(in.Merchant), strings.TrimSpace(in.Note), id); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE receipts SET date = ?, total = ?, meal_price = ?, merchant = ?, note = ? WHERE id = ?`,
+			nullable(in.Date), nullable(in.Total), nullable(in.MealPrice), strings.TrimSpace(in.Merchant), strings.TrimSpace(in.Note), id); err != nil {
 			return err
 		}
 		return a.audit(ctx, tx, u.ID, "receipt", id, "update", "", in)
@@ -264,6 +278,9 @@ func (a *App) CheckReceipt(ctx context.Context, u *User, id int64, in ReceiptInp
 		return nil, Invalid("receipt.incomplete", "date and total are required")
 	}
 	if err := validDate(in.Date); err != nil {
+		return nil, err
+	}
+	if err := in.validMealPrice(); err != nil {
 		return nil, err
 	}
 	err := a.tx(ctx, func(tx *sql.Tx) error {
@@ -288,8 +305,8 @@ func (a *App) CheckReceipt(ctx context.Context, u *User, id int64, in ReceiptInp
 				return err
 			}
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE receipts SET status = 'checked', date = ?, total = ?, merchant = ?, note = ?, checked_at = ? WHERE id = ?`,
-			in.Date, in.Total, strings.TrimSpace(in.Merchant), strings.TrimSpace(in.Note), a.stamp(), id); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE receipts SET status = 'checked', date = ?, total = ?, meal_price = ?, merchant = ?, note = ?, checked_at = ? WHERE id = ?`,
+			in.Date, in.Total, nullable(in.MealPrice), strings.TrimSpace(in.Merchant), strings.TrimSpace(in.Note), a.stamp(), id); err != nil {
 			return err
 		}
 		return a.audit(ctx, tx, u.ID, "receipt", id, "check", "", in)
@@ -379,7 +396,7 @@ func extractionMatches(state, want string) bool {
 }
 
 func (a *App) loadReceipts(ctx context.Context, employeeID int64, where string, args ...any) ([]*Receipt, error) {
-	rows, err := a.DB.QueryContext(ctx, `SELECT r.id, r.status, r.source, coalesce(r.number, ''), r.filename, r.mime, r.pages, coalesce(r.date, ''), coalesce(r.total, 0), r.merchant, r.note, r.mail_from, CASE WHEN r.extraction = 'pending' THEN CASE WHEN r.extracting = 1 THEN 'processing' ELSE 'queued' END ELSE r.extraction END, r.extraction_json, r.created_at, coalesce(r.checked_at, ''), `+archivedReceiptSQL+`,
+	rows, err := a.DB.QueryContext(ctx, `SELECT r.id, r.status, r.source, coalesce(r.number, ''), r.filename, r.mime, r.pages, coalesce(r.date, ''), coalesce(r.total, 0), coalesce(r.meal_price, 0), r.merchant, r.note, r.mail_from, CASE WHEN r.extraction = 'pending' THEN CASE WHEN r.extracting = 1 THEN 'processing' ELSE 'queued' END ELSE r.extraction END, r.extraction_json, r.created_at, coalesce(r.checked_at, ''), `+archivedReceiptSQL+`,
 		EXISTS (SELECT 1 FROM receipts d WHERE d.employee_id = r.employee_id AND d.sha256 = r.sha256 AND d.id <> r.id),
 		coalesce((SELECT m.status <> 'open' FROM months m WHERE m.employee_id = r.employee_id AND m.month = substr(r.date, 1, 7)), 0)
 		FROM receipts r WHERE r.employee_id = ? AND `+where+` ORDER BY r.date IS NOT NULL, r.date DESC, r.id DESC`, append([]any{employeeID}, args...)...)
@@ -393,7 +410,7 @@ func (a *App) loadReceipts(ctx context.Context, employeeID int64, where string, 
 		r := &Receipt{}
 		var extracted string
 		var dup, closed bool
-		if err := rows.Scan(&r.ID, &r.Status, &r.Source, &r.Number, &r.Filename, &r.Mime, &r.Pages, &r.Date, &r.Total, &r.Merchant, &r.Note, &r.MailFrom, &r.Extraction, &extracted, &r.CreatedAt, &r.CheckedAt, &r.Archived, &dup, &closed); err != nil {
+		if err := rows.Scan(&r.ID, &r.Status, &r.Source, &r.Number, &r.Filename, &r.Mime, &r.Pages, &r.Date, &r.Total, &r.MealPrice, &r.Merchant, &r.Note, &r.MailFrom, &r.Extraction, &extracted, &r.CreatedAt, &r.CheckedAt, &r.Archived, &dup, &closed); err != nil {
 			return nil, err
 		}
 		_ = json.Unmarshal([]byte(extracted), &r.Extracted)

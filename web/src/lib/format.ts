@@ -9,6 +9,9 @@ export function formatCents(cents: number | undefined | null): string {
   );
 }
 
+/** The amount of a receipt that counts: its meal price, or the total without one. */
+export const countedCents = (r: { total: number; mealPrice: number }) => r.mealPrice || r.total;
+
 /** ISO date (YYYY-MM-DD…) → locale date without time-zone shifts. */
 export function formatDate(iso: string | undefined | null, opts: Intl.DateTimeFormatOptions = {}): string {
   if (!iso) return "";

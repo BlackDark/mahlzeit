@@ -83,7 +83,7 @@ Two commands test the live configuration without changing anything:
 
 ```sh
 kubectl exec deploy/mahlzeit -- mahlzeit check folder        # what the next folder import would do with each file
-kubectl exec deploy/mahlzeit -- mahlzeit check ai /tmp/bon.jpg # read one receipt with the configured provider and model
+kubectl exec deploy/mahlzeit -- mahlzeit check ai /tmp/bon.jpg # read one receipt with the configured provider and model, including the meal price
 ```
 
 Settings → Import-Protokoll lists the last 90 days: every uploaded (a JSON data file logs one line per receipt, or one rejection for the whole file), mailed or folder file (imported, already there, or rejected with the reason) and every receipt reading (provider, model, duration, fields found, or the error). The server log names the receipt reader at startup and has one line per import run, per imported receipt and per reading (started, done or failed, with duration and which fields were found, never their values).
@@ -93,7 +93,7 @@ Settings → Import-Protokoll lists the last 90 days: every uploaded (a JSON dat
 Receipt reading uses a durable queue in SQLite and processes one receipt at a time. The UI distinguishes queued, processing, processed and failed readings from the employee's `zu prüfen` / `geprüft` status. Restarting requeues interrupted readings; live processes do not need to survive for queued receipts to be picked up. Each reading has a three-minute timeout. A missing original file is marked failed rather than left queued. After failure, **Erneut lesen** queues one retry; repeating the request while queued or processing does not create another reading. A processed receipt still needs the employee's confirmation, and manual corrections take precedence over extracted values.
 Settings → Integrations shows the active provider, model, sanitized endpoint, reasoning effort and receipt timeout. The import log records actual request durations. OpenAI-compatible readers send `reasoning_effort=low` by default; set `MAHLZEIT_EXTRACT_EFFORT=none` if the endpoint rejects this parameter. Increasing effort may increase latency. The Claude reader also uses low effort. Gemini uses the model's default thinking behavior.
 
-Every new receipt is sent to the configured model, which returns date, total and merchant; the image leaves your server for this (except with a local model). Nothing counts until you check it. Rate limits and temporary API errors are retried automatically; with Claude, a declined receipt goes to a fallback model. Readings that still fail can be retried from the check screen, or you type the values.
+Every new receipt is sent to the configured model, which returns date, total and merchant, and the meal price with the items left out when **Preis der Mahlzeit getrennt erfassen** is on in the settings; the image leaves your server for this (except with a local model). Nothing counts until you check it. Rate limits and temporary API errors are retried automatically; with Claude, a declined receipt goes to a fallback model. Readings that still fail can be retried from the check screen, or you type the values.
 
 | Provider | Settings |
 | --- | --- |

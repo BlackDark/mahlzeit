@@ -115,7 +115,20 @@ export function CompanyCard() {
               ))}
             </Select>
           </Field>
-          <Alert title={m.meal_price_only()}>{m.meal_price_only_text()}</Alert>
+          <Alert title={m.meal_price_only()}>
+            {form.readMealPrice ? m.meal_price_separate_text() : m.meal_price_only_text()}
+          </Alert>
+          <label className="flex items-start gap-3 text-sm">
+            <Checkbox
+              className="mt-0.5"
+              checked={form.readMealPrice}
+              onChange={(e) => set("readMealPrice", e.target.checked)}
+            />
+            <span className="grid gap-0.5">
+              <span className="font-medium">{m.read_meal_price()}</span>
+              <span className="text-xs text-muted-foreground">{m.read_meal_price_hint()}</span>
+            </span>
+          </label>
           {form.taxModel !== "C" ? (
             <label className="flex items-start gap-3 text-sm">
               <Checkbox

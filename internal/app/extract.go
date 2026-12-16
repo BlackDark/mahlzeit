@@ -89,6 +89,9 @@ func foundFields(ex Extraction) string {
 	if ex.Total > 0 {
 		found = append(found, "total")
 	}
+	if ex.MealPrice > 0 {
+		found = append(found, "meal price")
+	}
 	if ex.Merchant != "" {
 		found = append(found, "merchant")
 	}

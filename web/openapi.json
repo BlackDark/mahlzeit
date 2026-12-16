@@ -261,6 +261,18 @@
           "error": {
             "type": "string"
           },
+          "excludedItems": {
+            "description": "items left out of the meal price, name and price",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mealPrice": {
+            "description": "price of the meal among the receipt's items",
+            "format": "int64",
+            "type": "integer"
+          },
           "merchant": {
             "type": "string"
           },
@@ -269,7 +281,7 @@
             "type": "integer"
           },
           "uncertain": {
-            "description": "date, total, merchant",
+            "description": "date, total, mealPrice, merchant",
             "items": {
               "type": "string"
             },
@@ -737,6 +749,11 @@
           "mailFrom": {
             "type": "string"
           },
+          "mealPrice": {
+            "description": "the part of the total that counts; 0 when the whole receipt is the meal",
+            "format": "int64",
+            "type": "integer"
+          },
           "merchant": {
             "type": "string"
           },
@@ -792,6 +809,7 @@
           "pages",
           "date",
           "total",
+          "mealPrice",
           "merchant",
           "note",
           "mailFrom",
@@ -810,6 +828,13 @@
             "description": "YYYY-MM-DD or empty",
             "maxLength": 10,
             "type": "string"
+          },
+          "mealPrice": {
+            "description": "cents; the part of the total that is the meal, 0 for the whole receipt",
+            "format": "int64",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
           },
           "merchant": {
             "maxLength": 200,
@@ -1016,6 +1041,10 @@
             "description": "breakfast or dinner selectable per meal day; otherwise every allowance is for lunch",
             "type": "boolean"
           },
+          "readMealPrice": {
+            "description": "receipts have a separate meal price, and the reader suggests it",
+            "type": "boolean"
+          },
           "state": {
             "description": "Bundesland for public holidays",
             "enum": [
@@ -1056,6 +1085,7 @@
           "employeeName",
           "taxModel",
           "deductOwnShare",
+          "readMealPrice",
           "mealChoice"
         ],
         "type": "object"

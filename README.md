@@ -25,6 +25,7 @@ The rules are simple until they aren't: one allowance per working day, at most â
 - **Organized settings**: separate sections for company and allowance, account and appearance, integrations, and import log.
 - **More than 15 days**: switch a month to proven working days, mark vacation, sick and off days in a calendar, and the report includes it as proof.
 - **Less tax on dearer meals**: what you pay for the meal yourself lowers the taxable part; can be switched off.
+- **Mixed receipts**: off by default; when switched on, the AI suggests the price of the meal next to the receipt total and shows what it left out. The calculation uses the meal price you confirm, the report lists both.
 - **Breakfast or dinner**: off by default; when switched on, choose the meal per day and the amounts use its benefit value.
 - **Phone and desktop**: installable web app in German or English, from 360 px wide.
 

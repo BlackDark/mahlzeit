@@ -57,9 +57,10 @@ type Config struct {
 	ReaderLabel    string // provider and model of the receipt reader, for logs
 }
 
-// Extractor reads date, total and merchant from a receipt file.
+// Extractor reads date, total and merchant from a receipt file, and with
+// mealPrice also the price of the meal among other items.
 type Extractor interface {
-	Extract(ctx context.Context, mime string, data []byte) (Extraction, error)
+	Extract(ctx context.Context, mime string, data []byte, mealPrice bool) (Extraction, error)
 }
 
 // App bundles the database, rate table, file storage and Typst.
