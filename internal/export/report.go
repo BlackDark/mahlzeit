@@ -87,11 +87,7 @@ type SnapReceipt struct {
 // RenderMonth compiles the report PDF. files holds the originals of the
 // appended receipts by receipt ID.
 func RenderMonth(ctx context.Context, t *Typst, s Snapshot, files map[int64][]byte) ([]byte, error) {
-	dir, err := os.MkdirTemp("", "report-*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(dir)
+	project := map[string][]byte{}
 	for i := range s.Receipts {
 		r := &s.Receipts[i]
 		data, ok := files[r.ID]
@@ -106,36 +102,24 @@ func RenderMonth(ctx context.Context, t *Typst, s Snapshot, files map[int64][]by
 			r.File = fmt.Sprintf("r%d.json", r.ID)
 		default:
 			// Re-rendered images carry no EXIF data (GPS positions).
+			var err error
 			if data, err = t.reportImage(ctx, data, extOf(r.Mime)); err != nil {
 				return nil, fmt.Errorf("receipt %s: %w", r.Number, err)
 			}
 			r.File = fmt.Sprintf("r%d.jpg", r.ID)
 		}
-		if err := os.WriteFile(filepath.Join(dir, r.File), data, 0o600); err != nil {
-			return nil, err
-		}
+		project[r.File] = data
 	}
-	b, err := json.Marshal(s)
-	if err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(filepath.Join(dir, "data.json"), b, 0o600); err != nil {
+	var err error
+	if project["data.json"], err = json.Marshal(s); err != nil {
 		return nil, err
 	}
 	for name, target := range map[string]string{"month.typ": "main.typ", "datareceipt.typ": "datareceipt.typ"} {
-		tpl, err := templates.ReadFile("templates/" + name)
-		if err != nil {
-			return nil, err
-		}
-		if err := os.WriteFile(filepath.Join(dir, target), tpl, 0o600); err != nil {
+		if project[target], err = templates.ReadFile("templates/" + name); err != nil {
 			return nil, err
 		}
 	}
-	out := filepath.Join(dir, "out.pdf")
-	if err := t.Compile(ctx, dir, "main.typ", out, "pdf", 0); err != nil {
-		return nil, err
-	}
-	return os.ReadFile(out)
+	return t.render(ctx, project, "pdf", 0)
 }
 
 func extOf(mime string) string {
@@ -148,23 +132,7 @@ func extOf(mime string) string {
 // reportImage renders an image upright at print resolution and re-encodes
 // it as JPEG, which keeps the report small.
 func (t *Typst) reportImage(ctx context.Context, data []byte, ext string) ([]byte, error) {
-	dir, err := os.MkdirTemp("", "image-*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(dir)
-	if err := os.WriteFile(filepath.Join(dir, "in"+ext), data, 0o600); err != nil {
-		return nil, err
-	}
-	src := fmt.Sprintf("#set page(width: auto, height: auto, margin: 0pt)\n#image(%q, width: 420pt)\n", "in"+ext)
-	if err := os.WriteFile(filepath.Join(dir, "main.typ"), []byte(src), 0o600); err != nil {
-		return nil, err
-	}
-	out := filepath.Join(dir, "out.png")
-	if err := t.Compile(ctx, dir, "main.typ", out, "png", 160); err != nil {
-		return nil, err
-	}
-	png, err := os.ReadFile(out)
+	png, err := t.renderFile(ctx, data, ext, 420, 160)
 	if err != nil {
 		return nil, err
 	}
