@@ -14,6 +14,7 @@ import {
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatDate, formatMonth } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 
@@ -45,6 +46,8 @@ function Start() {
           <CardContent className="grid gap-3">
             {monthQ.isPending ? (
               <Skeleton className="h-24" />
+            ) : monthQ.isLoadingError ? (
+              <Alert variant="error">{errorText(monthQ.error)}</Alert>
             ) : (
               <>
                 <div className="flex items-baseline gap-2">
@@ -88,6 +91,8 @@ function Start() {
           <CardContent>
             {pendingQ.isPending ? (
               <Skeleton className="h-24" />
+            ) : pendingQ.isLoadingError ? (
+              <Alert variant="error">{errorText(pendingQ.error)}</Alert>
             ) : pending.length === 0 ? (
               <EmptyState
                 icon={ReceiptIcon}
