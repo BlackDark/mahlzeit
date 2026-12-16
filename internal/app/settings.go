@@ -19,6 +19,7 @@ type Settings struct {
 	EmployeeName   string `json:"employeeName" minLength:"1" maxLength:"200"`
 	TaxModel       string `json:"taxModel" enum:"A,B,C"`
 	DeductOwnShare bool   `json:"deductOwnShare" doc:"models A and B: the employee's own payment for the meal reduces the taxable part"`
+	ReadMealPrice  bool   `json:"readMealPrice" doc:"receipts have a separate meal price, and the reader suggests it"`
 	MealChoice     bool   `json:"mealChoice" doc:"breakfast or dinner selectable per meal day; otherwise every allowance is for lunch"`
 }
 
@@ -32,8 +33,8 @@ func (a *App) loadSettings(ctx context.Context, q interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }, employeeID int64) (*employeeSettings, error) {
 	s := &employeeSettings{EmployeeID: employeeID}
-	err := q.QueryRowContext(ctx, `SELECT c.name, c.address, c.state, c.church_tax_bp, c.legal_basis, e.name, e.tax_model, e.meal_choice, e.deduct_own_share FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?`, employeeID).
-		Scan(&s.CompanyName, &s.CompanyAddress, &s.State, &s.ChurchTaxBP, &s.LegalBasis, &s.EmployeeName, &s.TaxModel, &s.MealChoice, &s.DeductOwnShare)
+	err := q.QueryRowContext(ctx, `SELECT c.name, c.address, c.state, c.church_tax_bp, c.legal_basis, e.name, e.tax_model, e.meal_choice, e.deduct_own_share, e.read_meal_price FROM employees e JOIN companies c ON c.id = e.company_id WHERE e.id = ?`, employeeID).
+		Scan(&s.CompanyName, &s.CompanyAddress, &s.State, &s.ChurchTaxBP, &s.LegalBasis, &s.EmployeeName, &s.TaxModel, &s.MealChoice, &s.DeductOwnShare, &s.ReadMealPrice)
 	return s, notFound(err)
 }
 
@@ -63,7 +64,7 @@ func (a *App) SaveSettings(ctx context.Context, u *User, in Settings) (*Settings
 			strings.TrimSpace(in.CompanyName), strings.TrimSpace(in.CompanyAddress), in.State, in.ChurchTaxBP, strings.TrimSpace(in.LegalBasis), u.EmployeeID); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `UPDATE employees SET name = ?, tax_model = ?, meal_choice = ?, deduct_own_share = ? WHERE id = ?`, strings.TrimSpace(in.EmployeeName), in.TaxModel, in.MealChoice, in.DeductOwnShare, u.EmployeeID); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE employees SET name = ?, tax_model = ?, meal_choice = ?, deduct_own_share = ?, read_meal_price = ? WHERE id = ?`, strings.TrimSpace(in.EmployeeName), in.TaxModel, in.MealChoice, in.DeductOwnShare, in.ReadMealPrice, u.EmployeeID); err != nil {
 			return err
 		}
 		return a.audit(ctx, tx, u.ID, "settings", u.EmployeeID, "save", "", in)

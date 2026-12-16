@@ -11,6 +11,7 @@ import (
 type extractionJob struct {
 	id, employee        int64
 	key, mime, filename string
+	mealPrice           bool
 }
 
 func (a *App) claimExtraction(ctx context.Context) (extractionJob, error) {
@@ -18,7 +19,7 @@ func (a *App) claimExtraction(ctx context.Context) (extractionJob, error) {
 	err := a.DB.QueryRowContext(ctx, `UPDATE receipts SET extracting = 1
  WHERE id = (SELECT id FROM receipts WHERE extraction = 'pending' AND extracting = 0 ORDER BY id LIMIT 1)
  AND extraction = 'pending' AND extracting = 0
- RETURNING id, employee_id, storage_key, mime, filename`).Scan(&job.id, &job.employee, &job.key, &job.mime, &job.filename)
+ RETURNING id, employee_id, storage_key, mime, filename, (SELECT e.read_meal_price FROM employees e WHERE e.id = receipts.employee_id)`).Scan(&job.id, &job.employee, &job.key, &job.mime, &job.filename, &job.mealPrice)
 	return job, err
 }
 
@@ -32,7 +33,7 @@ func (a *App) processExtraction(ctx context.Context, job extractionJob) {
 	} else {
 		a.Log.Info("extraction started", "receipt", job.id, "reader", a.Cfg.ReaderLabel, "mime", job.mime, "bytes", len(data))
 		readCtx, cancel := context.WithTimeout(ctx, ReceiptReadingTimeout)
-		ex, err = a.Extractor.Extract(readCtx, job.mime, data)
+		ex, err = a.Extractor.Extract(readCtx, job.mime, data, job.mealPrice)
 		cancel()
 	}
 	took := time.Since(start).Round(100 * time.Millisecond)
@@ -71,8 +72,9 @@ func (a *App) finishExtraction(ctx context.Context, job extractionJob, ex Extrac
 		res, err := tx.ExecContext(ctx, `UPDATE receipts SET extraction = ?, extracting = 0, extraction_json = ?,
    date = CASE WHEN status = 'pending' AND date IS NULL AND ? <> '' THEN ? ELSE date END,
    total = CASE WHEN status = 'pending' AND total IS NULL AND ? > 0 THEN ? ELSE total END,
+   meal_price = CASE WHEN status = 'pending' AND total IS NULL AND ? > 0 THEN ? ELSE meal_price END,
    merchant = CASE WHEN status = 'pending' AND merchant = '' THEN ? ELSE merchant END
-   WHERE id = ? AND storage_key = ? AND extraction = 'pending' AND extracting = 1`, state, string(b), ex.Date, ex.Date, ex.Total, ex.Total, ex.Merchant, job.id, job.key)
+   WHERE id = ? AND storage_key = ? AND extraction = 'pending' AND extracting = 1`, state, string(b), ex.Date, ex.Date, ex.Total, ex.Total, ex.MealPrice, ex.MealPrice, ex.Merchant, job.id, job.key)
 		if err != nil {
 			return err
 		}

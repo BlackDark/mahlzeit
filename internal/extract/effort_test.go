@@ -7,7 +7,7 @@ import (
 
 func TestOpenAIDefaultLowEffort(t *testing.T) {
 	f := newFakeJSON(t, ok, openAIReply("stop", `{"date":null,"total":null,"merchant":null,"uncertain":[]}`, ""))
-	if _, err := NewOpenAI("", "model", f.srv.URL).Extract(context.Background(), "image/png", []byte("png")); err != nil {
+	if _, err := NewOpenAI("", "model", f.srv.URL).Extract(context.Background(), "image/png", []byte("png"), false); err != nil {
 		t.Fatal(err)
 	}
 	if f.body["reasoning_effort"] != "low" {
@@ -21,7 +21,7 @@ func TestOpenAIEffortOverride(t *testing.T) {
 			f := newFakeJSON(t, ok, openAIReply("stop", `{"date":null,"total":null,"merchant":null,"uncertain":[]}`, ""))
 			reader := NewOpenAI("", "model", f.srv.URL)
 			reader.Effort = effort
-			if _, err := reader.Extract(context.Background(), "image/png", []byte("png")); err != nil {
+			if _, err := reader.Extract(context.Background(), "image/png", []byte("png"), false); err != nil {
 				t.Fatal(err)
 			}
 			got, present := f.body["reasoning_effort"]

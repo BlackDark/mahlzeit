@@ -29,7 +29,9 @@ func must[T any](v T, err error) T {
 
 type fakeReader struct{ ex Extraction }
 
-func (f fakeReader) Extract(context.Context, string, []byte) (Extraction, error) { return f.ex, nil }
+func (f fakeReader) Extract(context.Context, string, []byte, bool) (Extraction, error) {
+	return f.ex, nil
+}
 
 // newTestApp opens a fresh app with real SQLite and Typst at a fixed time.
 func newTestApp(t *testing.T, ex Extractor) (*App, *User) {

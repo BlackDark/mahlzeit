@@ -25,7 +25,7 @@ type readingResult struct {
 type readingCall struct{ result chan readingResult }
 type controlledReader struct{ calls chan readingCall }
 
-func (r *controlledReader) Extract(ctx context.Context, _ string, _ []byte) (Extraction, error) {
+func (r *controlledReader) Extract(ctx context.Context, _ string, _ []byte, _ bool) (Extraction, error) {
 	call := readingCall{result: make(chan readingResult, 1)}
 	select {
 	case r.calls <- call:
@@ -118,7 +118,7 @@ func TestReadingStatusAndSerialQueue(t *testing.T) {
 
 type countingReader struct{ calls atomic.Int32 }
 
-func (r *countingReader) Extract(context.Context, string, []byte) (Extraction, error) {
+func (r *countingReader) Extract(context.Context, string, []byte, bool) (Extraction, error) {
 	r.calls.Add(1)
 	return Extraction{Merchant: "Read"}, nil
 }

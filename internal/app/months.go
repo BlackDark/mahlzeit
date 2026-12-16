@@ -65,7 +65,7 @@ func (a *App) compute(ctx context.Context, q querier, s *employeeSettings, month
 		in.Values = &v
 	}
 	in.Holidays = holidays.Year(s.State, year)
-	rows, err := q.QueryContext(ctx, `SELECT id, date, total FROM receipts WHERE employee_id = ? AND status = 'checked' AND date LIKE ?`, s.EmployeeID, month+"-%")
+	rows, err := q.QueryContext(ctx, `SELECT id, date, coalesce(meal_price, total) FROM receipts WHERE employee_id = ? AND status = 'checked' AND date LIKE ?`, s.EmployeeID, month+"-%")
 	if err != nil {
 		return calc.Result{}, err
 	}

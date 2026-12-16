@@ -70,17 +70,18 @@ type SnapshotCompany struct {
 
 // SnapReceipt is a receipt of the month with its checksum.
 type SnapReceipt struct {
-	ID       int64       `json:"id"`
-	Number   string      `json:"number"`
-	Date     string      `json:"date"`
-	Merchant string      `json:"merchant"`
-	Total    money.Cents `json:"total"`
-	Filename string      `json:"filename"`
-	Mime     string      `json:"mime"`
-	Pages    int         `json:"pages"`
-	SHA256   string      `json:"sha256"`
-	Appended bool        `json:"appended" doc:"belongs to a counted day and is printed in the appendix"`
-	File     string      `json:"file,omitempty" doc:"file name inside the Typst project"`
+	ID        int64       `json:"id"`
+	Number    string      `json:"number"`
+	Date      string      `json:"date"`
+	Merchant  string      `json:"merchant"`
+	Total     money.Cents `json:"total"`
+	MealPrice money.Cents `json:"mealPrice,omitempty" doc:"the part of the total that counts, when other items are on the receipt"`
+	Filename  string      `json:"filename"`
+	Mime      string      `json:"mime"`
+	Pages     int         `json:"pages"`
+	SHA256    string      `json:"sha256"`
+	Appended  bool        `json:"appended" doc:"belongs to a counted day and is printed in the appendix"`
+	File      string      `json:"file,omitempty" doc:"file name inside the Typst project"`
 }
 
 // RenderMonth compiles the report PDF. files holds the originals of the

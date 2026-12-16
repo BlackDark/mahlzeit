@@ -37,15 +37,22 @@ func NewGemini(apiKey, model, baseURL string) *Gemini {
 }
 
 // geminiSchema is the answer schema in the API's OpenAPI subset.
-var geminiSchema = map[string]any{
-	"type": "OBJECT",
-	"properties": map[string]any{
-		"date":      map[string]any{"type": "STRING", "nullable": true, "description": "purchase date as YYYY-MM-DD"},
-		"total":     map[string]any{"type": "NUMBER", "nullable": true, "description": "total in EUR, e.g. 7.89"},
-		"merchant":  map[string]any{"type": "STRING", "nullable": true, "description": "shop name, e.g. REWE"},
-		"uncertain": map[string]any{"type": "ARRAY", "items": map[string]any{"type": "STRING", "enum": []string{"date", "total", "merchant"}}},
-	},
-	"required": []string{"date", "total", "merchant", "uncertain"},
+func geminiSchema(mealPrice bool) map[string]any {
+	fields := []string{"date", "total", "merchant"}
+	properties := map[string]any{
+		"date":     map[string]any{"type": "STRING", "nullable": true, "description": "purchase date as YYYY-MM-DD"},
+		"total":    map[string]any{"type": "NUMBER", "nullable": true, "description": "total in EUR, e.g. 7.89"},
+		"merchant": map[string]any{"type": "STRING", "nullable": true, "description": "shop name, e.g. REWE"},
+	}
+	required := []string{"date", "total", "merchant", "uncertain"}
+	if mealPrice {
+		fields = append(fields, "mealPrice")
+		properties["excludedItems"] = map[string]any{"type": "ARRAY", "items": map[string]any{"type": "STRING"}, "description": "items not part of the meal, name and price"}
+		properties["mealPrice"] = map[string]any{"type": "NUMBER", "nullable": true, "description": "price of the meal in EUR, at most the total"}
+		required = append(required, "excludedItems", "mealPrice")
+	}
+	properties["uncertain"] = map[string]any{"type": "ARRAY", "items": map[string]any{"type": "STRING", "enum": fields}}
+	return map[string]any{"type": "OBJECT", "properties": properties, "required": required}
 }
 
 type geminiResponse struct {
@@ -63,13 +70,13 @@ type geminiResponse struct {
 }
 
 // Extract implements app.Extractor.
-func (g *Gemini) Extract(ctx context.Context, mime string, data []byte) (app.Extraction, error) {
+func (g *Gemini) Extract(ctx context.Context, mime string, data []byte, mealPrice bool) (app.Extraction, error) {
 	body := map[string]any{
 		"contents": []any{map[string]any{"role": "user", "parts": []any{
 			map[string]any{"inlineData": map[string]any{"mimeType": mime, "data": base64.StdEncoding.EncodeToString(data)}},
-			map[string]any{"text": prompt},
+			map[string]any{"text": promptFor(mealPrice)},
 		}}},
-		"generationConfig": map[string]any{"responseMimeType": "application/json", "responseSchema": geminiSchema},
+		"generationConfig": map[string]any{"responseMimeType": "application/json", "responseSchema": geminiSchema(mealPrice)},
 	}
 	resp, err := g.request(ctx, body)
 	if err != nil {

@@ -28,6 +28,9 @@ A Receipt created from a JSON data file (one object or an array) instead of a ph
 `zu prüfen` after import, `geprüft` after the employee confirmed date, total and merchant. Only checked receipts count.
 _Avoid_: approved, valid
 
+**Meal price** (Preis der Mahlzeit):
+The part of a receipt total that is the meal, recorded when the receipt also lists other items. It counts instead of the total; without one the whole receipt is the meal.
+
 **Receipt reading status** (Verarbeitungsstatus):
 The state of automatically reading date, total and merchant: queued, processing, processed, failed, or off when no reader is configured. Processing happens one receipt at a time. A failed reading can be retried; even a processed receipt still needs to be checked by the employee.
 
@@ -85,7 +88,7 @@ The part of an allowance that is not taxable: the part above the benefit value, 
 The part of an allowance up to the benefit value, less the own payment when it is deducted.
 
 **Own payment** (Eigenanteil):
-What the employee pays for the meal themselves: receipt total less allowance. It always reduces the taxable part in tax model C, and in A and B unless switched off in the settings.
+What the employee pays for the meal themselves: receipt total (or meal price) less allowance. It always reduces the taxable part in tax model C, and in A and B unless switched off in the settings.
 
 **Flat tax** (Pauschalsteuer):
 25 % wage tax on the taxable part paid by the company (§ 40 Abs. 2 EStG), plus Soli and church tax.

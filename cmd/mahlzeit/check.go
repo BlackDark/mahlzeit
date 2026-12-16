@@ -62,7 +62,7 @@ func checkFolder(ctx context.Context, cfg *Config) error {
 }
 
 // checkAI reads one receipt file with the configured reader and prints the
-// result; nothing is stored.
+// result, including the optional meal price; nothing is stored.
 func checkAI(ctx context.Context, cfg *Config, path string) error {
 	reader := newReader(cfg.Extract)
 	if reader == nil {
@@ -78,7 +78,7 @@ func checkAI(ctx context.Context, cfg *Config, path string) error {
 	}
 	fmt.Println("Reader:", cfg.Extract.Label())
 	start := time.Now()
-	ex, err := reader.Extract(ctx, mime, data)
+	ex, err := reader.Extract(ctx, mime, data, true)
 	fmt.Println("Took:", time.Since(start).Round(100*time.Millisecond))
 	if err != nil {
 		return err

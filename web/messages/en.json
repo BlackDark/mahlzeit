@@ -319,5 +319,13 @@
   "meal_price_only_text": "The amount covers only what you paid for that day's meal. Subtract other items on the receipt first, such as household goods or food for other days.",
   "total_hint": "Only the meal, without other items on the receipt.",
   "deduct_own_share": "Deduct your own payment from the benefit value",
-  "deduct_own_share_hint": "What you pay for the meal yourself lowers the taxable part; the payout stays the same. Requires that the amount covers only the meal. Applies to all open months."
+  "deduct_own_share_hint": "What you pay for the meal yourself lowers the taxable part; the payout stays the same. Requires that the amount covers only the meal. Applies to all open months.",
+  "field_meal_price": "Of which the meal",
+  "field_meal_price_hint": "This amount counts. Leave empty when the whole receipt is the meal.",
+  "receipt_total_hint": "Total as printed on the receipt.",
+  "excluded_items": "Not counted as part of the meal by the AI:",
+  "read_meal_price": "Record the meal price separately",
+  "read_meal_price_hint": "The check screen gets its own field for the meal next to the total. For new receipts the AI suggests a value and shows what it left out; you check it.",
+  "meal_price_separate_text": "Only what you paid for that day's meal counts. If a receipt has other items, such as household goods or food for other days, enter the price of the meal in its own field.",
+  "err_receipt_meal_price": "The meal price must not exceed the total."
 }

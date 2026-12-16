@@ -22,6 +22,7 @@ test("queued and processing receipts keep polling, failed readings can be retrie
     pages: 1,
     date: "",
     total: 0,
+    mealPrice: 0,
     merchant: "",
     note: "",
     mailFrom: "",

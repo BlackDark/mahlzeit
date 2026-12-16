@@ -50,7 +50,7 @@ func fakeAPI(t *testing.T, stopReason, text string) (*httptest.Server, *map[stri
 func TestExtractSendsFallback(t *testing.T) {
 	srv, body, header := fakeAPI(t, "end_turn", `{"date":"2026-10-05","total":7.89,"merchant":"REWE","uncertain":[]}`)
 	c := NewClaude("key", "", true, option.WithBaseURL(srv.URL), option.WithMaxRetries(0))
-	ex, err := c.Extract(context.Background(), "image/png", []byte("png"))
+	ex, err := c.Extract(context.Background(), "image/png", []byte("png"), false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestExtractSendsFallback(t *testing.T) {
 func TestExtractWithoutFallback(t *testing.T) {
 	srv, body, _ := fakeAPI(t, "end_turn", `{"date":null,"total":null,"merchant":null,"uncertain":[]}`)
 	c := NewClaude("key", "claude-sonnet-5-5", false, option.WithBaseURL(srv.URL), option.WithMaxRetries(0))
-	if _, err := c.Extract(context.Background(), "application/pdf", []byte("%PDF-1")); err != nil {
+	if _, err := c.Extract(context.Background(), "application/pdf", []byte("%PDF-1"), false); err != nil {
 		t.Fatal(err)
 	}
 	if _, ok := (*body)["fallbacks"]; ok || (*body)["model"] != "claude-sonnet-5-5" {
@@ -79,7 +79,7 @@ func TestExtractWithoutFallback(t *testing.T) {
 func TestExtractRefusal(t *testing.T) {
 	srv, _, _ := fakeAPI(t, "refusal", "")
 	c := NewClaude("key", "", true, option.WithBaseURL(srv.URL), option.WithMaxRetries(0))
-	if _, err := c.Extract(context.Background(), "image/png", []byte("png")); err == nil || !strings.Contains(err.Error(), "declined") {
+	if _, err := c.Extract(context.Background(), "image/png", []byte("png"), false); err == nil || !strings.Contains(err.Error(), "declined") {
 		t.Fatalf("err = %v", err)
 	}
 }

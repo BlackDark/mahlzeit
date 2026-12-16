@@ -252,6 +252,7 @@
 
 // ── Receipts ───────────────────────────────────────────────────────────
 #section("Belege")
+#let partly-meal(x) = x.at("mealPrice", default: 0) > 0 and x.mealPrice < x.total
 #data-table(
   columns: (auto, auto, 1fr, auto, auto),
   align-right: (3,),
@@ -260,11 +261,11 @@
     x.number,
     date(x.date),
     [#x.merchant #text(size: 7pt, fill: muted)[\ #x.filename]],
-    money(x.total),
+    if partly-meal(x) [#money(x.total) #text(size: 7pt, fill: muted)[\ Mahlzeit #money(x.mealPrice)]] else { money(x.total) },
     text(size: 6.5pt, font: "Inter", fill: muted, x.sha256.slice(0, 16) + "…"),
   )),
 )
-#text(size: 7.6pt, fill: muted)[Belege, die nicht angesetzt wurden, sind aufgeführt, aber nicht angehängt.]
+#text(size: 7.6pt, fill: muted)[Belege, die nicht angesetzt wurden, sind aufgeführt, aber nicht angehängt.#if s.receipts.any(partly-meal) [ Enthält ein Beleg weitere Artikel, ist nur der Preis der Mahlzeit angesetzt.]]
 
 #v(18pt)
 #grid(
@@ -281,7 +282,7 @@
     pagebreak()
     block(below: 6pt)[
       #text(size: 11pt, weight: "semibold", fill: accent, x.number) #h(6pt)
-      #text(fill: muted)[#date(x.date) · #x.merchant · #money(x.total)#if pages.len() > 1 [ · Seite #p / #pages.len()]]
+      #text(fill: muted)[#date(x.date) · #x.merchant · #money(x.total)#if partly-meal(x) [, davon Mahlzeit #money(x.mealPrice)]#if pages.len() > 1 [ · Seite #p / #pages.len()]]
     ]
     // Photos of till receipts are narrow; a full-width page would blow them up.
     let width = if x.mime == "application/pdf" { 100% } else { 110mm }

@@ -108,10 +108,18 @@ export type ErrorModel = {
 export type Extraction = {
     date?: string;
     error?: string;
+    /**
+     * items left out of the meal price, name and price
+     */
+    excludedItems?: Array<string>;
+    /**
+     * price of the meal among the receipt's items
+     */
+    mealPrice?: number;
     merchant?: string;
     total?: number;
     /**
-     * date, total, merchant
+     * date, total, mealPrice, merchant
      */
     uncertain?: Array<string>;
 };
@@ -273,6 +281,10 @@ export type Receipt = {
     filename: string;
     id: number;
     mailFrom: string;
+    /**
+     * the part of the total that counts; 0 when the whole receipt is the meal
+     */
+    mealPrice: number;
     merchant: string;
     mime: string;
     note: string;
@@ -292,6 +304,10 @@ export type ReceiptInput = {
      * YYYY-MM-DD or empty
      */
     date: string;
+    /**
+     * cents; the part of the total that is the meal, 0 for the whole receipt
+     */
+    mealPrice?: number;
     merchant: string;
     note: string;
     /**
@@ -379,6 +395,10 @@ export type Settings = {
      * breakfast or dinner selectable per meal day; otherwise every allowance is for lunch
      */
     mealChoice: boolean;
+    /**
+     * receipts have a separate meal price, and the reader suggests it
+     */
+    readMealPrice: boolean;
     /**
      * Bundesland for public holidays
      */

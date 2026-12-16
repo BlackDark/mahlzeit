@@ -15,6 +15,7 @@ import {
   checkReceiptMutation,
   deleteReceiptMutation,
   getReceiptOptions,
+  getSettingsOptions,
   retryExtractionMutation,
   uncheckReceiptMutation,
   updateReceiptMutation,
@@ -32,11 +33,12 @@ import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_app/receipts/$id")({ component: CheckReceipt });
 
-type Form = { date: string; total: string; merchant: string; note: string };
+type Form = { date: string; total: string; mealPrice: string; merchant: string; note: string };
 
 const toForm = (r: Receipt): Form => ({
   date: r.date,
   total: centsToInput(r.total),
+  mealPrice: centsToInput(r.mealPrice),
   merchant: r.merchant,
   note: r.note,
 });
@@ -58,6 +60,8 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
   const navigate = useNavigate();
   const [form, setForm] = useState<Form>(() => toForm(r));
   const [dirty, setDirty] = useState(false);
+  const settings = useQuery(getSettingsOptions());
+  const separateMealPrice = settings.data?.readMealPrice || r.mealPrice > 0;
   // Values read in the background fill the form until the user types.
   useEffect(() => {
     if (!dirty) setForm(toForm(r));
@@ -69,9 +73,21 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
   };
   const cents = parseAmount(form.total);
   const totalInvalid = form.total !== "" && cents === null;
+  const mealCents = parseAmount(form.mealPrice);
+  const mealPriceError =
+    form.mealPrice === ""
+      ? undefined
+      : mealCents === null
+        ? m.amount_invalid()
+        : mealCents > (cents ?? 0)
+          ? m.err_receipt_meal_price()
+          : undefined;
+  const amountsInvalid = totalInvalid || mealPriceError !== undefined;
+  const totalHint = separateMealPrice ? m.receipt_total_hint() : m.total_hint();
   const body = (): ReceiptInput => ({
     date: form.date,
     total: cents ?? 0,
+    mealPrice: mealCents ?? 0,
     merchant: form.merchant,
     note: form.note,
   });
@@ -198,7 +214,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                 label={m.field_total()}
                 htmlFor="total"
                 error={totalInvalid ? m.amount_invalid() : undefined}
-                hint={uncertain("total") ? `${m.please_verify()} ${m.total_hint()}` : m.total_hint()}
+                hint={uncertain("total") ? `${m.please_verify()} ${totalHint}` : totalHint}
               >
                 <Input
                   id="total"
@@ -210,6 +226,38 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   aria-invalid={totalInvalid}
                 />
               </Field>
+              {separateMealPrice ? (
+                <Field
+                  label={m.field_meal_price()}
+                  htmlFor="mealPrice"
+                  error={mealPriceError}
+                  hint={
+                    uncertain("mealPrice")
+                      ? `${m.please_verify()} ${m.field_meal_price_hint()}`
+                      : m.field_meal_price_hint()
+                  }
+                >
+                  <Input
+                    id="mealPrice"
+                    inputMode="decimal"
+                    placeholder={form.total || "0,00"}
+                    value={form.mealPrice}
+                    onChange={set("mealPrice")}
+                    className={highlight("mealPrice")}
+                    aria-invalid={mealPriceError !== undefined}
+                  />
+                </Field>
+              ) : null}
+              {r.extracted.excludedItems?.length ? (
+                <div className="text-xs text-muted-foreground">
+                  <p>{m.excluded_items()}</p>
+                  <ul className="list-disc pl-4">
+                    {r.extracted.excludedItems.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               <Field
                 label={m.field_merchant()}
                 htmlFor="merchant"
@@ -234,7 +282,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
               ) : null}
               {r.status === "pending" ? (
                 <div className="grid gap-2">
-                  <Button type="submit" size="lg" disabled={busy || !form.date || !cents}>
+                  <Button type="submit" size="lg" disabled={busy || !form.date || !cents || amountsInvalid}>
                     {check.isPending ? <Loader2Icon className="animate-spin" /> : <CheckIcon />}
                     {m.check_and_next()}
                   </Button>
@@ -243,7 +291,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                       type="button"
                       variant="outline"
                       className="flex-1"
-                      disabled={busy || totalInvalid}
+                      disabled={busy || amountsInvalid}
                       onClick={() => save.mutate({ path: { id: r.id }, body: body() })}
                     >
                       {m.save()}
@@ -252,7 +300,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                 </div>
               ) : (
                 <div className="grid gap-2">
-                  <Button type="submit" disabled={busy || !dirty || !cents || !form.date}>
+                  <Button type="submit" disabled={busy || !dirty || !cents || !form.date || amountsInvalid}>
                     {m.save()}
                   </Button>
                   <Button

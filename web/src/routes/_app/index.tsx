@@ -14,7 +14,7 @@ import {
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
-import { currentMonth, formatDate, formatMonth } from "@/lib/format";
+import { countedCents, currentMonth, formatDate, formatMonth } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 
 export const Route = createFileRoute("/_app/")({ component: Start });
@@ -120,7 +120,7 @@ function Start() {
                           {extractionText(r.extraction) || formatDate(r.date) || m.no_date()}
                         </span>
                       </span>
-                      {r.total ? <Money cents={r.total} className="text-sm" /> : null}
+                      {r.total ? <Money cents={countedCents(r)} className="text-sm" /> : null}
                       <ChevronRightIcon className="size-4 text-muted-foreground" />
                     </Link>
                   </li>
