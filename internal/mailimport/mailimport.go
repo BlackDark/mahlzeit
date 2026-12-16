@@ -124,8 +124,11 @@ func poll(ctx context.Context, cfg Config, a *app.App, log *slog.Logger) (int, e
 		set := imap.UIDSetNum(uid)
 		section := &imap.FetchItemBodySection{Peek: true}
 		msgs, err := c.Fetch(set, &imap.FetchOptions{BodySection: []*imap.FetchItemBodySection{section}}).Collect()
-		if err != nil || len(msgs) == 0 {
+		if err != nil {
 			return imported, fmt.Errorf("fetch: %w", err)
+		}
+		if len(msgs) == 0 {
+			return imported, fmt.Errorf("fetch: the server returned no mail for UID %d", uid)
 		}
 		m, err := Parse(msgs[0].FindBodySection(section))
 		if err != nil {
