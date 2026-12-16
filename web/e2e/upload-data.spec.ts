@@ -59,7 +59,7 @@ test("a JSON data file creates data receipts to check; invalid files create none
   await page.goto("/receipts");
   await input.setInputFiles({ name: "again.json", mimeType: "application/json", buffer: Buffer.from(data) });
   await expect(page).toHaveURL(/\/receipts\/\d+/);
-  await expect(page.getByText("Diese Datei wurde schon einmal hochgeladen")).toBeVisible();
+  await expect(page.getByText("Diese Datei ist mehrfach vorhanden")).toBeVisible();
 
   await page.goto("/receipts");
   await expect(page.getByText("Datenkantine").first()).toBeVisible();

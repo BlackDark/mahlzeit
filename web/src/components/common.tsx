@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { HoverHint } from "@/components/explain";
 import { Badge } from "@/components/ui/badge";
 import { formatCents } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,10 @@ export function ReceiptStatusBadge({ status }: { status: string }) {
   return status === "checked" ? (
     <Badge variant="success">{m.receipt_status_checked()}</Badge>
   ) : (
-    <Badge variant="warning">{m.receipt_status_pending()}</Badge>
+    <HoverHint
+      content={m.receipt_status_pending_why()}
+      trigger={<Badge variant="warning">{m.receipt_status_pending()}</Badge>}
+    />
   );
 }
 
@@ -85,6 +89,11 @@ const messages = m as unknown as Record<string, MessageFn | undefined>;
 /** Translates warning and blocker codes from the server (warning_<code>). */
 export function warningText(code: string): string {
   return messages[`warning_${code}`]?.() ?? code;
+}
+
+/** Why a warning shows and what to do about it (warning_<code>_why). */
+export function warningWhy(code: string): string | undefined {
+  return messages[`warning_${code}_why`]?.();
 }
 
 export const taxModelText = (model: string): string =>

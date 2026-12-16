@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { AlertTriangleIcon, ChevronRightIcon, FolderIcon, MailIcon, ReceiptIcon } from "lucide-react";
+import { ChevronRightIcon, FolderIcon, MailIcon, ReceiptIcon } from "lucide-react";
 import { listReceiptsOptions } from "@/api/gen/@tanstack/react-query.gen";
 import type { ListReceiptsData } from "@/api/gen/types.gen";
 import {
@@ -9,13 +9,13 @@ import {
   Money,
   PageHeader,
   ReceiptStatusBadge,
-  warningText,
 } from "@/components/common";
 import { MonthSwitcher } from "@/components/month-switcher";
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card } from "@/components/ui/card";
 import { Checkbox, Select } from "@/components/ui/input";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { ExtractionNote, ReceiptWarningNotes } from "@/components/warnings";
 import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatWeekday } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -193,14 +193,14 @@ function Receipts() {
                 <span className="text-xs text-muted-foreground">
                   {r.date ? formatWeekday(r.date) : m.no_date()}
                   {r.number ? ` · ${r.number}` : ""}
-                  {extractionText(r.extraction) ? ` · ${extractionText(r.extraction)}` : ""}
+                  {extractionText(r.extraction) ? (
+                    <>
+                      {" · "}
+                      <ExtractionNote receipt={r} />
+                    </>
+                  ) : null}
                 </span>
-                {r.warnings.length ? (
-                  <span className="flex items-center gap-1 text-xs text-warning">
-                    <AlertTriangleIcon className="size-3" />
-                    {r.warnings.map(warningText).join(", ")}
-                  </span>
-                ) : null}
+                <ReceiptWarningNotes receipt={r} />
               </span>
               <span className="grid justify-items-end gap-1">
                 {r.total ? <Money cents={countedCents(r)} className="text-sm font-medium" /> : null}

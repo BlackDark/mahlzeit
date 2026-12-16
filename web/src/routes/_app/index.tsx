@@ -14,6 +14,7 @@ import {
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { ExtractionNote, ReceiptWarningNotes } from "@/components/warnings";
 import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatDate, formatMonth } from "@/lib/format";
 import { m } from "@/paraglide/messages";
@@ -122,8 +123,13 @@ function Start() {
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate text-sm font-medium">{r.merchant || r.filename}</span>
                         <span className="text-xs text-muted-foreground">
-                          {extractionText(r.extraction) || formatDate(r.date) || m.no_date()}
+                          {extractionText(r.extraction) ? (
+                            <ExtractionNote receipt={r} />
+                          ) : (
+                            formatDate(r.date) || m.no_date()
+                          )}
                         </span>
+                        <ReceiptWarningNotes receipt={r} />
                       </span>
                       {r.total ? <Money cents={countedCents(r)} className="text-sm" /> : null}
                       <ChevronRightIcon className="size-4 text-muted-foreground" />

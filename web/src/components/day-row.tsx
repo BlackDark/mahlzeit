@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import type { Day, Month, Receipt } from "@/api/gen/types.gen";
-import { Money, warningText } from "@/components/common";
+import { Money, warningWhy } from "@/components/common";
 import { DayMeal } from "@/components/day-meal";
+import { ExplainPopover, HoverHint } from "@/components/explain";
 import { Badge } from "@/components/ui/badge";
 import { Field, Select } from "@/components/ui/input";
+import { DayWarningNote } from "@/components/warnings";
 import { countedCents, formatCents, formatDate, formatWeekday } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -25,6 +27,7 @@ export function DayRow({
   onChoose: (choice: string) => void;
 }) {
   const ids = [...d.receiptIds, ...d.ignored].sort((a, b) => a - b);
+  const notCountedCode = d.warnings.find((w) => w === "over_limit" || w === "not_working_day");
 
   return (
     <li className={cn("grid gap-1 px-4 py-3", !d.counted && "text-muted-foreground")}>
@@ -35,27 +38,32 @@ export function DayRow({
           {d.counted ? (
             <Money cents={d.allowance} strong />
           ) : (
-            <Badge variant="outline">{m.not_counted()}</Badge>
+            <ExplainPopover title={m.not_counted()} text={notCountedCode && warningWhy(notCountedCode)}>
+              <Badge variant="outline">{m.not_counted()}</Badge>
+            </ExplainPopover>
           )}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {ids.map((id) => (
-          <Link
+          <HoverHint
             key={id}
-            to="/receipts/$id"
-            params={{ id: String(id) }}
-            className={cn("max-w-full break-words underline", d.ignored.includes(id) && "line-through")}
-          >
-            {receiptLabel(id, receipts)}
-          </Link>
+            content={d.ignored.includes(id) && warningWhy("several_receipts")}
+            trigger={
+              <Link
+                to="/receipts/$id"
+                params={{ id: String(id) }}
+                className={cn("max-w-full break-words underline", d.ignored.includes(id) && "line-through")}
+              >
+                {receiptLabel(id, receipts)}
+              </Link>
+            }
+          />
         ))}
         {d.warnings
-          .filter((w) => w !== "over_limit" && w !== "several_receipts")
+          .filter((w) => w !== "several_receipts")
           .map((w) => (
-            <span key={w} className="text-warning">
-              {w === "holiday" && d.holiday ? d.holiday : warningText(w)}
-            </span>
+            <DayWarningNote key={w} code={w} day={d} />
           ))}
         <DayMeal day={d} editable={editable} onSuccess={onSuccess} />
       </div>

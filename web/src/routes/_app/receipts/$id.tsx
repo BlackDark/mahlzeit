@@ -22,11 +22,12 @@ import {
 } from "@/api/gen/@tanstack/react-query.gen";
 import { listReceipts } from "@/api/gen/sdk.gen";
 import type { Receipt, ReceiptInput } from "@/api/gen/types.gen";
-import { extractionText, isExtractionActive, ReceiptStatusBadge, warningText } from "@/components/common";
+import { extractionText, isExtractionActive, ReceiptStatusBadge } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
 import { Alert, Skeleton } from "@/components/ui/misc";
+import { ReceiptWarningsAlert } from "@/components/warnings";
 import { centsToInput, formatDate, parseAmount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -42,6 +43,13 @@ const toForm = (r: Receipt): Form => ({
   merchant: r.merchant,
   note: r.note,
 });
+
+const fieldWarnings: Partial<Record<keyof Form, string[]>> = {
+  date: ["date_missing", "future_date"],
+  total: ["total_missing"],
+};
+const hasFieldWarning = (r: Receipt, field: keyof Form) =>
+  r.warnings.some((w) => fieldWarnings[field]?.includes(w));
 
 function CheckReceipt() {
   const id = Number(Route.useParams().id);
@@ -131,7 +139,11 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
   const busy = check.isPending || save.isPending || remove.isPending || uncheck.isPending;
   const uncertain = (field: string) =>
     r.extraction === "done" && !dirty && (r.extracted.uncertain ?? []).includes(field);
-  const highlight = (field: string) => cn(uncertain(field) && "border-warning ring-2 ring-warning/30");
+  const highlight = (field: keyof Form) =>
+    cn(
+      (uncertain(field) || (form[field] === toForm(r)[field] && hasFieldWarning(r, field))) &&
+        "border-warning ring-2 ring-warning/30",
+    );
 
   return (
     <>
@@ -148,6 +160,14 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
           <ReceiptStatusBadge status={r.status} />
         </div>
       </div>
+      {r.extraction === "failed" ? (
+        <ExtractionFailed
+          receipt={r}
+          onRetry={() => retry.mutate({ path: { id: r.id } })}
+          retrying={retry.isPending}
+        />
+      ) : null}
+      <ReceiptWarningsAlert receipt={r} />
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem]">
         <Card className="overflow-hidden p-0">
           <a
@@ -174,20 +194,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
 
         <Card>
           <CardContent className="grid gap-4 py-5">
-            <ExtractionState
-              receipt={r}
-              onRetry={() => retry.mutate({ path: { id: r.id } })}
-              retrying={retry.isPending}
-            />
-            {r.warnings.length ? (
-              <Alert variant="warning">
-                <ul>
-                  {r.warnings.map((w) => (
-                    <li key={w}>{warningText(w)}</li>
-                  ))}
-                </ul>
-              </Alert>
-            ) : null}
+            <ExtractionState state={r.extraction} />
             <form
               className="grid gap-4"
               onSubmit={(e) => {
@@ -338,7 +345,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
   );
 }
 
-function ExtractionState({
+function ExtractionFailed({
   receipt: r,
   onRetry,
   retrying,
@@ -347,25 +354,27 @@ function ExtractionState({
   onRetry: () => void;
   retrying: boolean;
 }) {
-  switch (r.extraction) {
+  return (
+    <Alert variant="warning" title={m.extraction_failed()} className="mb-4">
+      {r.extracted.error ? <p>{r.extracted.error}</p> : null}
+      {r.status === "pending" ? (
+        <Button variant="outline" size="sm" className="mt-2" onClick={onRetry} disabled={retrying}>
+          {m.extraction_retry()}
+        </Button>
+      ) : null}
+    </Alert>
+  );
+}
+
+function ExtractionState({ state }: { state: Receipt["extraction"] }) {
+  switch (state) {
     case "queued":
     case "processing":
       return (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2Icon className={cn("size-4", r.extraction === "processing" && "animate-spin")} />
-          {extractionText(r.extraction)}
+          <Loader2Icon className={cn("size-4", state === "processing" && "animate-spin")} />
+          {extractionText(state)}
         </p>
-      );
-    case "failed":
-      return (
-        <Alert variant="warning" title={m.extraction_failed()}>
-          {r.extracted.error ? <p>{r.extracted.error}</p> : null}
-          {r.status === "pending" ? (
-            <Button variant="outline" size="sm" className="mt-2" onClick={onRetry} disabled={retrying}>
-              {m.extraction_retry()}
-            </Button>
-          ) : null}
-        </Alert>
       );
     case "done":
       return (
