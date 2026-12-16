@@ -34,7 +34,6 @@ type OIDCConfig struct {
 type oidcProvider struct {
 	cfg      *OIDCConfig
 	redirect string
-	secure   bool
 	label    string
 	cookies  *httphelper.CookieHandler
 	log      *slog.Logger
@@ -49,13 +48,11 @@ const nonceCookie = "mahlzeit_oidc_nonce"
 
 func randomKey(n int) []byte {
 	b := make([]byte, n)
-	if _, err := rand.Read(b); err != nil {
-		panic(err)
-	}
+	rand.Read(b)
 	return b
 }
 
-func newOIDCProvider(_ context.Context, cfg *OIDCConfig, baseURL string, secure bool, log *slog.Logger) (*oidcProvider, error) {
+func newOIDCProvider(cfg *OIDCConfig, baseURL string, secure bool, log *slog.Logger) *oidcProvider {
 	opts := []httphelper.CookieHandlerOpt{httphelper.WithSameSite(http.SameSiteLaxMode), httphelper.WithMaxAge(600)}
 	if !secure {
 		opts = append(opts, httphelper.WithUnsecure())
@@ -67,11 +64,10 @@ func newOIDCProvider(_ context.Context, cfg *OIDCConfig, baseURL string, secure 
 	return &oidcProvider{
 		cfg:      cfg,
 		redirect: strings.TrimRight(baseURL, "/") + "/auth/oidc/callback",
-		secure:   secure,
 		label:    label,
 		cookies:  httphelper.NewCookieHandler(randomKey(32), randomKey(32), opts...),
 		log:      log,
-	}, nil
+	}
 }
 
 func (p *oidcProvider) relyingParty(ctx context.Context) (rp.RelyingParty, error) {

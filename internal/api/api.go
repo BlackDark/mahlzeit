@@ -68,8 +68,7 @@ func init() {
 		}
 		m := &ErrorModel{Status: status, Code: code, Message: msg}
 		for _, e := range errs {
-			var d *huma.ErrorDetail
-			if errors.As(e, &d) {
+			if d, ok := errors.AsType[*huma.ErrorDetail](e); ok {
 				m.Errors = append(m.Errors, d)
 			} else if e != nil {
 				m.Errors = append(m.Errors, &huma.ErrorDetail{Message: e.Error()})
@@ -81,8 +80,7 @@ func init() {
 
 // fail converts domain errors into API errors and hides internal ones.
 func (s *Server) fail(ctx context.Context, err error) error {
-	var ae *app.Error
-	if errors.As(err, &ae) {
+	if ae, ok := errors.AsType[*app.Error](err); ok {
 		return &ErrorModel{Status: ae.Status, Code: ae.Code, Message: ae.Message, Params: ae.Params, Entries: ae.Entries}
 	}
 	s.log.ErrorContext(ctx, "request failed", "err", err)
@@ -103,14 +101,10 @@ func userFrom(ctx context.Context) *app.User {
 }
 
 // New builds the HTTP handler.
-func New(a *app.App, cfg Config, log *slog.Logger, spa http.Handler) (http.Handler, error) {
+func New(a *app.App, cfg Config, log *slog.Logger, spa http.Handler) http.Handler {
 	s := &Server{app: a, cfg: cfg, log: log}
 	if cfg.OIDC != nil {
-		p, err := newOIDCProvider(context.Background(), cfg.OIDC, cfg.BaseURL, cfg.SecureCookies, log)
-		if err != nil {
-			return nil, err
-		}
-		s.oidc = p
+		s.oidc = newOIDCProvider(cfg.OIDC, cfg.BaseURL, cfg.SecureCookies, log)
 	}
 	mux := http.NewServeMux()
 	s.API(mux)
@@ -128,7 +122,7 @@ func New(a *app.App, cfg Config, log *slog.Logger, spa http.Handler) (http.Handl
 	if spa != nil {
 		mux.Handle("/", spa)
 	}
-	return securityHeaders(http.NewCrossOriginProtection().Handler(mux)), nil
+	return securityHeaders(http.NewCrossOriginProtection().Handler(mux))
 }
 
 // API registers all operations on mux and returns the Huma API (also used

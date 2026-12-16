@@ -33,9 +33,7 @@ func NewFiles(dataDir string) (*Files, error) {
 
 func randomHex(n int) string {
 	b := make([]byte, n)
-	if _, err := rand.Read(b); err != nil {
-		panic(err)
-	}
+	rand.Read(b)
 	return hex.EncodeToString(b)
 }
 
@@ -88,15 +86,6 @@ func (f *Files) Put(area, ext string, r io.Reader, limit int64) (key, sum string
 	return key, hex.EncodeToString(h.Sum(nil)), n, nil
 }
 
-// Open opens a stored file.
-func (f *Files) Open(key string) (*os.File, error) {
-	p, err := f.path(key)
-	if err != nil {
-		return nil, err
-	}
-	return os.Open(p)
-}
-
 // Read returns a stored file's bytes.
 func (f *Files) Read(key string) ([]byte, error) {
 	p, err := f.path(key)
@@ -115,7 +104,11 @@ func (f *Files) Remove(key string) {
 
 // SHA256 computes a stored file's checksum.
 func (f *Files) SHA256(key string) (string, error) {
-	r, err := f.Open(key)
+	p, err := f.path(key)
+	if err != nil {
+		return "", err
+	}
+	r, err := os.Open(p)
 	if err != nil {
 		return "", err
 	}

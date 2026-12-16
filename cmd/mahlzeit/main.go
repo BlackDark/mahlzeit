@@ -6,10 +6,16 @@
 //	mahlzeit backup --keep N DIR
 //	                      write a backup to DIR/<UTC time>, keep the newest N there
 //	mahlzeit verify       check checksums of receipts and reports
+//	mahlzeit check folder show what the next folder import would do
+//	mahlzeit check ai FILE
+//	                      read one receipt file without storing it
+//	mahlzeit healthcheck  ask the running server whether it is healthy
+//	mahlzeit version      print the version
 package main
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -73,6 +79,10 @@ func logger(cfg *Config) *slog.Logger {
 	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 }
 
+func openDB(ctx context.Context, cfg *Config) (*sql.DB, error) {
+	return db.Open(ctx, filepath.Join(cfg.DataDir, "mahlzeit.db"))
+}
+
 func serve() error {
 	cfg, err := LoadConfig()
 	if err != nil {
@@ -85,7 +95,7 @@ func serve() error {
 	if err := os.MkdirAll(cfg.DataDir, 0o750); err != nil {
 		return err
 	}
-	conn, err := db.Open(ctx, filepath.Join(cfg.DataDir, "mahlzeit.db"))
+	conn, err := openDB(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -116,10 +126,7 @@ func serve() error {
 	if err := ensureSetupToken(ctx, a, cfg, log); err != nil {
 		return err
 	}
-	handler, err := api.New(a, api.Config{BaseURL: cfg.BaseURL, SecureCookies: cfg.SecureCookies, SetupToken: cfg.SetupToken, PasswordEnabled: cfg.PasswordLogin, OIDC: cfg.OIDC, Version: version}, log, web.Handler())
-	if err != nil {
-		return err
-	}
+	handler := api.New(a, api.Config{BaseURL: cfg.BaseURL, SecureCookies: cfg.SecureCookies, SetupToken: cfg.SetupToken, PasswordEnabled: cfg.PasswordLogin, OIDC: cfg.OIDC, Version: version}, log, web.Handler())
 	srv := &http.Server{Addr: cfg.Listen, Handler: handler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 5 * time.Minute, IdleTimeout: 2 * time.Minute}
 	go func() {
 		<-ctx.Done()
@@ -186,7 +193,7 @@ func backup(args []string) error {
 		return err
 	}
 	ctx := context.Background()
-	conn, err := db.Open(ctx, filepath.Join(cfg.DataDir, "mahlzeit.db"))
+	conn, err := openDB(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -212,7 +219,7 @@ func verify() error {
 		return err
 	}
 	ctx := context.Background()
-	conn, err := db.Open(ctx, filepath.Join(cfg.DataDir, "mahlzeit.db"))
+	conn, err := openDB(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -284,11 +291,7 @@ func (x ExtractConfig) Label() string {
 	if !x.Enabled {
 		return "off"
 	}
-	model := x.Model
-	if model == "" {
-		model = map[string]string{"claude": extract.ClaudeModel, "gemini": extract.GeminiModel}[x.Provider]
-	}
-	label := x.Provider + " " + model
+	label := x.Provider + " " + x.Info().Model
 	if x.BaseURL != "" {
 		label += " via " + folderimport.Redact(x.BaseURL)
 	}

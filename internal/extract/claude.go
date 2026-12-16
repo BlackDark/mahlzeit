@@ -65,8 +65,7 @@ func (c *Claude) params() anthropic.BetaMessageNewParams {
 func (c *Claude) request(ctx context.Context, params anthropic.BetaMessageNewParams) (string, error) {
 	resp, err := c.client.Beta.Messages.New(ctx, params)
 	if err != nil {
-		var apiErr *anthropic.Error
-		if errors.As(err, &apiErr) {
+		if apiErr, ok := errors.AsType[*anthropic.Error](err); ok {
 			return "", fmt.Errorf("claude api: status %d", apiErr.StatusCode)
 		}
 		return "", err

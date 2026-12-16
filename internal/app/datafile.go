@@ -96,14 +96,7 @@ func ParseDataFile(b []byte) ([]DataEntry, []EntryError, error) {
 }
 
 func entryErr(i int, field, code, msg string, params ...string) EntryError {
-	e := EntryError{Index: i, Field: field, Code: code, Message: msg}
-	if len(params) > 0 {
-		e.Params = map[string]string{}
-		for j := 0; j+1 < len(params); j += 2 {
-			e.Params[params[j]] = params[j+1]
-		}
-	}
-	return e
+	return EntryError{Index: i, Field: field, Code: code, Message: msg, Params: paramMap(params)}
 }
 
 func parseDataEntry(i int, raw json.RawMessage) (DataEntry, []EntryError) {
@@ -111,8 +104,7 @@ func parseDataEntry(i int, raw json.RawMessage) (DataEntry, []EntryError) {
 		return DataEntry{}, []EntryError{entryErr(i, "", "data.entry_not_object", "the entry must be an object")}
 	}
 	fields, err := readEntry(raw)
-	var we *walkError
-	if errors.As(err, &we) {
+	if we, ok := errors.AsType[*walkError](err); ok {
 		return DataEntry{}, []EntryError{entryErr(i, we.field, we.code, we.msg, we.params...)}
 	}
 	if err != nil {

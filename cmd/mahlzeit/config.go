@@ -58,12 +58,25 @@ func secret(name string) (string, error) {
 
 func list(name string) []string {
 	var out []string
-	for _, s := range strings.Split(env(name, ""), ",") {
+	for s := range strings.SplitSeq(env(name, ""), ",") {
 		if s = strings.TrimSpace(s); s != "" {
 			out = append(out, s)
 		}
 	}
 	return out
+}
+
+func boolEnv(name, def string) (bool, error) {
+	v, err := strconv.ParseBool(env(name, def))
+	if err != nil {
+		return false, errors.New(name + " must be true or false")
+	}
+	return v, nil
+}
+
+func parseHTTPURL(raw string) (u *url.URL, ok bool) {
+	u, err := url.Parse(raw)
+	return u, err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 // LoadConfig reads and validates the configuration; invalid combinations
@@ -76,18 +89,17 @@ func LoadConfig() (*Config, error) {
 		Typst:   env("MAHLZEIT_TYPST", "typst"),
 	}
 	var errs []error
-	u, err := url.Parse(c.BaseURL)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		errs = append(errs, errors.New("MAHLZEIT_BASE_URL must be an absolute http(s) URL"))
-	} else {
+	if u, ok := parseHTTPURL(c.BaseURL); ok {
 		c.SecureCookies = u.Scheme == "https"
+	} else {
+		errs = append(errs, errors.New("MAHLZEIT_BASE_URL must be an absolute http(s) URL"))
 	}
+	var err error
 	if c.SetupToken, err = secret("MAHLZEIT_SETUP_TOKEN"); err != nil {
 		errs = append(errs, err)
 	}
-	c.PasswordLogin, err = strconv.ParseBool(env("MAHLZEIT_PASSWORD_LOGIN", "true"))
-	if err != nil {
-		errs = append(errs, errors.New("MAHLZEIT_PASSWORD_LOGIN must be true or false"))
+	if c.PasswordLogin, err = boolEnv("MAHLZEIT_PASSWORD_LOGIN", "true"); err != nil {
+		errs = append(errs, err)
 	}
 	if issuer := env("MAHLZEIT_OIDC_ISSUER", ""); issuer != "" {
 		o := &api.OIDCConfig{
@@ -133,9 +145,7 @@ func LoadConfig() (*Config, error) {
 
 func randomToken() string {
 	b := make([]byte, 24)
-	if _, err := rand.Read(b); err != nil {
-		panic(err)
-	}
+	rand.Read(b)
 	return hex.EncodeToString(b)
 }
 
@@ -160,11 +170,11 @@ func extractConfig() (ExtractConfig, error) {
 	}
 	var errs []error
 	var err error
-	if x.Fallback, err = strconv.ParseBool(env("MAHLZEIT_EXTRACT_FALLBACK", "true")); err != nil {
-		errs = append(errs, errors.New("MAHLZEIT_EXTRACT_FALLBACK must be true or false"))
+	if x.Fallback, err = boolEnv("MAHLZEIT_EXTRACT_FALLBACK", "true"); err != nil {
+		errs = append(errs, err)
 	}
 	if x.BaseURL != "" {
-		if u, err := url.Parse(x.BaseURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		if _, ok := parseHTTPURL(x.BaseURL); !ok {
 			errs = append(errs, errors.New("MAHLZEIT_EXTRACT_BASE_URL must be an absolute http(s) URL"))
 		}
 	}
@@ -221,8 +231,8 @@ func mailConfig() (*mailimport.Config, error) {
 	if m.Password, err = secret("MAHLZEIT_IMAP_PASSWORD"); err != nil {
 		errs = append(errs, err)
 	}
-	if m.Delete, err = strconv.ParseBool(env("MAHLZEIT_IMAP_DELETE", "false")); err != nil {
-		errs = append(errs, errors.New("MAHLZEIT_IMAP_DELETE must be true or false"))
+	if m.Delete, err = boolEnv("MAHLZEIT_IMAP_DELETE", "false"); err != nil {
+		errs = append(errs, err)
 	}
 	if m.Interval, err = time.ParseDuration(env("MAHLZEIT_IMAP_INTERVAL", "5m")); err != nil || m.Interval < time.Minute {
 		errs = append(errs, errors.New("MAHLZEIT_IMAP_INTERVAL must be a duration of at least 1m"))
@@ -250,15 +260,15 @@ func folderConfig(maxBytes int64) (*folderimport.Config, error) {
 		UserAgent:    env("MAHLZEIT_WEBDAV_USER_AGENT", ""),
 		FailedFolder: strings.Trim(env("MAHLZEIT_WEBDAV_FAILED_FOLDER", "Fehlgeschlagen"), "/"),
 	}
-	if u, err := url.Parse(f.URL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil {
+	if u, ok := parseHTTPURL(f.URL); !ok || u.User != nil {
 		errs = append(errs, errors.New("MAHLZEIT_WEBDAV_URL must be an absolute http(s) URL without credentials"))
 	}
 	var err error
 	if f.Password, err = secret("MAHLZEIT_WEBDAV_PASSWORD"); err != nil {
 		errs = append(errs, err)
 	}
-	if f.Delete, err = strconv.ParseBool(env("MAHLZEIT_WEBDAV_DELETE", "false")); err != nil {
-		errs = append(errs, errors.New("MAHLZEIT_WEBDAV_DELETE must be true or false"))
+	if f.Delete, err = boolEnv("MAHLZEIT_WEBDAV_DELETE", "false"); err != nil {
+		errs = append(errs, err)
 	}
 	if f.Interval, err = time.ParseDuration(env("MAHLZEIT_WEBDAV_INTERVAL", "5m")); err != nil || f.Interval < time.Minute {
 		errs = append(errs, errors.New("MAHLZEIT_WEBDAV_INTERVAL must be a duration of at least 1m"))

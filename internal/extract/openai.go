@@ -78,11 +78,7 @@ func (o *OpenAI) Extract(ctx context.Context, mime string, data []byte, mealPric
 func (o *OpenAI) request(ctx context.Context, body map[string]any) (openAIResponse, error) {
 	body["model"] = o.model
 	if o.Effort != "none" {
-		effort := o.Effort
-		if effort == "" {
-			effort = "low"
-		}
-		body["reasoning_effort"] = effort
+		body["reasoning_effort"] = o.Effort
 	}
 	header := http.Header{}
 	if o.apiKey != "" {
