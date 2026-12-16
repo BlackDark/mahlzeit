@@ -23,18 +23,18 @@ export type ApiError = {
 
 type MessageFn = (params?: Record<string, string>) => string;
 const messages = m as unknown as Record<string, MessageFn | undefined>;
+const codeMessage = (code: string) => messages[`err_${code.replace(/[.-]/g, "_")}`];
 
 const MAX_ENTRY_LINES = 6;
 
 /** Translates an API error code into the UI language. */
 export function errorText(err: unknown): string {
   const e = (err ?? {}) as ApiError;
-  const fn = e.code ? messages[`err_${e.code.replace(/[.-]/g, "_")}`] : undefined;
+  const fn = e.code ? codeMessage(e.code) : undefined;
   if (fn && e.entries?.length) {
     // A rejected data file: the reason per entry, one line each.
     const shown = e.entries.slice(0, MAX_ENTRY_LINES).map((x) => {
-      const text =
-        messages[`err_${x.code.replace(/[.-]/g, "_")}`]?.({ field: x.field, ...x.params }) ?? x.message;
+      const text = codeMessage(x.code)?.({ field: x.field, ...x.params }) ?? x.message;
       return m.data_entry({ n: String(x.index + 1), text });
     });
     const more = e.entries.length - shown.length;

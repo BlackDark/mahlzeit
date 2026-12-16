@@ -6,10 +6,6 @@ export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />;
 }
 
-export function Separator({ className }: { className?: string }) {
-  return <hr className={cn("border-border", className)} />;
-}
-
 const alertStyles = {
   info: { box: "border-border bg-muted/60", icon: InfoIcon, iconClass: "text-primary" },
   warning: { box: "border-warning/40 bg-warning-soft", icon: AlertTriangleIcon, iconClass: "text-warning" },
@@ -49,12 +45,10 @@ export function EmptyState({
   icon: Icon,
   title,
   text,
-  action,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   text?: string;
-  action?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center">
@@ -65,7 +59,6 @@ export function EmptyState({
         <p className="font-medium">{title}</p>
         {text ? <p className="max-w-sm text-sm text-muted-foreground">{text}</p> : null}
       </div>
-      {action}
     </div>
   );
 }

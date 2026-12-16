@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { uploadReceipt, uploadReceiptData } from "@/api/gen/sdk.gen";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
 const isDataFile = (f: File) => f.type === "application/json" || f.name.toLowerCase().endsWith(".json");
@@ -15,7 +14,7 @@ const isDataFile = (f: File) => f.type === "application/json" || f.name.toLowerC
  * Uploads files as receipts to check; returns the created receipts. A JSON
  * data file creates one receipt per entry, all-or-nothing.
  */
-export function useUploadReceipts() {
+function useUploadReceipts() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (files: File[]) => {
@@ -101,7 +100,7 @@ export function ReceiptCapture({
       ) : (
         <Button
           variant={variant}
-          className={cn(className)}
+          className={className}
           onClick={() => input.current?.click()}
           disabled={upload.isPending}
         >
