@@ -31,9 +31,6 @@ func (x ExtractConfig) Info() app.ReaderInfo {
 			info.Endpoint = extract.OpenAIBaseURL
 		}
 		info.Effort = x.Effort
-		if info.Effort == "" {
-			info.Effort = "low"
-		}
 	}
 	if u, err := url.Parse(info.Endpoint); err == nil {
 		u.User, u.RawQuery, u.Fragment = nil, "", ""

@@ -206,12 +206,15 @@ func isReceiptFile(fi Entry) bool {
 // from the folder before (a move that failed last time). It returns why the
 // file was rejected, or "" when it is accounted for.
 func importFile(ctx context.Context, cfg Config, f folder, t target, u *app.User, fi Entry, log *slog.Logger) (string, error) {
-	const limit = "larger than the upload limit"
-	if fi.Size > cfg.MaxBytes {
-		log.Warn("folder import: file rejected", "file", fi.Name, "reason", limit, "bytes", fi.Size)
-		t.Record(ctx, u, app.LogEntry{Source: "folder", Filename: fi.Name, Outcome: "rejected", Message: limit,
+	tooLarge := func(size int64, logAttrs ...any) (string, error) {
+		const reason = "larger than the upload limit"
+		log.Warn("folder import: file rejected", append([]any{"file", fi.Name, "reason", reason, "bytes", size}, logAttrs...)...)
+		t.Record(ctx, u, app.LogEntry{Source: "folder", Filename: fi.Name, Outcome: "rejected", Message: reason,
 			Code: "upload.too_large", Params: map[string]string{"limitMb": fmt.Sprint(cfg.MaxBytes >> 20)}})
-		return limit, nil
+		return reason, nil
+	}
+	if fi.Size > cfg.MaxBytes {
+		return tooLarge(fi.Size)
 	}
 	r, err := f.Open(ctx, fi.Href)
 	if err != nil {
@@ -222,11 +225,8 @@ func importFile(ctx context.Context, cfg Config, f folder, t target, u *app.User
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", fi.Name, err)
 	}
-	if int64(len(data)) > cfg.MaxBytes {
-		log.Warn("folder import: file rejected", "file", fi.Name, "reason", limit, "bytes", len(data), "detected", http.DetectContentType(data))
-		t.Record(ctx, u, app.LogEntry{Source: "folder", Filename: fi.Name, Outcome: "rejected", Message: limit,
-			Code: "upload.too_large", Params: map[string]string{"limitMb": fmt.Sprint(cfg.MaxBytes >> 20)}})
-		return limit, nil // the server did not report the size
+	if size := int64(len(data)); size > cfg.MaxBytes {
+		return tooLarge(size, "detected", http.DetectContentType(data)) // the server did not report the size
 	}
 	if done, err := t.FileImported(ctx, u, data); err != nil || done {
 		if done {
@@ -235,8 +235,7 @@ func importFile(ctx context.Context, cfg Config, f folder, t target, u *app.User
 		return "", err
 	}
 	_, err = t.Import(ctx, u, "folder", fi.Name, data, "", nil)
-	var invalid *app.Error
-	if errors.As(err, &invalid) {
+	if invalid, ok := errors.AsType[*app.Error](err); ok {
 		// The detected type tells e.g. a HEIC photo with a .jpeg name apart
 		// from a broken file; the content itself is never logged.
 		log.Warn("folder import: file rejected", "file", fi.Name, "reason", invalid.Code,
@@ -246,7 +245,6 @@ func importFile(ctx context.Context, cfg Config, f folder, t target, u *app.User
 	return "", err
 }
 
-// finish deletes the file or moves it to the processed folder under a
 // finish deletes an imported file or moves it to the processed folder; a
 // rejected file always moves to the failed folder, so it can be looked at
 // and dropped back in. Names get a time stamp so files do not collide.

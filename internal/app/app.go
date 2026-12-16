@@ -35,14 +35,19 @@ var (
 
 // Invalid returns a validation error.
 func Invalid(code, msg string, params ...string) *Error {
-	e := &Error{Status: 422, Code: code, Message: msg}
-	if len(params) > 0 {
-		e.Params = map[string]string{}
-		for i := 0; i+1 < len(params); i += 2 {
-			e.Params[params[i]] = params[i+1]
-		}
+	return &Error{Status: 422, Code: code, Message: msg, Params: paramMap(params)}
+}
+
+// paramMap turns alternating names and values into a map, nil without any.
+func paramMap(params []string) map[string]string {
+	if len(params) == 0 {
+		return nil
 	}
-	return e
+	out := map[string]string{}
+	for i := 0; i+1 < len(params); i += 2 {
+		out[params[i]] = params[i+1]
+	}
+	return out
 }
 
 // Config configures the services.

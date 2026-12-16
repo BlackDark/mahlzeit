@@ -14,7 +14,7 @@ func TestReaderInfo(t *testing.T) {
 		t.Run(tc.provider, func(t *testing.T) {
 			x := ExtractConfig{Provider: tc.provider, Enabled: true, Fallback: true}
 			if tc.provider == "openai" {
-				x.Model = "custom-model"
+				x.Model, x.Effort = "custom-model", "low"
 			}
 			info := x.Info()
 			if info.Model != tc.model || info.Effort != tc.effort || !info.Sequential || info.TimeoutSeconds != 180 || !info.Enabled {
