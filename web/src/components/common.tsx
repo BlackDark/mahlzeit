@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { HoverHint } from "@/components/explain";
+import { ExplainPopover, HoverHint } from "@/components/explain";
 import { Badge } from "@/components/ui/badge";
 import { formatCents } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -72,14 +72,16 @@ export function MonthStatusBadge({ status }: { status: string }) {
   }
 }
 
-export function ReceiptStatusBadge({ status }: { status: string }) {
-  return status === "checked" ? (
-    <Badge variant="success">{m.receipt_status_checked()}</Badge>
+/** `inLink`: a list row is a link already, so the badge must not add a button to it. */
+export function ReceiptStatusBadge({ status, inLink }: { status: string; inLink?: boolean }) {
+  if (status === "checked") return <Badge variant="success">{m.receipt_status_checked()}</Badge>;
+  const badge = <Badge variant="warning">{m.receipt_status_pending()}</Badge>;
+  return inLink ? (
+    <HoverHint content={m.receipt_status_pending_why()} trigger={badge} />
   ) : (
-    <HoverHint
-      content={m.receipt_status_pending_why()}
-      trigger={<Badge variant="warning">{m.receipt_status_pending()}</Badge>}
-    />
+    <ExplainPopover title={m.receipt_status_pending()} text={m.receipt_status_pending_why()}>
+      {badge}
+    </ExplainPopover>
   );
 }
 
