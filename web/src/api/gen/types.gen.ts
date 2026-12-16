@@ -327,6 +327,10 @@ export type Result = {
     days: Array<Day>;
     model: string;
     month: string;
+    /**
+     * models A and B: the employee's own payment reduced the taxable part (R9)
+     */
+    ownShareDeducted: boolean;
     proveDays: boolean;
     totals: Totals;
     values?: Values;
@@ -362,6 +366,10 @@ export type Settings = {
     churchTaxBp: number;
     companyAddress: string;
     companyName: string;
+    /**
+     * models A and B: the employee's own payment for the meal reduces the taxable part
+     */
+    deductOwnShare: boolean;
     employeeName: string;
     /**
      * printed on every report, e.g. a shareholder resolution

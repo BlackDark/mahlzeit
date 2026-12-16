@@ -59,7 +59,7 @@ func validMonth(m string) error {
 
 // compute runs the calculation for an open month from the stored data.
 func (a *App) compute(ctx context.Context, q querier, s *employeeSettings, month string) (calc.Result, error) {
-	in := calc.Input{Month: month, Model: calc.TaxModel(s.TaxModel), DayLimit: calc.DefaultDayLimit, Combined: map[string]bool{}, ChurchTaxBP: s.ChurchTaxBP}
+	in := calc.Input{Month: month, Model: calc.TaxModel(s.TaxModel), DayLimit: calc.DefaultDayLimit, Combined: map[string]bool{}, DeductOwnShare: s.DeductOwnShare, ChurchTaxBP: s.ChurchTaxBP}
 	year, _ := strconv.Atoi(month[:4])
 	if v, ok := a.Rates[year]; ok {
 		in.Values = &v

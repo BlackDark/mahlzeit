@@ -314,5 +314,10 @@
   "meal_choice": "Choose the meal per day",
   "meal_choice_hint": "Breakfast or dinner instead of lunch can be chosen per meal day; breakfast has a lower benefit value. Unticked, open months always use lunch.",
   "err_day_meal": "The meal is invalid.",
-  "err_day_meal_choice_off": "The meal choice is switched off in the settings."
+  "err_day_meal_choice_off": "The meal choice is switched off in the settings.",
+  "meal_price_only": "Enter only the price of the meal",
+  "meal_price_only_text": "The amount covers only what you paid for that day's meal. Subtract other items on the receipt first, such as household goods or food for other days.",
+  "total_hint": "Only the meal, without other items on the receipt.",
+  "deduct_own_share": "Deduct your own payment from the benefit value",
+  "deduct_own_share_hint": "What you pay for the meal yourself lowers the taxable part; the payout stays the same. Requires that the amount covers only the meal. Applies to all open months."
 }

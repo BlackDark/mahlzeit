@@ -248,6 +248,7 @@ export const zSettings = z.object({
     churchTaxBp: z.coerce.bigint().gte(BigInt(0)).lte(BigInt(1000)),
     companyAddress: z.string().max(500),
     companyName: z.string().max(200),
+    deductOwnShare: z.boolean(),
     employeeName: z.string().min(1).max(200),
     legalBasis: z.string().max(500),
     mealChoice: z.boolean(),
@@ -335,6 +336,7 @@ export const zResult = z.object({
     days: z.array(zDay),
     model: z.string(),
     month: z.string(),
+    ownShareDeducted: z.boolean(),
     proveDays: z.boolean(),
     totals: zTotals,
     values: zValues.optional()

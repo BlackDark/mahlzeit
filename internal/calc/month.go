@@ -45,18 +45,19 @@ type Receipt struct {
 
 // Input is everything one month's calculation depends on.
 type Input struct {
-	Month       string // YYYY-MM
-	Model       TaxModel
-	DayLimit    int
-	Values      *rates.Values // nil when the year has no values
-	Receipts    []Receipt
-	Selected    map[string]int64  // date → explicitly selected receipt; 0 means automatic
-	Combined    map[string]bool   // dates whose receipts are combined into one meal
-	Meals       map[string]Meal   // date → meal; missing means lunch
-	ProveDays   bool              // the calendar proves working days: no day limit (R4)
-	Marks       map[string]Mark   // working-day calendar entries
-	Holidays    map[string]string // date → name, for the company's state
-	ChurchTaxBP int64             // church tax on the flat tax; 0 with proof of non-membership
+	Month          string // YYYY-MM
+	Model          TaxModel
+	DayLimit       int
+	Values         *rates.Values // nil when the year has no values
+	Receipts       []Receipt
+	Selected       map[string]int64  // date → explicitly selected receipt; 0 means automatic
+	Combined       map[string]bool   // dates whose receipts are combined into one meal
+	Meals          map[string]Meal   // date → meal; missing means lunch
+	ProveDays      bool              // the calendar proves working days: no day limit (R4)
+	Marks          map[string]Mark   // working-day calendar entries
+	Holidays       map[string]string // date → name, for the company's state
+	DeductOwnShare bool              // the employee's own payment reduces the taxable part in models A and B (R9)
+	ChurchTaxBP    int64             // church tax on the flat tax; 0 with proof of non-membership
 }
 
 // Day is one meal day (Essenstag).
@@ -93,20 +94,21 @@ type Totals struct {
 
 // Result is a computed month.
 type Result struct {
-	Month     string        `json:"month"`
-	Model     TaxModel      `json:"model"`
-	DayLimit  int           `json:"dayLimit" doc:"0 when working days are proven"`
-	ProveDays bool          `json:"proveDays"`
-	Calendar  []CalendarDay `json:"calendar,omitempty" doc:"only when working days are proven"`
-	Values    *rates.Values `json:"values,omitempty"`
-	Days      []Day         `json:"days"`
-	Totals    Totals        `json:"totals"`
-	Blockers  []string      `json:"blockers" doc:"values_missing"`
+	Month            string        `json:"month"`
+	Model            TaxModel      `json:"model"`
+	DayLimit         int           `json:"dayLimit" doc:"0 when working days are proven"`
+	ProveDays        bool          `json:"proveDays"`
+	Calendar         []CalendarDay `json:"calendar,omitempty" doc:"only when working days are proven"`
+	OwnShareDeducted bool          `json:"ownShareDeducted" doc:"models A and B: the employee's own payment reduced the taxable part (R9)"`
+	Values           *rates.Values `json:"values,omitempty"`
+	Days             []Day         `json:"days"`
+	Totals           Totals        `json:"totals"`
+	Blockers         []string      `json:"blockers" doc:"values_missing"`
 }
 
 // Compute calculates a month. Receipts outside the month are ignored.
 func Compute(in Input) Result {
-	res := Result{Month: in.Month, Model: in.Model, DayLimit: in.DayLimit, ProveDays: in.ProveDays, Values: in.Values, Days: []Day{}, Blockers: []string{}}
+	res := Result{Month: in.Month, Model: in.Model, DayLimit: in.DayLimit, ProveDays: in.ProveDays, OwnShareDeducted: in.ownShareOption(), Values: in.Values, Days: []Day{}, Blockers: []string{}}
 	if res.DayLimit <= 0 {
 		res.DayLimit = DefaultDayLimit
 	}
@@ -119,12 +121,12 @@ func Compute(in Input) Result {
 		res.Calendar = calendar(in.Month, in.Marks, in.Holidays)
 		countWorking(res.Days, res.Calendar)
 	} else {
-		countBest(res.Days, res.DayLimit, in.Model, in.Values)
+		countBest(res.Days, res.DayLimit, in)
 	}
 	if in.Values != nil {
 		for i := range res.Days {
 			if res.Days[i].Counted {
-				split(&res.Days[i], in.Model, *in.Values)
+				split(&res.Days[i], in, *in.Values)
 			}
 		}
 	}
@@ -194,11 +196,11 @@ func dayWarnings(date string, holidays map[string]string) []string {
 
 // countBest marks the limit days with the highest allowance as counted (R4);
 // ties go to the smaller taxable part, the higher total, the earlier date.
-func countBest(days []Day, limit int, model TaxModel, v *rates.Values) {
+func countBest(days []Day, limit int, in Input) {
 	ranked := slices.Clone(days)
-	if v != nil {
+	if in.Values != nil {
 		for i := range ranked {
-			ranked[i].Allowance, ranked[i].Taxable = amounts(ranked[i], model, *v)
+			ranked[i].Allowance, ranked[i].Taxable = amounts(ranked[i], in, *in.Values)
 		}
 	}
 	order := make([]int, len(days))
@@ -220,27 +222,34 @@ func countBest(days []Day, limit int, model TaxModel, v *rates.Values) {
 }
 
 // amounts returns the day's allowance and its taxable part.
-func amounts(d Day, model TaxModel, v rates.Values) (allowance, taxable money.Cents) {
+func amounts(d Day, in Input, v rates.Values) (allowance, taxable money.Cents) {
 	value := benefitValue(d.Meal, v)
-	if model == ModelTaxFree {
-		// R8: the employee's own share covers the benefit value as far as it goes.
-		allowance = min(d.Total, v.TopUp)
-		own := d.Total - allowance
-		return allowance, min(allowance, max(0, value-own))
+	limit := value + v.TopUp
+	if in.Model == ModelTaxFree {
+		limit = v.TopUp
 	}
-	// R6/R7: up to the benefit value taxable, the top-up above it tax-free.
-	allowance = min(d.Total, value+v.TopUp)
+	allowance = min(d.Total, limit)
+	if in.Model == ModelTaxFree || in.DeductOwnShare {
+		// R8/R9: the employee's own share covers the benefit value as far as it goes.
+		value = max(0, value-(d.Total-allowance))
+	}
 	return allowance, min(allowance, value)
 }
 
 var modelRule = map[TaxModel]string{ModelFlat: "R6", ModelIndividual: "R7", ModelTaxFree: "R8"}
 
 // split sets allowance, tax-free and taxable part of a counted day.
-func split(d *Day, model TaxModel, v rates.Values) {
-	d.Allowance, d.Taxable = amounts(*d, model, v)
+func split(d *Day, in Input, v rates.Values) {
+	d.Allowance, d.Taxable = amounts(*d, in, v)
 	d.TaxFree = d.Allowance - d.Taxable
-	d.Rules = append(d.Rules, "R2", modelRule[model])
+	d.Rules = append(d.Rules, "R2", modelRule[in.Model])
+	if in.ownShareOption() {
+		d.Rules = append(d.Rules, "R9")
+	}
 }
+
+// ownShareOption reports whether R9 applies; model C always deducts (R8).
+func (in Input) ownShareOption() bool { return in.DeductOwnShare && in.Model != ModelTaxFree }
 
 func sum(days []Day, model TaxModel, churchBP int64) Totals {
 	var t Totals
