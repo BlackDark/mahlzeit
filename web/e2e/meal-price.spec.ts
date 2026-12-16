@@ -1,25 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
-import { receiptPng } from "./helpers";
+import { login, saveCompanySettings, uploadReceipt } from "./helpers";
 
 async function toggleMealPrice(page: Page) {
   await page.goto("/settings");
   await page.getByLabel("Preis der Mahlzeit getrennt erfassen").click();
-  await page
-    .locator("form")
-    .filter({ has: page.locator("#company") })
-    .getByRole("button", { name: "Speichern" })
-    .click();
-  await expect(page.getByText("Gespeichert").first()).toBeVisible();
+  await saveCompanySettings(page);
 }
 
 // Runs after the desktop flow (file order), so the account exists. The e2e
 // server has no reader; the suggestion is added to the API's answer.
 test("a separate meal price counts instead of the receipt total", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
   await toggleMealPrice(page);
 
   await page.route(/\/api\/receipts\/\d+$/, async (route) => {
@@ -39,10 +30,7 @@ test("a separate meal price counts instead of the receipt total", async ({ page 
     });
   });
   await page.goto("/");
-  await page
-    .getByTestId("receipt-input")
-    .first()
-    .setInputFiles({ name: "mixed.png", mimeType: "image/png", buffer: receiptPng(17) });
+  await uploadReceipt(page, "mixed.png", 17);
   await expect(page.locator("#mealPrice")).toHaveValue("6,00");
   await expect(page.getByText("Spülmittel 2,49")).toBeVisible();
   const check = page.getByRole("button", { name: "Prüfen & weiter" });

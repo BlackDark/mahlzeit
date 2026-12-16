@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
 
 // Runs after the desktop flow, so the account exists.
 test("sidebar shows version link to GitHub", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
   const link = page.locator("aside a[target='_blank']");
   await expect(link).toBeVisible();

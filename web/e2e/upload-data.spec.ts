@@ -1,15 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
 
 // The first of the current month is never in the future and its month is still open.
 const day = new Date().toISOString().slice(0, 7);
 
 // Runs after flow.spec.ts, which creates the account.
 test("a JSON data file creates data receipts to check; invalid files create none", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
   await page.goto("/receipts");
   const input = page.getByTestId("receipt-input").first();
 
@@ -46,11 +43,9 @@ test("a JSON data file creates data receipts to check; invalid files create none
   const img = page.getByRole("img").first();
   await expect(img).toBeVisible();
   expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
-  await page.screenshot({ path: "/tmp/pr30-check-desktop.png" });
   await page.setViewportSize({ width: 360, height: 780 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.screenshot({ path: "/tmp/pr30-check-360.png" });
   await page.setViewportSize({ width: 1280, height: 720 });
 
   // "Weiter" goes to any pending receipt (other specs leave some), so open the second one directly.

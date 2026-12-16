@@ -1,22 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { receiptPng } from "./helpers";
+import { login, uploadReceipt } from "./helpers";
 
 // Runs after the other desktop specs (file order), so the account exists.
 test("undated receipts have their own view and appear in no month", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
-  await page
-    .getByTestId("receipt-input")
-    .first()
-    .setInputFiles({
-      name: "undated.png",
-      mimeType: "image/png",
-      buffer: receiptPng(77),
-    });
+  await uploadReceipt(page, "undated.png", 77);
   await expect(page).toHaveURL(/\/receipts\/\d+/);
 
   await page.goto("/receipts");

@@ -1,15 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { Receipt } from "../src/api/gen/types.gen";
-import { receiptPng } from "./helpers";
+import { login, receiptPng } from "./helpers";
 
 // Public API boundary fixture controls timing and errors; worker behavior is
 // covered with real SQLite and a controlled provider in Go app/API tests.
 test("queued and processing receipts keep polling, failed readings can be retried", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
   const receipt: Receipt = {
     id: 999,

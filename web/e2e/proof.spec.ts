@@ -1,19 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { receiptPng } from "./helpers";
+import { login, uploadReceipt } from "./helpers";
 
 // Runs after the desktop flow (file order), so the account exists. A fixed
 // month keeps the benefit values and weekdays stable.
 test("a month switches between the 15-day limit and proven working days", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
-  await page
-    .getByTestId("receipt-input")
-    .first()
-    .setInputFiles({ name: "proof.png", mimeType: "image/png", buffer: receiptPng(9) });
+  await uploadReceipt(page, "proof.png", 9);
   await expect(page.locator("#date")).toBeVisible();
   await page.fill("#date", "2026-09-15");
   await page.fill("#total", "8,00");
