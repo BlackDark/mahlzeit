@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { getSettingsOptions, setDayMealMutation } from "@/api/gen/@tanstack/react-query.gen";
 import type { Day, Month } from "@/api/gen/types.gen";
-import { Select } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatDate } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 
@@ -28,18 +28,19 @@ export function DayMeal({
   if (!editable) return meal === "lunch" ? null : <span>{mealText(meal)}</span>;
   if (!settings.data?.mealChoice) return null;
   return (
-    <Select
+    <NativeSelect
       aria-label={m.meal_on({ date: formatDate(d.date) })}
       value={meal}
       disabled={set.isPending}
       onChange={(e) => set.mutate({ body: { date: d.date, meal: e.target.value as Meal } })}
-      className="ml-auto h-7 w-auto py-0 text-xs"
+      size="sm"
+      className="ml-auto"
     >
       {meals.map((x) => (
-        <option key={x} value={x}>
+        <NativeSelectOption key={x} value={x}>
           {mealText(x)}
-        </option>
+        </NativeSelectOption>
       ))}
-    </Select>
+    </NativeSelect>
   );
 }

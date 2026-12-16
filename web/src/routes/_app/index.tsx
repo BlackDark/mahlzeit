@@ -11,9 +11,11 @@ import {
   Row,
   warningText,
 } from "@/components/common";
+import { EmptyState } from "@/components/empty-state";
+import { Notice } from "@/components/notice";
 import { ReceiptCapture } from "@/components/receipt-capture";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ExtractionNote, ReceiptWarningNotes } from "@/components/warnings";
 import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatDate, formatMonth } from "@/lib/format";
@@ -40,15 +42,15 @@ function Start() {
       <PageHeader title={formatMonth(month)} description={m.start_subtitle()} actions={<ReceiptCapture />} />
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <CardHeader className="flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle>{m.start_progress()}</CardTitle>
-            {mo ? <MonthStatusBadge status={mo.status} /> : null}
+            <CardAction>{mo ? <MonthStatusBadge status={mo.status} /> : null}</CardAction>
           </CardHeader>
           <CardContent className="grid gap-3">
             {monthQ.isPending ? (
               <Skeleton className="h-24" />
             ) : monthQ.isLoadingError ? (
-              <Alert variant="error">{errorText(monthQ.error)}</Alert>
+              <Notice kind="error">{errorText(monthQ.error)}</Notice>
             ) : (
               <>
                 <div className="flex items-baseline gap-2">
@@ -75,7 +77,7 @@ function Start() {
                   <Money cents={t?.taxable} />
                 </Row>
                 {mo?.blockers.includes("values_missing") ? (
-                  <Alert variant="warning">{warningText("values_missing")}</Alert>
+                  <Notice kind="warning">{warningText("values_missing")}</Notice>
                 ) : null}
                 <Link to="/month/$month" params={{ month }} className="text-sm font-medium text-primary">
                   {m.start_open_month()}
@@ -93,7 +95,7 @@ function Start() {
             {pendingQ.isPending ? (
               <Skeleton className="h-24" />
             ) : pendingQ.isLoadingError ? (
-              <Alert variant="error">{errorText(pendingQ.error)}</Alert>
+              <Notice kind="error">{errorText(pendingQ.error)}</Notice>
             ) : pending.length === 0 ? (
               <EmptyState
                 icon={ReceiptIcon}

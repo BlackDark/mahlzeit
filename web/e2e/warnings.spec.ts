@@ -47,7 +47,7 @@ test("a meal day's warnings show in the month and on its receipt", async ({ page
   await page.getByText("Wochenende", { exact: true }).hover();
   await expect(weekendWhy).toBeVisible();
 
-  await page.getByLabel("Arbeitstage nachweisen").click();
+  await page.getByRole("checkbox", { name: "Arbeitstage nachweisen" }).click();
   const notCountedWhy = page.getByText(/im Kalender ist dieser Tag kein Arbeitstag/);
   await page.getByText("nicht angesetzt", { exact: true }).hover();
   await expect(notCountedWhy).toBeVisible();

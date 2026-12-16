@@ -2,9 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { changePasswordMutation, updateMeMutation } from "@/api/gen/@tanstack/react-query.gen";
+import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { sessionQuery, useSession, useUser } from "@/lib/session";
 import { applyTheme, type Theme } from "@/lib/theme";
 import { m } from "@/paraglide/messages";
@@ -39,29 +41,29 @@ export function ProfileCard() {
             update.mutate({ body: { name, email, theme: user.theme } });
           }}
         >
-          <Field label={m.name()} htmlFor="name">
+          <FormField label={m.name()} htmlFor="name">
             <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
-          </Field>
-          <Field label={m.email()} htmlFor="email">
+          </FormField>
+          <FormField label={m.email()} htmlFor="email">
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </Field>
-          <Field label={m.language()} htmlFor="language">
-            <Select
+          </FormField>
+          <FormField label={m.language()} htmlFor="language">
+            <NativeSelect
               id="language"
               value={getLocale()}
               onChange={(e) => setLocale(e.target.value as "de" | "en")}
             >
-              <option value="de">{m.language_de()}</option>
-              <option value="en">{m.language_en()}</option>
-            </Select>
-          </Field>
-          <Field label={m.theme()} htmlFor="theme">
-            <Select id="theme" value={user.theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-              <option value="dark">{m.theme_dark()}</option>
-              <option value="light">{m.theme_light()}</option>
-              <option value="system">{m.theme_system()}</option>
-            </Select>
-          </Field>
+              <NativeSelectOption value="de">{m.language_de()}</NativeSelectOption>
+              <NativeSelectOption value="en">{m.language_en()}</NativeSelectOption>
+            </NativeSelect>
+          </FormField>
+          <FormField label={m.theme()} htmlFor="theme">
+            <NativeSelect id="theme" value={user.theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+              <NativeSelectOption value="dark">{m.theme_dark()}</NativeSelectOption>
+              <NativeSelectOption value="light">{m.theme_light()}</NativeSelectOption>
+              <NativeSelectOption value="system">{m.theme_system()}</NativeSelectOption>
+            </NativeSelect>
+          </FormField>
           <Button type="submit" variant="outline" disabled={update.isPending}>
             {m.save()}
           </Button>
@@ -102,7 +104,7 @@ export function PasswordCard() {
           }}
         >
           {user.hasPassword ? (
-            <Field label={m.password_current()} htmlFor="current">
+            <FormField label={m.password_current()} htmlFor="current">
               <Input
                 id="current"
                 type="password"
@@ -111,9 +113,9 @@ export function PasswordCard() {
                 onChange={(e) => setCurrent(e.target.value)}
                 required
               />
-            </Field>
+            </FormField>
           ) : null}
-          <Field label={m.password_new()} htmlFor="next" hint={m.password_rule()}>
+          <FormField label={m.password_new()} htmlFor="next" hint={m.password_rule()}>
             <Input
               id="next"
               type="password"
@@ -123,7 +125,7 @@ export function PasswordCard() {
               onChange={(e) => setNext(e.target.value)}
               required
             />
-          </Field>
+          </FormField>
           <Button type="submit" variant="outline" disabled={change.isPending}>
             {m.password_change()}
           </Button>

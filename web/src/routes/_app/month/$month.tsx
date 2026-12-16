@@ -14,12 +14,15 @@ import {
 import type { Month } from "@/api/gen/types.gen";
 import { Money, MonthStatusBadge, PageHeader, Row, taxModelText, warningText } from "@/components/common";
 import { DayRow } from "@/components/day-row";
+import { EmptyState } from "@/components/empty-state";
+import { FormField } from "@/components/form-field";
 import { MonthSwitcher } from "@/components/month-switcher";
+import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Field, Input } from "@/components/ui/input";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ProveDaysToggle, WorkingDayCalendar } from "@/components/working-days";
 import { formatDate, formatMonth, todayISO } from "@/lib/format";
 import { m } from "@/paraglide/messages";
@@ -76,12 +79,12 @@ function MonthView({ month: mo }: { month: Month }) {
   return (
     <div className="grid gap-4">
       {mo.reopenReason ? (
-        <Alert variant="info" title={m.month_reopened()}>
+        <Notice kind="info" title={m.month_reopened()}>
           {mo.reopenReason}
-        </Alert>
+        </Notice>
       ) : null}
       {mo.pending > 0 ? (
-        <Alert variant="warning" title={m.month_pending({ count: String(mo.pending) })}>
+        <Notice kind="warning" title={m.month_pending({ count: String(mo.pending) })}>
           <Link
             to="/receipts"
             search={{ month: mo.month, status: "pending" }}
@@ -89,19 +92,19 @@ function MonthView({ month: mo }: { month: Month }) {
           >
             {m.month_pending_link()}
           </Link>
-        </Alert>
+        </Notice>
       ) : null}
       {mo.undated > 0 ? (
-        <Alert variant="warning" title={m.month_undated({ count: String(mo.undated) })}>
+        <Notice kind="warning" title={m.month_undated({ count: String(mo.undated) })}>
           <Link to="/receipts" search={{ status: "undated" }} className="text-primary underline">
             {m.month_undated_link()}
           </Link>
-        </Alert>
+        </Notice>
       ) : null}
       {blockers.map((b) => (
-        <Alert key={b} variant="warning">
+        <Notice key={b} kind="warning">
           {warningText(b)}
-        </Alert>
+        </Notice>
       ))}
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
@@ -135,9 +138,11 @@ function MonthView({ month: mo }: { month: Month }) {
 
         <div className="grid content-start gap-4">
           <Card>
-            <CardHeader className="flex-row items-center justify-between">
+            <CardHeader>
               <CardTitle>{m.summary()}</CardTitle>
-              <MonthStatusBadge status={mo.status} />
+              <CardAction>
+                <MonthStatusBadge status={mo.status} />
+              </CardAction>
             </CardHeader>
             <CardContent>
               <Row label={m.counted_days()}>
@@ -177,7 +182,7 @@ function MonthView({ month: mo }: { month: Month }) {
           </Card>
 
           <Card>
-            <CardContent className="grid gap-3 py-5">
+            <CardContent className="grid gap-3">
               {open || mo.result.proveDays ? <ProveDaysToggle month={mo} onSuccess={onSuccess} /> : null}
               {open ? (
                 <Button
@@ -238,16 +243,16 @@ function PaidControl({ month: mo, onSuccess }: { month: Month; onSuccess: (m: Mo
   }
   return (
     <form
-      className="flex items-end gap-2"
+      className="flex flex-wrap items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         paid.mutate({ path: { month: mo.month }, body: { paidOn: date } });
       }}
     >
-      <Field label={m.paid_on_label()} htmlFor="paid" className="flex-1">
+      <FormField label={m.paid_on_label()} htmlFor="paid" className="min-w-36 flex-1">
         <Input id="paid" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-      </Field>
-      <Button type="submit" variant="outline" disabled={paid.isPending}>
+      </FormField>
+      <Button type="submit" variant="outline" className="flex-1" disabled={paid.isPending}>
         {m.mark_paid()}
       </Button>
     </form>
@@ -270,7 +275,11 @@ function ReopenDialog({ month, onSuccess }: { month: string; onSuccess: (m: Mont
         <RotateCcwIcon />
         {m.reopen_month()}
       </Button>
-      <DialogContent title={m.reopen_month()} description={m.reopen_text()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{m.reopen_month()}</DialogTitle>
+          <DialogDescription>{m.reopen_text()}</DialogDescription>
+        </DialogHeader>
         <form
           className="grid gap-4"
           onSubmit={(e) => {
@@ -278,7 +287,7 @@ function ReopenDialog({ month, onSuccess }: { month: string; onSuccess: (m: Mont
             reopen.mutate({ path: { month }, body: { reason } });
           }}
         >
-          <Field label={m.reason()} htmlFor="reason">
+          <FormField label={m.reason()} htmlFor="reason">
             <Input
               id="reason"
               value={reason}
@@ -286,7 +295,7 @@ function ReopenDialog({ month, onSuccess }: { month: string; onSuccess: (m: Mont
               required
               autoFocus
             />
-          </Field>
+          </FormField>
           <Button type="submit" disabled={!reason.trim() || reopen.isPending}>
             {m.reopen_month()}
           </Button>

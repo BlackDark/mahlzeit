@@ -2,8 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { getReaderStatusOptions } from "@/api/gen/@tanstack/react-query.gen";
 import { ConnectionCheck } from "@/components/connection-check";
+import { Notice } from "@/components/notice";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, Skeleton } from "@/components/ui/misc";
+import { Skeleton } from "@/components/ui/skeleton";
 import { m } from "@/paraglide/messages";
 
 export function ReaderInfoCard() {
@@ -24,12 +25,12 @@ export function ReaderInfoCard() {
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">
         {q.isError ? (
-          <Alert variant="error">{m.reader_info_unavailable()}</Alert>
+          <Notice kind="error">{m.reader_info_unavailable()}</Notice>
         ) : !info ? (
           <Skeleton className="h-24" />
         ) : (
           <>
-            {!info.enabled ? <Alert>{m.reader_off()}</Alert> : null}
+            {!info.enabled ? <Notice>{m.reader_off()}</Notice> : null}
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
               <dt>{m.reader_provider()}</dt>
               <dd>{info.provider}</dd>

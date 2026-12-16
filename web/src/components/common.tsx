@@ -66,7 +66,7 @@ export function MonthStatusBadge({ status }: { status: string }) {
     case "paid":
       return <Badge variant="success">{m.month_status_paid()}</Badge>;
     case "closed":
-      return <Badge variant="primary">{m.month_status_closed()}</Badge>;
+      return <Badge>{m.month_status_closed()}</Badge>;
     default:
       return <Badge variant="outline">{m.month_status_open()}</Badge>;
   }

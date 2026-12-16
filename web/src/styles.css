@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "@fontsource-variable/inter";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -13,6 +14,8 @@
   --popover-foreground: var(--foreground);
   --primary: oklch(0.5 0.1 185);
   --primary-foreground: oklch(0.985 0 0);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
   --muted: oklch(0.96 0.006 255);
   --muted-foreground: oklch(0.5 0.03 260);
   --accent: oklch(0.95 0.025 185);
@@ -60,6 +63,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);

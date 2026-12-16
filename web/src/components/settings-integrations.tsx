@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { getFolderStatusOptions, getMailStatusOptions } from "@/api/gen/@tanstack/react-query.gen";
 import { ConnectionCheck } from "@/components/connection-check";
+import { Notice } from "@/components/notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, Skeleton } from "@/components/ui/misc";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 
@@ -68,7 +69,7 @@ function ImportCard({
               {" · "}
               {m.mail_imported({ count: String(s.imported) })}
             </p>
-            {s.lastError ? <Alert variant="error">{s.lastError}</Alert> : null}
+            {s.lastError ? <Notice kind="error">{s.lastError}</Notice> : null}
           </>
         )}
         <ConnectionCheck

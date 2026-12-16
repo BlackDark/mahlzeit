@@ -15,7 +15,7 @@ test("the meal per day can be chosen only when the settings allow it", async ({ 
 
   const setMealChoice = async () => {
     await page.goto("/settings");
-    await page.getByLabel("Mahlzeit je Tag wählen").click();
+    await page.getByRole("checkbox", { name: "Mahlzeit je Tag wählen" }).click();
     await saveCompanySettings(page);
     await page.goto("/month/2026-07");
   };
