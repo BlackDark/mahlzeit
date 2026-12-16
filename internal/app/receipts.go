@@ -2,7 +2,9 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -315,12 +317,14 @@ func (a *App) ReceiptFile(ctx context.Context, u *User, id int64, preview bool) 
 	return b, mime, name, err
 }
 
-// MailImported reports whether a mail was imported before.
-func (a *App) MailImported(ctx context.Context, u *User, messageID string) (bool, error) {
+// MailFileImported reports whether an attachment of a mail was imported
+// before, so a mail that is processed again only adds what is missing.
+func (a *App) MailFileImported(ctx context.Context, u *User, messageID string, data []byte) (bool, error) {
 	if messageID == "" {
 		return false, nil
 	}
+	sum := sha256.Sum256(data)
 	var n int
-	err := a.DB.QueryRowContext(ctx, `SELECT count(*) FROM receipts WHERE employee_id = ? AND mail_message_id = ?`, u.EmployeeID, messageID).Scan(&n)
+	err := a.DB.QueryRowContext(ctx, `SELECT count(*) FROM receipts WHERE employee_id = ? AND mail_message_id = ? AND sha256 = ?`, u.EmployeeID, messageID, hex.EncodeToString(sum[:])).Scan(&n)
 	return n > 0, err
 }
