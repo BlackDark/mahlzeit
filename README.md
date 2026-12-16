@@ -55,6 +55,8 @@ Tools come from [`mise.toml`](mise.toml) (Go, Node, pnpm, Typst):
 mise install
 pnpm --dir web install
 mise run check        # gofmt, go vet, go test, Biome, tsc, Vitest
+pnpm --dir web exec playwright install chromium   # once, for e2e
+mise run e2e          # Playwright, after UI changes
 mise run gen          # after API changes: OpenAPI document + TypeScript client
 mise run dev          # server on :8080; `pnpm --dir web dev` serves the UI with hot reload
 ```

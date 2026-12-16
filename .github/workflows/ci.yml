@@ -155,9 +155,6 @@ jobs:
       - if: failure()
         run: docker logs mahlzeit || true
 
-  # Required check `ci` in the ruleset. Its name must stay unique across workflows: a second job
-  # called `check` (lint.yml had one) satisfied the ruleset before the area jobs finished.
-  # Green when every area job passed or was skipped; if: always() so a failure cannot hide.
   actionlint:
     needs: changes
     if: needs.changes.outputs.lint == 'true'
@@ -204,6 +201,7 @@ jobs:
 
   # The one required check in the ruleset. Do not add a second workflow with its own gate:
   # required checks match by name across workflows and the fastest one would satisfy the ruleset.
+  # if: always() so a failed area job cannot hide; skipped ones pass.
   check:
     if: always()
     needs: [changes, verify, e2e, docker, actionlint, renovate-config, zizmor]
