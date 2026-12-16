@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.12.1](https://github.com/BlackDark/mahlzeit/compare/v0.12.0...v0.12.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* keep a mail in the inbox when storing its receipts fails ([3b5313e](https://github.com/BlackDark/mahlzeit/commit/3b5313ec8a8cdd4d7a8043c81236f920e3517f7a))
+* name the reason when the mail server returns no mail ([25b40af](https://github.com/BlackDark/mahlzeit/commit/25b40afc9fb7cc39de95b2c689c022ec10759571))
+* shorten long file and merchant names by whole characters ([cf02550](https://github.com/BlackDark/mahlzeit/commit/cf0255028b5406f39e27002d7c30243303f9e159))
+* **web:** show an error when a list fails to load ([40d6743](https://github.com/BlackDark/mahlzeit/commit/40d6743895dad30fdafbbc0439240f4cdf01d537))
+
+
+### Refactoring
+
+* compile every Typst document through one function ([23e0650](https://github.com/BlackDark/mahlzeit/commit/23e0650b2f79c174db40af67dadcacb5268c6011))
+* drop dead parameters and repeated checks ([74cae91](https://github.com/BlackDark/mahlzeit/commit/74cae918d52d28829cedc48d3080e7610662c6f7))
+* load database rows through one helper ([09531d9](https://github.com/BlackDark/mahlzeit/commit/09531d945cb8e1717b26d879b2e49375aebaba69))
+* move the receipt import into its own file ([8c89845](https://github.com/BlackDark/mahlzeit/commit/8c89845ea1fe8ee9a306fcfb2fc3c387dcf186e0))
+* **web:** remove unused components, styles and messages ([928a528](https://github.com/BlackDark/mahlzeit/commit/928a5284aca0c3a51ba6917b1530f4c2f2b79898))
+
+
+### Documentation
+
+* correct stale rule references and CI comments ([35a8805](https://github.com/BlackDark/mahlzeit/commit/35a8805953a43466828656773bf8a02e0b376570))
+
 ## [0.12.0](https://github.com/BlackDark/mahlzeit/compare/v0.11.0...v0.12.0) (2026-12-16)
 
 
