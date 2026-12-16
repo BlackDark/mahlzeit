@@ -44,7 +44,10 @@ export function ProveDaysToggle({ month: mo, onSuccess }: { month: Month; onSucc
   );
 }
 
-/** Month grid of working days; editable while the month is open. */
+/**
+ * Month grid of working days; editable while the month is open. The closest
+ * registry component, Calendar, selects dates; here a tap changes a date's mark.
+ */
 export function WorkingDayCalendar({
   month: mo,
   onSuccess,

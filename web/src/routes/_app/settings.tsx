@@ -5,6 +5,7 @@ import { ReaderInfoCard } from "@/components/reader-info";
 import { PasswordCard, ProfileCard } from "@/components/settings-account";
 import { CompanyCard, RatesCard } from "@/components/settings-company";
 import { FolderCard, MailCard } from "@/components/settings-integrations";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { m } from "@/paraglide/messages";
 
 const sections = ["company", "account", "integrations", "imports"] as const;
@@ -28,45 +29,40 @@ function SettingsPage() {
   return (
     <>
       <PageHeader title={m.nav_settings()} />
-      <nav aria-label={m.settings_navigation()} className="mb-4 flex flex-wrap gap-2">
-        {sections.map((key) => (
-          <Link
-            key={key}
-            to="/settings"
-            search={{ section: key }}
-            aria-current={section === key ? "page" : undefined}
-            className={`rounded-lg border px-3 py-2 text-sm ${section === key ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
-          >
-            {labels[key]}
-          </Link>
-        ))}
-      </nav>
-      <div className="grid gap-4 lg:grid-cols-2">
-        {section === "company" ? (
-          <>
-            <CompanyCard />
-            <RatesCard />
-          </>
-        ) : null}
-        {section === "account" ? (
-          <>
-            <ProfileCard />
-            <PasswordCard />
-          </>
-        ) : null}
-        {section === "integrations" ? (
-          <>
-            <ReaderInfoCard />
-            <MailCard />
-            <FolderCard />
-          </>
-        ) : null}
-        {section === "imports" ? (
-          <div className="lg:col-span-2">
-            <ImportLogCard />
-          </div>
-        ) : null}
-      </div>
+      <Tabs value={section}>
+        <TabsList
+          aria-label={m.settings_navigation()}
+          className="mb-2 flex-wrap group-data-horizontal/tabs:h-auto"
+        >
+          {sections.map((key) => (
+            <TabsTrigger
+              key={key}
+              value={key}
+              nativeButton={false}
+              render={<Link to="/settings" search={{ section: key }} />}
+              className="h-9 px-3"
+            >
+              {labels[key]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="company" className="grid gap-4 lg:grid-cols-2">
+          <CompanyCard />
+          <RatesCard />
+        </TabsContent>
+        <TabsContent value="account" className="grid gap-4 lg:grid-cols-2">
+          <ProfileCard />
+          <PasswordCard />
+        </TabsContent>
+        <TabsContent value="integrations" className="grid gap-4 lg:grid-cols-2">
+          <ReaderInfoCard />
+          <MailCard />
+          <FolderCard />
+        </TabsContent>
+        <TabsContent value="imports">
+          <ImportLogCard />
+        </TabsContent>
+      </Tabs>
     </>
   );
 }

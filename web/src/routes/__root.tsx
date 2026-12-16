@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 import { Toaster } from "sonner";
+import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { errorText } from "@/lib/api";
 import { isDark, subscribeDark } from "@/lib/theme";
@@ -13,9 +14,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     <div className="mx-auto grid max-w-md gap-3 p-10 text-center">
       <p className="font-medium">{m.err_unknown()}</p>
       <p className="text-sm text-muted-foreground">{errorText(error)}</p>
-      <button type="button" className="text-sm text-primary underline" onClick={reset}>
+      <Button variant="link" onClick={reset}>
         {m.retry()}
-      </button>
+      </Button>
     </div>
   ),
   notFoundComponent: () => (

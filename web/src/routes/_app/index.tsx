@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Notice } from "@/components/notice";
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExtractionNote, ReceiptWarningNotes } from "@/components/warnings";
 import { errorText } from "@/lib/api";
@@ -61,12 +62,12 @@ function Start() {
                       : m.start_of_days({ limit: String(limit) })}
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
-                  <div
-                    className="h-full bg-primary"
-                    style={{ width: `${Math.min(100, (days / Math.max(1, limit)) * 100)}%` }}
-                  />
-                </div>
+                <Progress
+                  aria-label={m.start_progress()}
+                  value={Math.min(days, limit)}
+                  max={Math.max(1, limit)}
+                  className="**:data-[slot=progress-track]:h-2"
+                />
                 <Row label={m.payout()} strong>
                   <Money cents={t?.allowance} />
                 </Row>
