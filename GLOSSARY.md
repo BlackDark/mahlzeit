@@ -79,7 +79,7 @@ The sum of a month's allowances, paid by the company to the employee at month en
 _Avoid_: Erstattung, Zuzahlung
 
 **Tax model** (Versteuerungsmodell):
-How the taxable part of an allowance is handled: **A** company taxes it at a flat 25 % (default), **B** taxed individually through payroll, **C** allowance limited to €3.10, fully tax-free.
+How the taxable part of an allowance is handled: **A** company taxes it at a flat 25 % (default), **B** taxed individually through payroll, **C** allowance limited to €3.10, tax-free when the own payment covers the benefit value, otherwise the rest is taxed through payroll.
 
 **Tax-free part** (steuerfreier Anteil):
 The part of an allowance that is not taxable: the part above the benefit value, at most €3.10, or more when the own payment is deducted.
