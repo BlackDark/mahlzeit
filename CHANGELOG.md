@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/BlackDark/mahlzeit/compare/v0.11.0...v0.12.0) (2026-12-16)
+
+
+### Features
+
+* let the AI suggest the meal price next to the receipt total ([#127](https://github.com/BlackDark/mahlzeit/issues/127)) ([facb459](https://github.com/BlackDark/mahlzeit/commit/facb459610f166b5ab491898c984f1b378510f97)), closes [#125](https://github.com/BlackDark/mahlzeit/issues/125)
+
 ## [0.11.0](https://github.com/BlackDark/mahlzeit/compare/v0.10.0...v0.11.0) (2026-12-16)
 
 
