@@ -79,10 +79,13 @@ _Avoid_: Erstattung, Zuzahlung
 How the taxable part of an allowance is handled: **A** company taxes it at a flat 25 % (default), **B** taxed individually through payroll, **C** allowance limited to €3.10, fully tax-free.
 
 **Tax-free part** (steuerfreier Anteil):
-The part of an allowance above the benefit value, at most €3.10.
+The part of an allowance that is not taxable: the part above the benefit value, at most €3.10, or more when the own payment is deducted.
 
 **Taxable part** (steuerpflichtiger Anteil):
-The part of an allowance up to the benefit value.
+The part of an allowance up to the benefit value, less the own payment when it is deducted.
+
+**Own payment** (Eigenanteil):
+What the employee pays for the meal themselves: receipt total less allowance. It always reduces the taxable part in tax model C, and in A and B unless switched off in the settings.
 
 **Flat tax** (Pauschalsteuer):
 25 % wage tax on the taxable part paid by the company (§ 40 Abs. 2 EStG), plus Soli and church tax.

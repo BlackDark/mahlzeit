@@ -11,7 +11,7 @@ import { Money, taxModelText } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/misc";
+import { Alert, Skeleton } from "@/components/ui/misc";
 import { useSession } from "@/lib/session";
 import { m } from "@/paraglide/messages";
 
@@ -115,6 +115,20 @@ export function CompanyCard() {
               ))}
             </Select>
           </Field>
+          <Alert title={m.meal_price_only()}>{m.meal_price_only_text()}</Alert>
+          {form.taxModel !== "C" ? (
+            <label className="flex items-start gap-3 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={form.deductOwnShare}
+                onChange={(e) => set("deductOwnShare", e.target.checked)}
+              />
+              <span className="grid gap-0.5">
+                <span className="font-medium">{m.deduct_own_share()}</span>
+                <span className="text-xs text-muted-foreground">{m.deduct_own_share_hint()}</span>
+              </span>
+            </label>
+          ) : null}
           <label className="flex items-start gap-3 text-sm">
             <Checkbox
               className="mt-0.5"

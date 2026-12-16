@@ -198,7 +198,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                 label={m.field_total()}
                 htmlFor="total"
                 error={totalInvalid ? m.amount_invalid() : undefined}
-                hint={uncertain("total") ? m.please_verify() : undefined}
+                hint={uncertain("total") ? `${m.please_verify()} ${m.total_hint()}` : m.total_hint()}
               >
                 <Input
                   id="total"

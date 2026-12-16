@@ -901,6 +901,10 @@
           "month": {
             "type": "string"
           },
+          "ownShareDeducted": {
+            "description": "models A and B: the employee's own payment reduced the taxable part (R9)",
+            "type": "boolean"
+          },
           "proveDays": {
             "type": "boolean"
           },
@@ -916,6 +920,7 @@
           "model",
           "dayLimit",
           "proveDays",
+          "ownShareDeducted",
           "days",
           "totals",
           "blockers"
@@ -993,6 +998,10 @@
             "maxLength": 200,
             "type": "string"
           },
+          "deductOwnShare": {
+            "description": "models A and B: the employee's own payment for the meal reduces the taxable part",
+            "type": "boolean"
+          },
           "employeeName": {
             "maxLength": 200,
             "minLength": 1,
@@ -1046,6 +1055,7 @@
           "legalBasis",
           "employeeName",
           "taxModel",
+          "deductOwnShare",
           "mealChoice"
         ],
         "type": "object"

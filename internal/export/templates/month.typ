@@ -3,6 +3,7 @@
 #import "datareceipt.typ": data-receipt
 #let s = json("data.json")
 #let r = s.result
+#let own-share = r.at("ownShareDeducted", default: false)
 #let proven = r.at("proveDays", default: false)
 #let t = r.totals
 #let accent = rgb("#0f766e")
@@ -154,7 +155,7 @@
     text(fill: muted, "Angesetzte Tage"), if proven { str(t.days) + " (" + str(t.workingDays) + " Arbeitstage nachgewiesen)" } else { str(t.days) + " von höchstens " + str(r.dayLimit) },
     text(fill: muted, "Summe der angesetzten Belege"), money(t.receipts),
     text(fill: muted, "davon steuerfrei"), money(t.taxFree),
-    text(fill: muted, "davon steuerpflichtig (Sachbezugswert)"), money(t.taxable),
+    text(fill: muted, if own-share { "davon steuerpflichtig (Sachbezugswert abzüglich Eigenanteil)" } else { "davon steuerpflichtig (Sachbezugswert)" }), money(t.taxable),
     grid.cell(colspan: 2, line(length: 100%, stroke: 0.5pt + line-color)),
     text(weight: "bold", size: 11pt, "Auszahlung an den Mitarbeiter"), text(weight: "bold", size: 11pt, fill: accent, money(t.allowance)),
   )
@@ -176,6 +177,9 @@
     Sozialversicherungsfrei wegen Pauschalversteuerung.
   ] else [
     Steuerpflichtiger Anteil #money(t.taxable) ist über die Lohnabrechnung zu versteuern.
+  ]
+  #if own-share [
+    \ Der Eigenanteil des Mitarbeiters (Beleg abzüglich Zuschuss) ist je Tag auf den Sachbezugswert angerechnet (R 8.1 Abs. 7 Nr. 3 und Nr. 4 Buchst. b LStR, BMF 18.01.2019 Tz. 1).
   ]
 ]
 #if r.values != none {

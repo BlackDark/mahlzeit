@@ -314,5 +314,10 @@
   "meal_choice": "Mahlzeit je Tag wählen",
   "meal_choice_hint": "Frühstück oder Abendessen statt Mittagessen je Essenstag wählbar; Frühstück hat einen niedrigeren Sachbezugswert. Ohne Häkchen gilt in offenen Monaten immer Mittagessen.",
   "err_day_meal": "Die Mahlzeit ist ungültig.",
-  "err_day_meal_choice_off": "Die Mahlzeitenwahl ist in den Einstellungen ausgeschaltet."
+  "err_day_meal_choice_off": "Die Mahlzeitenwahl ist in den Einstellungen ausgeschaltet.",
+  "meal_price_only": "Nur den Preis der Mahlzeit erfassen",
+  "meal_price_only_text": "Als Betrag zählt nur, was du für die Mahlzeit dieses Tages bezahlt hast. Andere Artikel auf dem Beleg, z. B. Haushaltswaren oder Vorräte für andere Tage, vorher abziehen.",
+  "total_hint": "Nur die Mahlzeit, ohne andere Artikel auf dem Beleg.",
+  "deduct_own_share": "Eigenanteil vom Sachbezugswert abziehen",
+  "deduct_own_share_hint": "Was du selbst für die Mahlzeit zahlst, senkt den steuerpflichtigen Anteil; die Auszahlung bleibt gleich. Setzt voraus, dass der Betrag nur die Mahlzeit enthält. Gilt für alle offenen Monate."
 }
