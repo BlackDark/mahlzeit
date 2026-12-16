@@ -3,8 +3,9 @@ import type { Day, Month, Receipt } from "@/api/gen/types.gen";
 import { Money, warningWhy } from "@/components/common";
 import { DayMeal } from "@/components/day-meal";
 import { ExplainPopover, HoverHint } from "@/components/explain";
+import { FormField } from "@/components/form-field";
 import { Badge } from "@/components/ui/badge";
-import { Field, Select } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { DayWarningNote } from "@/components/warnings";
 import { countedCents, formatCents, formatDate, formatWeekday } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -104,25 +105,25 @@ function DayReceiptSelection({
   onChoose: (choice: string) => void;
 }) {
   return (
-    <Field label={m.receipt_selection()} htmlFor={`receipt-choice-${d.date}`} className="mt-2">
-      <Select
+    <FormField label={m.receipt_selection()} htmlFor={`receipt-choice-${d.date}`} className="mt-2">
+      <NativeSelect
         id={`receipt-choice-${d.date}`}
         aria-label={m.receipt_selection_for_day({ date: formatDate(d.date) })}
         value={d.combined ? "combined" : String(d.selectedReceiptId ?? 0)}
         disabled={!editable || busy || !receipts}
         onChange={(e) => onChoose(e.target.value)}
       >
-        <option value="0">{m.receipt_selection_auto()}</option>
-        <option value="combined" disabled={ids.length < 2}>
+        <NativeSelectOption value="0">{m.receipt_selection_auto()}</NativeSelectOption>
+        <NativeSelectOption value="combined" disabled={ids.length < 2}>
           {m.combine()}
-        </option>
+        </NativeSelectOption>
         {ids.map((id) => (
-          <option key={id} value={id}>
+          <NativeSelectOption key={id} value={id}>
             {receiptLabel(id, receipts)}
-          </option>
+          </NativeSelectOption>
         ))}
-      </Select>
+      </NativeSelect>
       {d.combined ? <p className="text-xs text-warning">{m.combine_warning()}</p> : null}
-    </Field>
+    </FormField>
   );
 }

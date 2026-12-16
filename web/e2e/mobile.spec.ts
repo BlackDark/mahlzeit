@@ -13,6 +13,7 @@ test("every screen fits 360 px without horizontal scrolling", async ({ page }) =
     ["/receipts", /Keine Belege|zu prüfen|geprüft/],
     ["/receipts?status=undated", /mobile-undated-with-a-rather-long-file-name/],
     ["/month", /Zusammenfassung/],
+    ["/month/2026-06", /Als ausgezahlt markieren/],
     ["/reports", /Monatsberichte zum Archivieren/],
     ["/settings", /Firma und Versteuerung/],
     ["/settings?section=account", /^Profil$/],
@@ -26,6 +27,11 @@ test("every screen fits 360 px without horizontal scrolling", async ({ page }) =
     await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
+    // Cards hide their overflow, so cut-off content does not widen the page.
+    const clipped = await page
+      .locator("[data-slot=card]")
+      .evaluateAll((cards) => cards.filter((c) => c.scrollWidth > c.clientWidth).length);
+    expect(clipped, `${path}: cards with cut-off content`).toBe(0);
   }
   await expect(page.getByRole("navigation", { name: "Hauptnavigation" }).last()).toBeVisible();
 });

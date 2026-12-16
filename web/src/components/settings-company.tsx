@@ -8,10 +8,14 @@ import {
 } from "@/api/gen/@tanstack/react-query.gen";
 import type { Settings } from "@/api/gen/types.gen";
 import { Money, taxModelText } from "@/components/common";
+import { CheckboxField, FormField } from "@/components/form-field";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckboxField, Field, Input, Select, Textarea } from "@/components/ui/input";
-import { Alert, Skeleton } from "@/components/ui/misc";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/lib/session";
 import { m } from "@/paraglide/messages";
 
@@ -66,90 +70,90 @@ export function CompanyCard() {
             save.mutate({ body: form });
           }}
         >
-          <Field label={m.company_name()} htmlFor="company">
+          <FormField label={m.company_name()} htmlFor="company">
             <Input
               id="company"
               value={form.companyName}
               onChange={(e) => set("companyName", e.target.value)}
             />
-          </Field>
-          <Field label={m.company_address()} htmlFor="address">
+          </FormField>
+          <FormField label={m.company_address()} htmlFor="address">
             <Textarea
               id="address"
               rows={2}
               value={form.companyAddress}
               onChange={(e) => set("companyAddress", e.target.value)}
             />
-          </Field>
-          <Field label={m.state()} htmlFor="state" hint={m.state_hint()}>
-            <Select
+          </FormField>
+          <FormField label={m.state()} htmlFor="state" hint={m.state_hint()}>
+            <NativeSelect
               id="state"
               value={form.state}
               onChange={(e) => set("state", e.target.value as Settings["state"])}
             >
               {states.map(([code, name]) => (
-                <option key={code} value={code}>
+                <NativeSelectOption key={code} value={code}>
                   {name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </Select>
-          </Field>
-          <Field label={m.employee_name()} htmlFor="employee">
+            </NativeSelect>
+          </FormField>
+          <FormField label={m.employee_name()} htmlFor="employee">
             <Input
               id="employee"
               value={form.employeeName}
               onChange={(e) => set("employeeName", e.target.value)}
               required
             />
-          </Field>
-          <Field label={m.tax_model()} htmlFor="model" hint={m.tax_model_hint()}>
-            <Select
+          </FormField>
+          <FormField label={m.tax_model()} htmlFor="model" hint={m.tax_model_hint()}>
+            <NativeSelect
               id="model"
               value={form.taxModel}
               onChange={(e) => set("taxModel", e.target.value as Settings["taxModel"])}
             >
               {(["A", "B", "C"] as const).map((x) => (
-                <option key={x} value={x}>
+                <NativeSelectOption key={x} value={x}>
                   {taxModelText(x)}
-                </option>
+                </NativeSelectOption>
               ))}
-            </Select>
-          </Field>
-          <Alert title={m.meal_price_only()}>
+            </NativeSelect>
+          </FormField>
+          <Notice title={m.meal_price_only()}>
             {form.readMealPrice ? m.meal_price_separate_text() : m.meal_price_only_text()}
-          </Alert>
+          </Notice>
           <CheckboxField
             label={m.read_meal_price()}
             hint={m.read_meal_price_hint()}
             checked={form.readMealPrice}
-            onChange={(e) => set("readMealPrice", e.target.checked)}
+            onCheckedChange={(checked) => set("readMealPrice", checked)}
           />
           {form.taxModel !== "C" ? (
             <CheckboxField
               label={m.deduct_own_share()}
               hint={m.deduct_own_share_hint()}
               checked={form.deductOwnShare}
-              onChange={(e) => set("deductOwnShare", e.target.checked)}
+              onCheckedChange={(checked) => set("deductOwnShare", checked)}
             />
           ) : null}
           <CheckboxField
             label={m.meal_choice()}
             hint={m.meal_choice_hint()}
             checked={form.mealChoice}
-            onChange={(e) => set("mealChoice", e.target.checked)}
+            onCheckedChange={(checked) => set("mealChoice", checked)}
           />
-          <Field label={m.church_tax()} htmlFor="church">
-            <Select
+          <FormField label={m.church_tax()} htmlFor="church">
+            <NativeSelect
               id="church"
               value={churchProof ? "proof" : "simplified"}
               onChange={(e) => set("churchTaxBp", e.target.value === "proof" ? 0 : 450)}
             >
-              <option value="proof">{m.church_tax_proof()}</option>
-              <option value="simplified">{m.church_tax_simplified()}</option>
-            </Select>
-          </Field>
+              <NativeSelectOption value="proof">{m.church_tax_proof()}</NativeSelectOption>
+              <NativeSelectOption value="simplified">{m.church_tax_simplified()}</NativeSelectOption>
+            </NativeSelect>
+          </FormField>
           {!churchProof ? (
-            <Field label={m.church_tax_rate()} htmlFor="churchRate" hint={m.church_tax_rate_hint()}>
+            <FormField label={m.church_tax_rate()} htmlFor="churchRate" hint={m.church_tax_rate_hint()}>
               <Input
                 id="churchRate"
                 type="number"
@@ -159,11 +163,11 @@ export function CompanyCard() {
                 value={form.churchTaxBp / 100}
                 onChange={(e) => set("churchTaxBp", Math.round(Number(e.target.value) * 100))}
               />
-            </Field>
+            </FormField>
           ) : null}
-          <Field label={m.legal_basis()} htmlFor="legal" hint={m.legal_basis_hint()}>
+          <FormField label={m.legal_basis()} htmlFor="legal" hint={m.legal_basis_hint()}>
             <Input id="legal" value={form.legalBasis} onChange={(e) => set("legalBasis", e.target.value)} />
-          </Field>
+          </FormField>
           <Button type="submit" disabled={save.isPending}>
             {m.save()}
           </Button>

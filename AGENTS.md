@@ -44,7 +44,7 @@ Same PR, only what the change touches:
 - shadcn/ui is mandatory as the base for every UI element: find the registry component, add it to `web/src/components/ui` with `pnpm dlx shadcn@latest add <name>` (run in `web/`), and compose it in `web/src/components`.
 - Write an own component only when the registry has none that fits; a comment on that file names the closest one and why it does not fit.
 - Registry files import `cn` from the `cn` package: change that to `@/lib/utils` and leave the dependency out. The CLI also needs `pnpm_config_ignore_workspace_root_check=true`, because `web/` is a pnpm workspace root.
-- `badge`, `button`, `card`, `dialog`, `input`, `menu` and `misc` in `components/ui` are hand-written and predate this rule: replace them in their own PR, and keep `add --overwrite` away from them until then.
+- Some registry files carry local edits: `success` and `warning` variants, 40 px controls and 16 px select text for phones, translated close labels, `h3` card titles, a visible checkbox border. After `add --overwrite`, restore them from the git diff.
 
 ## Git
 

@@ -3,7 +3,7 @@ import { login, saveCompanySettings, uploadReceipt } from "./helpers";
 
 async function toggleMealPrice(page: Page) {
   await page.goto("/settings");
-  await page.getByLabel("Preis der Mahlzeit getrennt erfassen").click();
+  await page.getByRole("checkbox", { name: "Preis der Mahlzeit getrennt erfassen" }).click();
   await saveCompanySettings(page);
 }
 

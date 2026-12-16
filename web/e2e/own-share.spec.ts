@@ -20,7 +20,7 @@ test("deducting the own payment lowers the taxable part, not the payout", async 
   const toggleAndOpenMonth = async () => {
     await page.goto("/settings");
     await expect(page.getByText("Nur den Preis der Mahlzeit erfassen")).toBeVisible();
-    await page.getByLabel("Eigenanteil vom Sachbezugswert abziehen").click();
+    await page.getByRole("checkbox", { name: "Eigenanteil vom Sachbezugswert abziehen" }).click();
     await saveCompanySettings(page);
     await page.goto("/month/2026-05");
     await expect(page.getByText("7,67 €").first()).toBeVisible();

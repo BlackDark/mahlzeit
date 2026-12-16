@@ -23,10 +23,12 @@ import {
 import { listReceipts } from "@/api/gen/sdk.gen";
 import type { Receipt, ReceiptInput } from "@/api/gen/types.gen";
 import { extractionText, isExtractionActive, ReceiptStatusBadge } from "@/components/common";
+import { FormField } from "@/components/form-field";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Field, Input } from "@/components/ui/input";
-import { Alert, Skeleton } from "@/components/ui/misc";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ReceiptWarningsAlert } from "@/components/warnings";
 import { centsToInput, formatDate, parseAmount } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -59,7 +61,7 @@ function CheckReceipt() {
   });
   const r = q.data;
   if (q.isPending) return <Skeleton className="h-96" />;
-  if (!r) return <Alert variant="error">{m.not_found()}</Alert>;
+  if (!r) return <Notice kind="error">{m.not_found()}</Notice>;
   return <ReceiptForm key={r.id} receipt={r} />;
 }
 
@@ -193,7 +195,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
         </Card>
 
         <Card>
-          <CardContent className="grid gap-4 py-5">
+          <CardContent className="grid gap-4">
             <ExtractionState state={r.extraction} />
             <form
               className="grid gap-4"
@@ -203,7 +205,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                 else save.mutate({ path: { id: r.id }, body: body() });
               }}
             >
-              <Field
+              <FormField
                 label={m.field_date()}
                 htmlFor="date"
                 hint={uncertain("date") ? m.please_verify() : undefined}
@@ -216,8 +218,8 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   className={highlight("date")}
                   required={r.status === "checked"}
                 />
-              </Field>
-              <Field
+              </FormField>
+              <FormField
                 label={m.field_total()}
                 htmlFor="total"
                 error={totalInvalid ? m.amount_invalid() : undefined}
@@ -232,9 +234,9 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   className={highlight("total")}
                   aria-invalid={totalInvalid}
                 />
-              </Field>
+              </FormField>
               {separateMealPrice ? (
-                <Field
+                <FormField
                   label={m.field_meal_price()}
                   htmlFor="mealPrice"
                   error={mealPriceError}
@@ -253,7 +255,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                     className={highlight("mealPrice")}
                     aria-invalid={mealPriceError !== undefined}
                   />
-                </Field>
+                </FormField>
               ) : null}
               {r.extracted.excludedItems?.length ? (
                 <div className="text-xs text-muted-foreground">
@@ -265,7 +267,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   </ul>
                 </div>
               ) : null}
-              <Field
+              <FormField
                 label={m.field_merchant()}
                 htmlFor="merchant"
                 hint={uncertain("merchant") ? m.please_verify() : undefined}
@@ -276,10 +278,10 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   onChange={set("merchant")}
                   className={highlight("merchant")}
                 />
-              </Field>
-              <Field label={m.field_note()} htmlFor="note">
+              </FormField>
+              <FormField label={m.field_note()} htmlFor="note">
                 <Input id="note" value={form.note} onChange={set("note")} />
-              </Field>
+              </FormField>
               {r.source === "mail" ? (
                 <p className="text-xs text-muted-foreground">{m.received_by_mail({ from: r.mailFrom })}</p>
               ) : r.source === "folder" ? (
@@ -355,14 +357,14 @@ function ExtractionFailed({
   retrying: boolean;
 }) {
   return (
-    <Alert variant="warning" title={m.extraction_failed()} className="mb-4">
+    <Notice kind="warning" title={m.extraction_failed()} className="mb-4">
       {r.extracted.error ? <p>{r.extracted.error}</p> : null}
       {r.status === "pending" ? (
         <Button variant="outline" size="sm" className="mt-2" onClick={onRetry} disabled={retrying}>
           {m.extraction_retry()}
         </Button>
       ) : null}
-    </Alert>
+    </Notice>
   );
 }
 

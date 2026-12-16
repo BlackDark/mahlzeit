@@ -5,7 +5,7 @@ import { getMonthOptions } from "@/api/gen/@tanstack/react-query.gen";
 import type { Day, Receipt } from "@/api/gen/types.gen";
 import { extractionText, warningText, warningWhy } from "@/components/common";
 import { ExplainPopover, HoverHint } from "@/components/explain";
-import { Alert } from "@/components/ui/misc";
+import { Notice } from "@/components/notice";
 import { m } from "@/paraglide/messages";
 
 const dayWarningText = (code: string, day: Day): string =>
@@ -69,7 +69,7 @@ export function ReceiptWarningsAlert({ receipt: r }: { receipt: Receipt }) {
   return (
     <>
       {warnings.length ? (
-        <Alert variant="warning" className="mb-4">
+        <Notice kind="warning" className="mb-4">
           <ul className="grid gap-2">
             {warnings.map(({ code, text }) => (
               <li key={code}>
@@ -78,12 +78,12 @@ export function ReceiptWarningsAlert({ receipt: r }: { receipt: Receipt }) {
               </li>
             ))}
           </ul>
-        </Alert>
+        </Notice>
       ) : null}
       {month.isError ? (
-        <Alert variant="error" className="mb-4">
+        <Notice kind="error" className="mb-4">
           {m.day_warnings_failed()}
-        </Alert>
+        </Notice>
       ) : null}
     </>
   );

@@ -15,7 +15,7 @@ test("a month switches between the 15-day limit and proven working days", async 
 
   await page.goto("/month/2026-09");
   await expect(page.getByText("1 / 15")).toBeVisible();
-  const toggle = page.getByLabel("Arbeitstage nachweisen");
+  const toggle = page.getByRole("checkbox", { name: "Arbeitstage nachweisen" });
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect(page.getByText("1 von 22 Arbeitstagen")).toBeVisible();

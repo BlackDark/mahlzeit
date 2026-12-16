@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { checkConnectionMutation } from "@/api/gen/@tanstack/react-query.gen";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
-import { Alert } from "@/components/ui/misc";
 import { m } from "@/paraglide/messages";
 
 export function ConnectionCheck({
@@ -27,7 +27,7 @@ export function ConnectionCheck({
         {check.isPending ? m.connection_checking() : label}
       </Button>
       {!check.isPending && check.data ? (
-        <Alert variant={check.data.ok ? "info" : "error"}>
+        <Notice kind={check.data.ok ? "info" : "error"}>
           <p>
             {check.data.ok
               ? m.connection_success()
@@ -36,9 +36,9 @@ export function ConnectionCheck({
                 : m.connection_failed()}
           </p>
           <p>{m.connection_duration({ duration: String(check.data.durationMs) })}</p>
-        </Alert>
+        </Notice>
       ) : null}
-      {check.isError ? <Alert variant="error">{m.connection_failed()}</Alert> : null}
+      {check.isError ? <Notice kind="error">{m.connection_failed()}</Notice> : null}
     </div>
   );
 }

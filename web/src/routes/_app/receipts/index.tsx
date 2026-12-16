@@ -10,11 +10,15 @@ import {
   PageHeader,
   ReceiptStatusBadge,
 } from "@/components/common";
+import { EmptyState } from "@/components/empty-state";
 import { MonthSwitcher } from "@/components/month-switcher";
+import { Notice } from "@/components/notice";
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card } from "@/components/ui/card";
-import { Checkbox, Select } from "@/components/ui/input";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ExtractionNote, ReceiptWarningNotes } from "@/components/warnings";
 import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatWeekday } from "@/lib/format";
@@ -109,52 +113,52 @@ function Receipts() {
         </fieldset>
       </div>
       <div className="mb-4 grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap">
-        <Select
+        <NativeSelect
           aria-label={m.filter_reading()}
           value={search.reading ?? ""}
           onChange={(e) =>
             navigate({ search: { ...search, reading: readings.find((v) => v === e.target.value) } })
           }
-          className="sm:w-auto"
+          className="w-full sm:w-auto"
         >
-          <option value="">
+          <NativeSelectOption value="">
             {m.filter_reading()}: {m.filter_all()}
-          </option>
+          </NativeSelectOption>
           {readings.map((v) => (
-            <option key={v} value={v}>
+            <NativeSelectOption key={v} value={v}>
               {readingLabels[v]()}
-            </option>
+            </NativeSelectOption>
           ))}
-        </Select>
-        <Select
+        </NativeSelect>
+        <NativeSelect
           aria-label={m.filter_source()}
           value={search.source ?? ""}
           onChange={(e) =>
             navigate({ search: { ...search, source: sources.find((v) => v === e.target.value) } })
           }
-          className="sm:w-auto"
+          className="w-full sm:w-auto"
         >
-          <option value="">
+          <NativeSelectOption value="">
             {m.filter_source()}: {m.filter_all()}
-          </option>
+          </NativeSelectOption>
           {sources.map((v) => (
-            <option key={v} value={v}>
+            <NativeSelectOption key={v} value={v}>
               {sourceLabels[v]()}
-            </option>
+            </NativeSelectOption>
           ))}
-        </Select>
-        <label className="col-span-2 flex items-center gap-2 text-sm">
+        </NativeSelect>
+        <Label className="col-span-2 font-normal">
           <Checkbox
             checked={search.warnings === true}
-            onChange={(e) => navigate({ search: { ...search, warnings: e.target.checked || undefined } })}
+            onCheckedChange={(checked) => navigate({ search: { ...search, warnings: checked || undefined } })}
           />
           {m.filter_warnings()}
-        </label>
+        </Label>
       </div>
       {q.isPending ? (
         <Skeleton className="h-40" />
       ) : q.isLoadingError ? (
-        <Alert variant="error">{errorText(q.error)}</Alert>
+        <Notice kind="error">{errorText(q.error)}</Notice>
       ) : receipts.length === 0 ? (
         <EmptyState
           icon={ReceiptIcon}
@@ -167,7 +171,7 @@ function Receipts() {
           tabIndex={0}
           role="region"
           aria-label={m.nav_receipts()}
-          className="max-h-[max(16rem,calc(100dvh-20rem))] divide-y overflow-y-auto p-0 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="max-h-[max(16rem,calc(100dvh-20rem))] gap-0 divide-y overflow-y-auto p-0 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {receipts.map((r) => (
             <Link

@@ -5,7 +5,7 @@ import { getImportLogOptions } from "@/api/gen/@tanstack/react-query.gen";
 import type { LogEntry } from "@/api/gen/types.gen";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/misc";
+import { Skeleton } from "@/components/ui/skeleton";
 import { errorText } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { m } from "@/paraglide/messages";

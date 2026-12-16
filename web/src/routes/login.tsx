@@ -4,10 +4,11 @@ import { KeyRoundIcon, Loader2Icon } from "lucide-react";
 import { useState } from "react";
 import { loginMutation } from "@/api/gen/@tanstack/react-query.gen";
 import { Logo } from "@/components/app-shell";
+import { FormField } from "@/components/form-field";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Field, Input } from "@/components/ui/input";
-import { Alert } from "@/components/ui/misc";
+import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/api";
 import { sessionQuery } from "@/lib/session";
 import { m } from "@/paraglide/messages";
@@ -45,7 +46,7 @@ function Login() {
 
   return (
     <AuthLayout title={m.login_title()} subtitle={m.login_subtitle()}>
-      {error ? <Alert variant="error">{errorText({ code: error })}</Alert> : null}
+      {error ? <Notice kind="error">{errorText({ code: error })}</Notice> : null}
       {session?.oidcEnabled ? (
         <Button size="lg" className="w-full" onClick={() => window.location.assign("/auth/oidc/login")}>
           <KeyRoundIcon />
@@ -67,7 +68,7 @@ function Login() {
             login.mutate({ body: { username, password } });
           }}
         >
-          <Field label={m.username()} htmlFor="username">
+          <FormField label={m.username()} htmlFor="username">
             <Input
               id="username"
               autoComplete="username"
@@ -76,8 +77,8 @@ function Login() {
               required
               autoFocus
             />
-          </Field>
-          <Field label={m.password()} htmlFor="password">
+          </FormField>
+          <FormField label={m.password()} htmlFor="password">
             <Input
               id="password"
               type="password"
@@ -86,8 +87,8 @@ function Login() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-          </Field>
-          {login.error ? <Alert variant="error">{errorText(login.error)}</Alert> : null}
+          </FormField>
+          {login.error ? <Notice kind="error">{errorText(login.error)}</Notice> : null}
           <Button
             type="submit"
             size="lg"
@@ -123,7 +124,7 @@ export function AuthLayout({
           </div>
         </div>
         <Card>
-          <CardContent className="grid gap-4 py-5">{children}</CardContent>
+          <CardContent className="grid gap-4">{children}</CardContent>
         </Card>
       </div>
     </div>
