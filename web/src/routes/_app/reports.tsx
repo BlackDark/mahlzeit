@@ -4,7 +4,8 @@ import { FileTextIcon } from "lucide-react";
 import { listMonthsOptions } from "@/api/gen/@tanstack/react-query.gen";
 import { Money, MonthStatusBadge, PageHeader } from "@/components/common";
 import { Card } from "@/components/ui/card";
-import { EmptyState, Skeleton } from "@/components/ui/misc";
+import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { errorText } from "@/lib/api";
 import { formatDate, formatMonth } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 
@@ -18,6 +19,8 @@ function Reports() {
       <PageHeader title={m.nav_reports()} description={m.reports_subtitle()} />
       {q.isPending ? (
         <Skeleton className="h-40" />
+      ) : q.isLoadingError ? (
+        <Alert variant="error">{errorText(q.error)}</Alert>
       ) : months.length === 0 ? (
         <EmptyState icon={FileTextIcon} title={m.reports_empty()} text={m.reports_empty_text()} />
       ) : (

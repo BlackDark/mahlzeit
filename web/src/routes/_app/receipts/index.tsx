@@ -15,7 +15,8 @@ import { MonthSwitcher } from "@/components/month-switcher";
 import { ReceiptCapture } from "@/components/receipt-capture";
 import { Card } from "@/components/ui/card";
 import { Checkbox, Select } from "@/components/ui/input";
-import { EmptyState, Skeleton } from "@/components/ui/misc";
+import { Alert, EmptyState, Skeleton } from "@/components/ui/misc";
+import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatWeekday } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -152,6 +153,8 @@ function Receipts() {
       </div>
       {q.isPending ? (
         <Skeleton className="h-40" />
+      ) : q.isLoadingError ? (
+        <Alert variant="error">{errorText(q.error)}</Alert>
       ) : receipts.length === 0 ? (
         <EmptyState
           icon={ReceiptIcon}
