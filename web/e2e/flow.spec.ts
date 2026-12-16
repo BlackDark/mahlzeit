@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { receiptPng } from "./helpers";
+import { receiptPng, saveCompanySettings, uploadReceipt } from "./helpers";
 
 // A fixed past month: it can be closed and its benefit values never change.
 const month = "2026-06";
@@ -17,23 +17,11 @@ test("setup, receipts, check, close month and download the report", async ({ pag
 
   await expect(page).toHaveURL(/\/settings/);
   await page.fill("#company", "Muster GmbH");
-  await page
-    .locator("form")
-    .filter({ has: page.locator("#company") })
-    .getByRole("button", { name: "Speichern" })
-    .click();
-  await expect(page.getByText("Gespeichert").first()).toBeVisible();
+  await saveCompanySettings(page);
 
   // A previously checked receipt can be deleted until it is archived.
   await page.goto("/");
-  await page
-    .getByTestId("receipt-input")
-    .first()
-    .setInputFiles({
-      name: "wrong.png",
-      mimeType: "image/png",
-      buffer: receiptPng(99),
-    });
+  await uploadReceipt(page, "wrong.png", 99);
   await expect(page).toHaveURL(/\/receipts\/\d+/);
   const wrongReceipt = page.url();
   await page.fill("#date", `${month}-04`);

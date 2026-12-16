@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
 
 // Uses the account created by the desktop flow; network service results are controlled.
 test("service connection checks report progress, success and failure", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
   await page.route("**/api/reader-status", (route) =>
     route.fulfill({
       json: {

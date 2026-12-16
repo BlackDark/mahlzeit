@@ -1,13 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
-import { listMetrics, mockPendingReceipts } from "./helpers";
+import { listMetrics, login, mockPendingReceipts } from "./helpers";
 
 // Runs after the desktop flow, so the account exists.
 test.beforeEach(async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 });
 
 const startList = (p: Page) => p.getByRole("list", { name: /^Zu prüfen \(\d+\)$/ });
@@ -49,7 +45,6 @@ test("/receipts: header, month switcher and filter stay in view with a long list
   expect(m.scrollable).toBe(true);
   await expect(page.getByRole("heading", { name: "Belege", level: 1 })).toBeInViewport();
   await expect(page.getByRole("button", { name: "Alle" })).toBeInViewport();
-  await page.screenshot({ path: `/tmp/pr31-receipts-${test.info().project.name}.png` });
 });
 
 test("/: few receipts reserve no empty space", async ({ page }) => {
@@ -57,5 +52,4 @@ test("/: few receipts reserve no empty space", async ({ page }) => {
   await page.goto("/");
   const m = await listMetrics(page, startList(page));
   expect(m.scrollable).toBe(false);
-  await page.screenshot({ path: `/tmp/pr31-start-${test.info().project.name}.png` });
 });

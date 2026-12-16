@@ -1,13 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { receiptPng } from "./helpers";
+import { login, uploadReceipt } from "./helpers";
 
 // Runs after the desktop flow, so the account and its uploaded receipts exist.
 test("reading, source and warning filters live in the URL and narrow the list", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
   const queries: URLSearchParams[] = [];
   await page.route("**/api/receipts?**", (route) => {
@@ -49,16 +45,9 @@ test("reading, source and warning filters live in the URL and narrow the list", 
 // Filters are orthogonal to the status segments: they stay in the URL and the
 // request when switching to Ohne Datum (which maps to undated=true, not a status).
 test("filters survive switching to the Ohne Datum view", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
-  await page
-    .getByTestId("receipt-input")
-    .first()
-    .setInputFiles({ name: "filter-nodate.png", mimeType: "image/png", buffer: receiptPng(78) });
+  await uploadReceipt(page, "filter-nodate.png", 78);
   await expect(page).toHaveURL(/\/receipts\/\d+/);
 
   const queries: URLSearchParams[] = [];

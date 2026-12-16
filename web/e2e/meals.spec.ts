@@ -1,19 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { receiptPng } from "./helpers";
+import { login, saveCompanySettings, uploadReceipt } from "./helpers";
 
 // Runs after the desktop flow (file order), so the account exists. A fixed
 // month keeps the benefit values stable.
 test("the meal per day can be chosen only when the settings allow it", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill("#username", "max");
-  await page.fill("#password", "a-long-password");
-  await page.getByRole("button", { name: "Anmelden" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await login(page);
 
-  await page
-    .getByTestId("receipt-input")
-    .first()
-    .setInputFiles({ name: "meal.png", mimeType: "image/png", buffer: receiptPng(11) });
+  await uploadReceipt(page, "meal.png", 11);
   await expect(page.locator("#date")).toBeVisible();
   await page.fill("#date", "2026-07-14");
   await page.fill("#total", "8,00");
@@ -23,12 +16,7 @@ test("the meal per day can be chosen only when the settings allow it", async ({ 
   const setMealChoice = async () => {
     await page.goto("/settings");
     await page.getByLabel("Mahlzeit je Tag wählen").click();
-    await page
-      .locator("form")
-      .filter({ has: page.locator("#company") })
-      .getByRole("button", { name: "Speichern" })
-      .click();
-    await expect(page.getByText("Gespeichert").first()).toBeVisible();
+    await saveCompanySettings(page);
     await page.goto("/month/2026-07");
   };
   const meal = page.getByRole("combobox", { name: "Mahlzeit am 14.07.2026" });

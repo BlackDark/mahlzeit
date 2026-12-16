@@ -1,4 +1,5 @@
-import { deflateSync } from "node:zlib";
+import { crc32, deflateSync } from "node:zlib";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** A small synthetic receipt PNG; n varies the bytes. */
 export function receiptPng(n: number): Buffer {
@@ -32,17 +33,34 @@ export function receiptPng(n: number): Buffer {
   ]);
 }
 
-function crc32(buf: Buffer): number {
-  let c = ~0;
-  for (const b of buf) {
-    c ^= b;
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
+/** Logs in as the account the desktop flow creates. */
+export async function login(page: Page) {
+  await page.goto("/login");
+  await page.fill("#username", "max");
+  await page.fill("#password", "a-long-password");
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await expect(page).toHaveURL(/\/$/);
+}
+
+/** Uploads a synthetic receipt on the current page, which then opens its check screen. */
+export async function uploadReceipt(page: Page, name: string, n: number) {
+  await page
+    .getByTestId("receipt-input")
+    .first()
+    .setInputFiles({ name, mimeType: "image/png", buffer: receiptPng(n) });
+}
+
+export async function saveCompanySettings(page: Page) {
+  await page
+    .locator("form")
+    .filter({ has: page.locator("#company") })
+    .getByRole("button", { name: "Speichern" })
+    .click();
+  await expect(page.getByText("Gespeichert").first()).toBeVisible();
 }
 
 /** Serves n pending receipts from the list endpoint; the rest of the API stays real. */
-export async function mockPendingReceipts(page: import("@playwright/test").Page, n: number) {
+export async function mockPendingReceipts(page: Page, n: number) {
   const receipts = Array.from({ length: n }, (_, i) => ({
     id: 5000 + i,
     status: "pending",
@@ -75,10 +93,7 @@ export async function mockPendingReceipts(page: import("@playwright/test").Page,
 }
 
 /** Document height, list scroll state and whether the list can be reached by keyboard. */
-export async function listMetrics(
-  page: import("@playwright/test").Page,
-  list: import("@playwright/test").Locator,
-) {
+export async function listMetrics(page: Page, list: Locator) {
   await list.waitFor();
   const box = await list.evaluate((el) => ({
     scrollable: el.scrollHeight > el.clientHeight,
