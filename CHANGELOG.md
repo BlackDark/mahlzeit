@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.13.0](https://github.com/BlackDark/mahlzeit/compare/v0.12.1...v0.13.0) (2026-12-16)
+
+
+### Features
+
+* **web:** explain warnings on hover and on the opened receipt ([f190e37](https://github.com/BlackDark/mahlzeit/commit/f190e371ed5e12adff70b1a8b01203a754204fce))
+
+
+### Bug Fixes
+
+* **web:** explain the pending status by keyboard and report missing day warnings ([55709aa](https://github.com/BlackDark/mahlzeit/commit/55709aa47b793b495f8d9805dceeeae42b6eea81))
+
+
+### Refactoring
+
+* **web:** replace hand-written UI components with shadcn/ui ([#132](https://github.com/BlackDark/mahlzeit/issues/132)) ([5116084](https://github.com/BlackDark/mahlzeit/commit/5116084f57e65fcfeb2e26d01042b1a9fe291aaf))
+* **web:** use shadcn/ui for navigation, tabs, filter and progress ([#133](https://github.com/BlackDark/mahlzeit/issues/133)) ([0fd43c4](https://github.com/BlackDark/mahlzeit/commit/0fd43c4ac6033b454dcda967c4d0d88465bb36f1))
+
+
+### Documentation
+
+* limit the tap claim for warnings in the month ([6aa0466](https://github.com/BlackDark/mahlzeit/commit/6aa04665cb4e4ad98334449efa72b965f212799c))
+* require shadcn/ui components as the base in AGENTS.md ([1ce3ee9](https://github.com/BlackDark/mahlzeit/commit/1ce3ee99f12426e090575e48da5634fb2fe3f69f))
+
 ## [0.12.1](https://github.com/BlackDark/mahlzeit/compare/v0.12.0...v0.12.1) (2026-12-16)
 
 
