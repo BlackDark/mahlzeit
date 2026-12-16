@@ -8,6 +8,7 @@ import { FormField } from "@/components/form-field";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/api";
 import { sessionQuery } from "@/lib/session";
@@ -54,11 +55,7 @@ function Login() {
         </Button>
       ) : null}
       {session?.oidcEnabled && session.passwordEnabled ? (
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          {m.or()}
-          <span className="h-px flex-1 bg-border" />
-        </div>
+        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">{m.or()}</FieldSeparator>
       ) : null}
       {session?.passwordEnabled !== false ? (
         <form

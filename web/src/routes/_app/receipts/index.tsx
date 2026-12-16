@@ -19,10 +19,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ExtractionNote, ReceiptWarningNotes } from "@/components/warnings";
 import { errorText } from "@/lib/api";
 import { countedCents, currentMonth, formatWeekday } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
 type Status = "" | "pending" | "checked" | "undated";
@@ -94,23 +94,26 @@ function Receipts() {
         ) : (
           <MonthSwitcher month={month} onChange={(mo) => navigate({ search: { ...search, month: mo } })} />
         )}
-        <fieldset className="flex rounded-lg border p-0.5">
-          <legend className="sr-only">{m.filter_status()}</legend>
+        <ToggleGroup
+          aria-label={m.filter_status()}
+          variant="outline"
+          spacing={0}
+          value={[status || "all"]}
+          onValueChange={([value]) => {
+            const next = filters.find((f) => (f.value || "all") === value);
+            if (next) navigate({ search: { ...search, status: next.value || undefined } });
+          }}
+        >
           {filters.map((f) => (
-            <button
+            <ToggleGroupItem
               key={f.value}
-              type="button"
-              aria-pressed={status === f.value}
-              onClick={() => navigate({ search: { ...search, status: f.value || undefined } })}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm text-muted-foreground",
-                status === f.value && "bg-accent font-medium text-accent-foreground",
-              )}
+              value={f.value || "all"}
+              className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
             >
               {f.label()}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </fieldset>
+        </ToggleGroup>
       </div>
       <div className="mb-4 grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap">
         <NativeSelect
