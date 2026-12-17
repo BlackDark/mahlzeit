@@ -55,12 +55,15 @@ func TestAPITokens(t *testing.T) {
 	if _, err := a.APITokenUser(ctx, tok.Token); err != ErrUnauthorized {
 		t.Errorf("deleted token: %v", err)
 	}
+	if next := must(a.CreateAPIToken(ctx, owner, APITokenInput{Name: "Next"})); next.ID <= tok.ID {
+		t.Errorf("token ID %d reused (deleted was %d)", next.ID, tok.ID)
+	}
 	var audits int
 	if err := a.DB.QueryRow(`SELECT count(*) FROM audit_log WHERE entity = 'api_token' AND entity_id = ?`, tok.ID).Scan(&audits); err != nil || audits != 2 {
 		t.Errorf("audit events = %d, %v; want create and delete", audits, err)
 	}
 
-	for range maxAPITokens {
+	for range maxAPITokens - 1 { // "Next" is the first
 		must(a.CreateAPIToken(ctx, owner, APITokenInput{Name: "t"}))
 	}
 	if _, err := a.CreateAPIToken(ctx, owner, APITokenInput{Name: "one too many"}); errCode(err) != "token.limit" {

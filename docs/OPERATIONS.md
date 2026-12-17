@@ -146,6 +146,8 @@ Restore: stop the deployment, replace the contents of `/data` with a backup dire
 kubectl exec deploy/mahlzeit -- mahlzeit verify
 ```
 
+A restore brings back the agent tokens (API tokens) as they were at the snapshot: delete again, in Settings → Integrations, every token revoked after it.
+
 ## Releases
 
 Releases are automated via [release-please](https://github.com/googleapis/release-please):
