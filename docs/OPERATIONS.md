@@ -140,7 +140,7 @@ docker exec mahlzeit mahlzeit backup --keep 1 /data/backups
 
 Each snapshot is a full copy, so the volume needs room for the data twice.
 
-Restore: stop the deployment, replace the contents of `/data` with a backup directory, run `mahlzeit revoke-tokens` against it (for example from a one-off pod with the same volume), start it again and check every checksum:
+Restore: stop the deployment, replace the contents of `/data` with a backup directory, run `mahlzeit revoke-tokens` against it (for example from a one-off pod with the same volume) and retry until it succeeds, start it again and check every checksum:
 
 ```sh
 kubectl exec deploy/mahlzeit -- mahlzeit verify
