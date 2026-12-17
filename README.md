@@ -22,6 +22,7 @@ The rules are simple until they aren't: one allowance per working day, at most â
 - **Monthly PDF**: summary, day table and every receipt, versioned when a month is reopened.
 - **Connection checks**: test AI with text-only ping/pong, mail with read-only access, and WebDAV with a folder listing from Integrations.
 - **AI configuration at a glance**: provider, model, effort and timing information in Integrations; OpenAI-compatible readers default to low effort.
+- **Agent access (MCP)**: give Claude or another agent a personal token, and it can read your months and receipts and upload receipts for you to check.
 - **Organized settings**: separate sections for company and allowance, account and appearance, integrations, and import log.
 - **More than 15 days**: switch a month to proven working days, mark vacation, sick and off days in a calendar, and the report includes it as proof.
 - **Less tax on dearer meals**: what you pay for the meal yourself lowers the taxable part; can be switched off.

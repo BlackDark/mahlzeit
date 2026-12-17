@@ -3,8 +3,8 @@
 import { queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { changePassword, checkConnection, checkReceipt, closeMonth, combineDay, deleteReceipt, getFolderStatus, getImportLog, getMailStatus, getMe, getMonth, getReaderStatus, getReceipt, getReceiptFile, getReceiptPreview, getReportPdf, getSession, getSettings, listMonths, listRates, listReceipts, login, logout, type Options, reopenMonth, retryExtraction, saveSettings, selectDayReceipt, setDayMark, setDayMeal, setMonthPaid, setMonthProveDays, setup, uncheckReceipt, updateMe, updateReceipt, uploadReceipt, uploadReceiptData } from '../sdk.gen';
-import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CheckConnectionData, CheckConnectionError, CheckConnectionResponse, CheckReceiptData, CheckReceiptError, CheckReceiptResponse, CloseMonthData, CloseMonthError, CloseMonthResponse, CombineDayData, CombineDayError, CombineDayResponse, DeleteReceiptData, DeleteReceiptError, DeleteReceiptResponse, GetFolderStatusData, GetFolderStatusError, GetFolderStatusResponse, GetImportLogData, GetImportLogError, GetImportLogResponse, GetMailStatusData, GetMailStatusError, GetMailStatusResponse, GetMeData, GetMeError, GetMeResponse, GetMonthData, GetMonthError, GetMonthResponse, GetReaderStatusData, GetReaderStatusError, GetReaderStatusResponse, GetReceiptData, GetReceiptError, GetReceiptFileData, GetReceiptFileError, GetReceiptFileResponse, GetReceiptPreviewData, GetReceiptPreviewError, GetReceiptPreviewResponse, GetReceiptResponse, GetReportPdfData, GetReportPdfError, GetReportPdfResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListMonthsData, ListMonthsError, ListMonthsResponse, ListRatesData, ListRatesError, ListRatesResponse, ListReceiptsData, ListReceiptsError, ListReceiptsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, ReopenMonthData, ReopenMonthError, ReopenMonthResponse, RetryExtractionData, RetryExtractionError, RetryExtractionResponse, SaveSettingsData, SaveSettingsError, SaveSettingsResponse, SelectDayReceiptData, SelectDayReceiptError, SelectDayReceiptResponse, SetDayMarkData, SetDayMarkError, SetDayMarkResponse, SetDayMealData, SetDayMealError, SetDayMealResponse, SetMonthPaidData, SetMonthPaidError, SetMonthPaidResponse, SetMonthProveDaysData, SetMonthProveDaysError, SetMonthProveDaysResponse, SetupData, SetupError, SetupResponse, UncheckReceiptData, UncheckReceiptError, UncheckReceiptResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateReceiptData, UpdateReceiptError, UpdateReceiptResponse, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataError, UploadReceiptDataResponse, UploadReceiptError, UploadReceiptResponse } from '../types.gen';
+import { changePassword, checkConnection, checkReceipt, closeMonth, combineDay, createApiToken, deleteApiToken, deleteReceipt, getFolderStatus, getImportLog, getMailStatus, getMe, getMonth, getReaderStatus, getReceipt, getReceiptFile, getReceiptPreview, getReportPdf, getSession, getSettings, listApiTokens, listMonths, listRates, listReceipts, login, logout, type Options, reopenMonth, retryExtraction, saveSettings, selectDayReceipt, setDayMark, setDayMeal, setMonthPaid, setMonthProveDays, setup, uncheckReceipt, updateMe, updateReceipt, uploadReceipt, uploadReceiptData } from '../sdk.gen';
+import type { ChangePasswordData, ChangePasswordError, ChangePasswordResponse, CheckConnectionData, CheckConnectionError, CheckConnectionResponse, CheckReceiptData, CheckReceiptError, CheckReceiptResponse, CloseMonthData, CloseMonthError, CloseMonthResponse, CombineDayData, CombineDayError, CombineDayResponse, CreateApiTokenData, CreateApiTokenError, CreateApiTokenResponse, DeleteApiTokenData, DeleteApiTokenError, DeleteApiTokenResponse, DeleteReceiptData, DeleteReceiptError, DeleteReceiptResponse, GetFolderStatusData, GetFolderStatusError, GetFolderStatusResponse, GetImportLogData, GetImportLogError, GetImportLogResponse, GetMailStatusData, GetMailStatusError, GetMailStatusResponse, GetMeData, GetMeError, GetMeResponse, GetMonthData, GetMonthError, GetMonthResponse, GetReaderStatusData, GetReaderStatusError, GetReaderStatusResponse, GetReceiptData, GetReceiptError, GetReceiptFileData, GetReceiptFileError, GetReceiptFileResponse, GetReceiptPreviewData, GetReceiptPreviewError, GetReceiptPreviewResponse, GetReceiptResponse, GetReportPdfData, GetReportPdfError, GetReportPdfResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSettingsData, GetSettingsError, GetSettingsResponse, ListApiTokensData, ListApiTokensError, ListApiTokensResponse, ListMonthsData, ListMonthsError, ListMonthsResponse, ListRatesData, ListRatesError, ListRatesResponse, ListReceiptsData, ListReceiptsError, ListReceiptsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutError, LogoutResponse, ReopenMonthData, ReopenMonthError, ReopenMonthResponse, RetryExtractionData, RetryExtractionError, RetryExtractionResponse, SaveSettingsData, SaveSettingsError, SaveSettingsResponse, SelectDayReceiptData, SelectDayReceiptError, SelectDayReceiptResponse, SetDayMarkData, SetDayMarkError, SetDayMarkResponse, SetDayMealData, SetDayMealError, SetDayMealResponse, SetMonthPaidData, SetMonthPaidError, SetMonthPaidResponse, SetMonthProveDaysData, SetMonthProveDaysError, SetMonthProveDaysResponse, SetupData, SetupError, SetupResponse, UncheckReceiptData, UncheckReceiptError, UncheckReceiptResponse, UpdateMeData, UpdateMeError, UpdateMeResponse, UpdateReceiptData, UpdateReceiptError, UpdateReceiptResponse, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataError, UploadReceiptDataResponse, UploadReceiptError, UploadReceiptResponse } from '../types.gen';
 
 /**
  * Combine the receipts of a date into one meal, or undo it
@@ -228,6 +228,58 @@ export const changePasswordMutation = (options?: Partial<Options<ChangePasswordD
     const mutationOptions: UseMutationOptions<ChangePasswordResponse, ChangePasswordError, Options<ChangePasswordData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await changePassword({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listApiTokensQueryKey = (options?: Options<ListApiTokensData>) => createQueryKey('listApiTokens', options);
+
+/**
+ * Personal access tokens for agents (MCP)
+ */
+export const listApiTokensOptions = (options?: Options<ListApiTokensData>) => queryOptions<ListApiTokensResponse, ListApiTokensError, ListApiTokensResponse, ReturnType<typeof listApiTokensQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listApiTokens({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listApiTokensQueryKey(options)
+});
+
+/**
+ * Create a token; its secret is returned only once
+ */
+export const createApiTokenMutation = (options?: Partial<Options<CreateApiTokenData>>): UseMutationOptions<CreateApiTokenResponse, CreateApiTokenError, Options<CreateApiTokenData>> => {
+    const mutationOptions: UseMutationOptions<CreateApiTokenResponse, CreateApiTokenError, Options<CreateApiTokenData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createApiToken({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Revoke a token
+ */
+export const deleteApiTokenMutation = (options?: Partial<Options<DeleteApiTokenData>>): UseMutationOptions<DeleteApiTokenResponse, DeleteApiTokenError, Options<DeleteApiTokenData>> => {
+    const mutationOptions: UseMutationOptions<DeleteApiTokenResponse, DeleteApiTokenError, Options<DeleteApiTokenData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteApiToken({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

@@ -18,6 +18,7 @@ Deviations: Go backend (Huma, code-first OpenAPI) + React SPA with a Hey API cli
 - `internal/rates/benefit-values.csv`: benefit values per year; a new year is a new row, never code.
 - `internal/holidays`: public holidays per Bundesland.
 - `internal/app`: persistence, receipts, months and reports (one account, one employee); `internal/api`: Huma operations, the OpenAPI document is generated from them; `internal/export`: Typst report template.
+- `internal/mcpserver`: MCP for agents at `/mcp` (stateless, JSON), authenticated by API tokens from `internal/app/apitokens.go`; tools call `internal/app`.
 - `internal/extract`: an LLM reads receipts (Claude, Gemini, OpenAI-compatible; shared prompt and checks in `extract.go`); `internal/mailimport`: IMAP polling; `internal/folderimport`: WebDAV folder polling. All only suggest values: every receipt is checked by the user.
 - `web/`: React SPA, embedded in the binary; `web/src/api/gen` is generated (`mise run gen`), never edit it. UI text in `web/messages/de.json` and `en.json` (keep both complete).
 - `docker/Dockerfile`, `.github/workflows/release.yml` (called by `release-please.yml` with the new tag → GHCR image), `release-please-config.json`, `deploy/kubernetes.yaml`, [docs/OPERATIONS.md](docs/OPERATIONS.md) (all env variables).

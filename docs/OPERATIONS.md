@@ -75,6 +75,16 @@ Nextcloud: `MAHLZEIT_WEBDAV_URL=https://<host>/remote.php/dav/files/<user>/<fold
 
 Bitrix24: `MAHLZEIT_WEBDAV_URL=https://<portal>.bitrix24.de/company/personal/user/<id>/disk/path/<folder>`; with two-factor login, use an application password.
 
+## Agent access (MCP)
+
+Mahlzeit serves the Model Context Protocol at `/mcp` (revision 2026-07-28 and older revisions, without sessions, answering with JSON). Create a token under *Einstellungen → Integrationen* and give the agent the address and the token as a bearer token, for example in Claude Code:
+
+```sh
+claude mcp add --transport http mahlzeit https://mahlzeit.example.com/mcp --header "Authorization: Bearer mahlzeit_..."
+```
+
+No configuration is needed. The ingress must pass the `Authorization` header and allow request bodies up to 36 MB, because a receipt is sent base64-encoded (ingress-nginx: `nginx.ingress.kubernetes.io/proxy-body-size`). Tokens do not expire; delete one that is no longer needed.
+
 ## Checking the setup
 
 Settings → Integrations offers explicit connection tests with elapsed time and a 30-second timeout. AI sends only a text ping/pong to the configured model and effort, never a receipt; provider charges may apply, and success does not establish image/PDF support. Mail verifies TLS and login and opens the mailbox read-only (EXAMINE). WebDAV lists the folder (PROPFIND) without downloading or moving files. Disabled services cannot be tested. Failed checks return a safe generic result, without remote response content or credentials.

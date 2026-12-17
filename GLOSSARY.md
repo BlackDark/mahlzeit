@@ -93,6 +93,11 @@ What the employee pays for the meal themselves: receipt total (or meal price) le
 **Flat tax** (Pauschalsteuer):
 25 % wage tax on the taxable part paid by the company (§ 40 Abs. 2 EStG), plus Soli and church tax.
 
+### Access
+
+**API token** (Token):
+A secret the employee creates so an agent can act for them over MCP. It is shown once and can be deleted at any time.
+
 ### Months
 
 **Month** (Abrechnungsmonat):

@@ -25,6 +25,18 @@ func (s *Server) registerProfile(api huma.API) {
 		func(ctx context.Context, u *app.User, _ *empty) (*body[app.ReaderInfo], error) {
 			return wrap(s.app.Cfg.ReaderInfo, nil)
 		})
+	authed(s, api, huma.Operation{OperationID: "listApiTokens", Method: http.MethodGet, Path: "/api/me/tokens", Tags: tags, Summary: "Personal access tokens for agents (MCP)"},
+		func(ctx context.Context, u *app.User, _ *empty) (*body[[]app.APIToken], error) {
+			return wrap(s.app.ListAPITokens(ctx, u))
+		})
+	authed(s, api, huma.Operation{OperationID: "createApiToken", Method: http.MethodPost, Path: "/api/me/tokens", Tags: tags, DefaultStatus: 201, Summary: "Create a token; its secret is returned only once"},
+		func(ctx context.Context, u *app.User, in *body[app.APITokenInput]) (*body[*app.NewAPIToken], error) {
+			return wrap(s.app.CreateAPIToken(ctx, u, in.Body))
+		})
+	authed(s, api, huma.Operation{OperationID: "deleteApiToken", Method: http.MethodDelete, Path: "/api/me/tokens/{id}", Tags: tags, DefaultStatus: 204, Summary: "Revoke a token"},
+		func(ctx context.Context, u *app.User, in *idIn) (*empty, error) {
+			return &empty{}, s.app.DeleteAPIToken(ctx, u, in.ID)
+		})
 	authed(s, api, huma.Operation{OperationID: "getMe", Method: http.MethodGet, Path: "/api/me", Tags: tags},
 		func(ctx context.Context, u *app.User, _ *empty) (*body[*app.User], error) {
 			return &body[*app.User]{Body: u}, nil
