@@ -77,13 +77,14 @@ Bitrix24: `MAHLZEIT_WEBDAV_URL=https://<portal>.bitrix24.de/company/personal/use
 
 ## Agent access (MCP)
 
-Mahlzeit serves the Model Context Protocol at `/mcp` (revision 2026-07-28 and older revisions, without sessions, answering with JSON). Create a token under *Einstellungen → Integrationen* and give the agent the address and the token as a bearer token, for example in Claude Code:
+Mahlzeit serves the Model Context Protocol at `/mcp` (streamable HTTP without sessions, revisions 2025-03-26 to 2026-07-28, answering with JSON; 2024-11-05 clients cannot connect). Create a token under *Einstellungen → Integrationen* and give the agent the address and the token as a bearer token, for example in Claude Code, with the token pasted at the prompt so it stays out of the shell history:
 
 ```sh
-claude mcp add --transport http mahlzeit https://mahlzeit.example.com/mcp --header "Authorization: Bearer mahlzeit_..."
+printf 'Token: '; read -rs TOKEN; echo
+claude mcp add --transport http mahlzeit https://mahlzeit.example.com/mcp --header "Authorization: Bearer $TOKEN"; unset TOKEN
 ```
 
-No configuration is needed. The ingress must pass the `Authorization` header and allow request bodies up to 36 MB, because a receipt is sent base64-encoded (ingress-nginx: `nginx.ingress.kubernetes.io/proxy-body-size`). Tokens do not expire; delete one that is no longer needed.
+No configuration is needed. The ingress must pass the `Authorization` header and allow request bodies up to 36 MB, because a receipt is sent base64-encoded (ingress-nginx: `nginx.ingress.kubernetes.io/proxy-body-size`). Tokens do not expire; delete one that is no longer needed. Unexpected tool failures are logged with the tool name; expected errors such as an unknown ID or a rejected file only go back to the agent. Logs never contain tokens or receipt contents.
 
 ## Checking the setup
 

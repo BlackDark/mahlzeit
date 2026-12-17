@@ -63,5 +63,13 @@ test("a token gives an agent access until it is deleted", async ({ page }) => {
   await page.getByRole("button", { name: "Token Claude löschen" }).click();
   await expect(page.getByText("Noch keine Tokens.")).toBeVisible();
   expect((await callTool(page, token, "list_months")).status()).toBe(401);
+
+  // Deleting the token just created also removes its secret from the screen.
+  await page.getByLabel("Name des neuen Tokens").fill("Temp");
+  await page.getByRole("button", { name: "Token erstellen" }).click();
+  await expect(page.getByText("Token „Temp“ erstellt.", { exact: false })).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Token Temp löschen" }).click();
+  await expect(page.getByText("Token „Temp“ erstellt.", { exact: false })).toHaveCount(0);
   expect((await page.request.delete(`/api/receipts/${receipt.id}`)).status()).toBe(204);
 });
