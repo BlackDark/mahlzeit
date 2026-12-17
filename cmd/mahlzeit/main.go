@@ -7,7 +7,7 @@
 //	                      write a backup to DIR/<UTC time>, keep the newest N there
 //	mahlzeit verify       check checksums of receipts and reports
 //	mahlzeit revoke-tokens
-//	                      delete every agent token (after a restore)
+//	                      delete every agent token and session (after a restore)
 //	mahlzeit check folder show what the next folder import would do
 //	mahlzeit check ai FILE
 //	                      read one receipt file without storing it
@@ -234,7 +234,7 @@ func revokeTokens() error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("revoked %d agent tokens\n", n)
+	fmt.Printf("revoked %d agent tokens and signed everyone out\n", n)
 	return nil
 }
 

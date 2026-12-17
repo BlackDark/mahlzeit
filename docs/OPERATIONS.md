@@ -146,7 +146,7 @@ Restore: stop the deployment, replace the contents of `/data` with a backup dire
 kubectl exec deploy/mahlzeit -- mahlzeit verify
 ```
 
-`revoke-tokens` deletes every agent token (API token). A snapshot holds the tokens as they were then, including ones revoked since; create new tokens in Settings → Integrations afterwards.
+`revoke-tokens` deletes every agent token (API token) and every login session. A snapshot holds both as they were then, including tokens revoked and sessions ended since; sign in again and create new tokens in Settings → Integrations afterwards.
 
 ## Releases
 

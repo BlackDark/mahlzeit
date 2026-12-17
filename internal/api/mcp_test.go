@@ -131,6 +131,9 @@ func TestMCPAgentAccess(t *testing.T) {
 	if text, isErr := call(t, sess, "get_month", map[string]any{"month": "11/2026"}); !isErr || !strings.Contains(text, "month.invalid") {
 		t.Errorf("bad month: %s", text)
 	}
+	if text, isErr := call(t, sess, "list_receipts", map[string]any{"month": "%"}); !isErr || !strings.Contains(text, "month.invalid") {
+		t.Errorf("list_receipts with a wildcard month: %s", text)
+	}
 	if text, isErr := call(t, sess, "upload_receipt", map[string]any{"filename": "x.png", "content": "not base64!"}); !isErr || !strings.Contains(text, "upload.base64") {
 		t.Errorf("bad base64: %s", text)
 	}

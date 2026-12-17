@@ -31,7 +31,8 @@ type (
 
 var (
 	readOnly = &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: new(false)}
-	additive = &mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}
+	// Open world: with a cloud reader set up, an upload is sent to that provider.
+	additive = &mcp.ToolAnnotations{DestructiveHint: new(false)}
 )
 
 // register adds the tools. They are few and task-shaped: reading months
