@@ -2,8 +2,8 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckConnectionData, CheckConnectionErrors, CheckConnectionResponses, CheckReceiptData, CheckReceiptErrors, CheckReceiptResponses, CloseMonthData, CloseMonthErrors, CloseMonthResponses, CombineDayData, CombineDayErrors, CombineDayResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, GetFolderStatusData, GetFolderStatusErrors, GetFolderStatusResponses, GetImportLogData, GetImportLogErrors, GetImportLogResponses, GetMailStatusData, GetMailStatusErrors, GetMailStatusResponses, GetMeData, GetMeErrors, GetMeResponses, GetMonthData, GetMonthErrors, GetMonthResponses, GetReaderStatusData, GetReaderStatusErrors, GetReaderStatusResponses, GetReceiptData, GetReceiptErrors, GetReceiptFileData, GetReceiptFileErrors, GetReceiptFileResponses, GetReceiptPreviewData, GetReceiptPreviewErrors, GetReceiptPreviewResponses, GetReceiptResponses, GetReportPdfData, GetReportPdfErrors, GetReportPdfResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListMonthsData, ListMonthsErrors, ListMonthsResponses, ListRatesData, ListRatesErrors, ListRatesResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, ReopenMonthData, ReopenMonthErrors, ReopenMonthResponses, RetryExtractionData, RetryExtractionErrors, RetryExtractionResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, SelectDayReceiptData, SelectDayReceiptErrors, SelectDayReceiptResponses, SetDayMarkData, SetDayMarkErrors, SetDayMarkResponses, SetDayMealData, SetDayMealErrors, SetDayMealResponses, SetMonthPaidData, SetMonthPaidErrors, SetMonthPaidResponses, SetMonthProveDaysData, SetMonthProveDaysErrors, SetMonthProveDaysResponses, SetupData, SetupErrors, SetupResponses, UncheckReceiptData, UncheckReceiptErrors, UncheckReceiptResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptResponses, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataErrors, UploadReceiptDataResponses, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
-import { zChangePasswordResponse, zCheckConnectionResponse, zCheckReceiptResponse, zCloseMonthResponse, zCombineDayResponse, zDeleteReceiptResponse, zGetFolderStatusResponse, zGetImportLogResponse, zGetMailStatusResponse, zGetMeResponse, zGetMonthResponse, zGetReaderStatusResponse, zGetReceiptFileResponse, zGetReceiptPreviewResponse, zGetReceiptResponse, zGetReportPdfResponse, zGetSessionResponse, zGetSettingsResponse, zListMonthsResponse, zListRatesResponse, zListReceiptsResponse, zLoginResponse, zLogoutResponse, zReopenMonthResponse, zRetryExtractionResponse, zSaveSettingsResponse, zSelectDayReceiptResponse, zSetDayMarkResponse, zSetDayMealResponse, zSetMonthPaidResponse, zSetMonthProveDaysResponse, zSetupResponse, zUncheckReceiptResponse, zUpdateMeResponse, zUpdateReceiptResponse, zUploadReceiptDataResponse, zUploadReceiptResponse } from './zod.gen';
+import type { ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, CheckConnectionData, CheckConnectionErrors, CheckConnectionResponses, CheckReceiptData, CheckReceiptErrors, CheckReceiptResponses, CloseMonthData, CloseMonthErrors, CloseMonthResponses, CombineDayData, CombineDayErrors, CombineDayResponses, CreateApiTokenData, CreateApiTokenErrors, CreateApiTokenResponses, DeleteApiTokenData, DeleteApiTokenErrors, DeleteApiTokenResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, GetFolderStatusData, GetFolderStatusErrors, GetFolderStatusResponses, GetImportLogData, GetImportLogErrors, GetImportLogResponses, GetMailStatusData, GetMailStatusErrors, GetMailStatusResponses, GetMeData, GetMeErrors, GetMeResponses, GetMonthData, GetMonthErrors, GetMonthResponses, GetReaderStatusData, GetReaderStatusErrors, GetReaderStatusResponses, GetReceiptData, GetReceiptErrors, GetReceiptFileData, GetReceiptFileErrors, GetReceiptFileResponses, GetReceiptPreviewData, GetReceiptPreviewErrors, GetReceiptPreviewResponses, GetReceiptResponses, GetReportPdfData, GetReportPdfErrors, GetReportPdfResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSettingsData, GetSettingsErrors, GetSettingsResponses, ListApiTokensData, ListApiTokensErrors, ListApiTokensResponses, ListMonthsData, ListMonthsErrors, ListMonthsResponses, ListRatesData, ListRatesErrors, ListRatesResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, ReopenMonthData, ReopenMonthErrors, ReopenMonthResponses, RetryExtractionData, RetryExtractionErrors, RetryExtractionResponses, SaveSettingsData, SaveSettingsErrors, SaveSettingsResponses, SelectDayReceiptData, SelectDayReceiptErrors, SelectDayReceiptResponses, SetDayMarkData, SetDayMarkErrors, SetDayMarkResponses, SetDayMealData, SetDayMealErrors, SetDayMealResponses, SetMonthPaidData, SetMonthPaidErrors, SetMonthPaidResponses, SetMonthProveDaysData, SetMonthProveDaysErrors, SetMonthProveDaysResponses, SetupData, SetupErrors, SetupResponses, UncheckReceiptData, UncheckReceiptErrors, UncheckReceiptResponses, UpdateMeData, UpdateMeErrors, UpdateMeResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptResponses, UploadReceiptData, UploadReceiptDataData, UploadReceiptDataErrors, UploadReceiptDataResponses, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
+import { zChangePasswordResponse, zCheckConnectionResponse, zCheckReceiptResponse, zCloseMonthResponse, zCombineDayResponse, zCreateApiTokenResponse, zDeleteApiTokenResponse, zDeleteReceiptResponse, zGetFolderStatusResponse, zGetImportLogResponse, zGetMailStatusResponse, zGetMeResponse, zGetMonthResponse, zGetReaderStatusResponse, zGetReceiptFileResponse, zGetReceiptPreviewResponse, zGetReceiptResponse, zGetReportPdfResponse, zGetSessionResponse, zGetSettingsResponse, zListApiTokensResponse, zListMonthsResponse, zListRatesResponse, zListReceiptsResponse, zLoginResponse, zLogoutResponse, zReopenMonthResponse, zRetryExtractionResponse, zSaveSettingsResponse, zSelectDayReceiptResponse, zSetDayMarkResponse, zSetDayMealResponse, zSetMonthPaidResponse, zSetMonthProveDaysResponse, zSetupResponse, zUncheckReceiptResponse, zUpdateMeResponse, zUpdateReceiptResponse, zUploadReceiptDataResponse, zUploadReceiptResponse } from './zod.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -194,6 +194,52 @@ export const changePassword = <ThrowOnError extends boolean = false>(options: Op
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Personal access tokens for agents (MCP)
+ */
+export const listApiTokens = <ThrowOnError extends boolean = false>(options?: Options<ListApiTokensData, ThrowOnError>): RequestResult<ListApiTokensResponses, ListApiTokensErrors, ThrowOnError> => (options?.client ?? client).get<ListApiTokensResponses, ListApiTokensErrors, ThrowOnError>({
+    responseValidator: async (data) => await zListApiTokensResponse.parseAsync(data),
+    security: [{
+            in: 'cookie',
+            name: 'mahlzeit_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/tokens',
+    ...options
+});
+
+/**
+ * Create a token; its secret is returned only once
+ */
+export const createApiToken = <ThrowOnError extends boolean = false>(options: Options<CreateApiTokenData, ThrowOnError>): RequestResult<CreateApiTokenResponses, CreateApiTokenErrors, ThrowOnError> => (options.client ?? client).post<CreateApiTokenResponses, CreateApiTokenErrors, ThrowOnError>({
+    responseValidator: async (data) => await zCreateApiTokenResponse.parseAsync(data),
+    security: [{
+            in: 'cookie',
+            name: 'mahlzeit_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/tokens',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke a token
+ */
+export const deleteApiToken = <ThrowOnError extends boolean = false>(options: Options<DeleteApiTokenData, ThrowOnError>): RequestResult<DeleteApiTokenResponses, DeleteApiTokenErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiTokenResponses, DeleteApiTokenErrors, ThrowOnError>({
+    responseValidator: async (data) => await zDeleteApiTokenResponse.parseAsync(data),
+    security: [{
+            in: 'cookie',
+            name: 'mahlzeit_session',
+            type: 'apiKey'
+        }],
+    url: '/api/me/tokens/{id}',
+    ...options
 });
 
 export const listMonths = <ThrowOnError extends boolean = false>(options?: Options<ListMonthsData, ThrowOnError>): RequestResult<ListMonthsResponses, ListMonthsErrors, ThrowOnError> => (options?.client ?? client).get<ListMonthsResponses, ListMonthsErrors, ThrowOnError>({

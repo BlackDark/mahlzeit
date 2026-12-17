@@ -6,6 +6,8 @@
 //	mahlzeit backup --keep N DIR
 //	                      write a backup to DIR/<UTC time>, keep the newest N there
 //	mahlzeit verify       check checksums of receipts and reports
+//	mahlzeit revoke-tokens
+//	                      delete every agent token and session (after a restore)
 //	mahlzeit check folder show what the next folder import would do
 //	mahlzeit check ai FILE
 //	                      read one receipt file without storing it
@@ -60,6 +62,8 @@ func main() {
 		err = backup(os.Args[2:])
 	case "verify":
 		err = verify()
+	case "revoke-tokens":
+		err = revokeTokens()
 	case "check":
 		err = check(os.Args[2:])
 	case "healthcheck":
@@ -213,6 +217,27 @@ func backup(args []string) error {
 
 // verify checks every stored original and report against its recorded
 // SHA-256; run it after a restore.
+// revokeTokens deletes every agent token; run it after a restore or a
+// downgrade, before the server accepts requests again.
+func revokeTokens() error {
+	cfg, err := LoadConfig()
+	if err != nil {
+		return err
+	}
+	ctx := context.Background()
+	conn, err := openDB(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	n, err := (&app.App{DB: conn}).RevokeAllAPITokens(ctx)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("revoked %d agent tokens and signed everyone out\n", n)
+	return nil
+}
+
 func verify() error {
 	cfg, err := LoadConfig()
 	if err != nil {

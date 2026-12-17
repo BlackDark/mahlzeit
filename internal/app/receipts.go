@@ -234,6 +234,9 @@ func (a *App) ListReceipts(ctx context.Context, u *User, f ReceiptFilter) ([]*Re
 	if f.Undated {
 		where = "r.date IS NULL"
 	} else if f.Month != "" {
+		if err := validMonth(f.Month); err != nil {
+			return nil, err
+		}
 		where, args = "r.date LIKE ?", append(args, f.Month+"-%")
 	}
 	if f.Status != "" {

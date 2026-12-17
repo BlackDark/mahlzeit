@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/common";
 import { ImportLogCard } from "@/components/import-log";
 import { ReaderInfoCard } from "@/components/reader-info";
 import { PasswordCard, ProfileCard } from "@/components/settings-account";
+import { AgentAccessCard } from "@/components/settings-agents";
 import { CompanyCard, RatesCard } from "@/components/settings-company";
 import { FolderCard, MailCard } from "@/components/settings-integrations";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -58,6 +59,7 @@ function SettingsPage() {
           <ReaderInfoCard />
           <MailCard />
           <FolderCard />
+          <AgentAccessCard />
         </TabsContent>
         <TabsContent value="imports">
           <ImportLogCard />
