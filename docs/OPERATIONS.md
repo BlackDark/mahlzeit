@@ -140,13 +140,13 @@ docker exec mahlzeit mahlzeit backup --keep 1 /data/backups
 
 Each snapshot is a full copy, so the volume needs room for the data twice.
 
-Restore: stop the deployment, replace the contents of `/data` with a backup directory, start it again and check every checksum:
+Restore: stop the deployment, replace the contents of `/data` with a backup directory, run `mahlzeit revoke-tokens` against it (for example from a one-off pod with the same volume), start it again and check every checksum:
 
 ```sh
 kubectl exec deploy/mahlzeit -- mahlzeit verify
 ```
 
-A restore brings back the agent tokens (API tokens) as they were at the snapshot: delete again, in Settings → Integrations, every token revoked after it.
+`revoke-tokens` deletes every agent token (API token). A snapshot holds the tokens as they were then, including ones revoked since; create new tokens in Settings → Integrations afterwards.
 
 ## Releases
 

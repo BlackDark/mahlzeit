@@ -19,11 +19,12 @@ func errCode(err error) string {
 func TestAPITokens(t *testing.T) {
 	a, owner := newTestApp(t, nil)
 	ctx := context.Background()
+	session := must(a.CreateSession(ctx, owner.ID, "password"))
 
-	if _, err := a.CreateAPIToken(ctx, owner, APITokenInput{Name: "  "}); errCode(err) != "token.name_required" {
+	if _, err := a.CreateAPIToken(ctx, owner, session, APITokenInput{Name: "  "}); errCode(err) != "token.name_required" {
 		t.Fatalf("blank name: %v", err)
 	}
-	tok := must(a.CreateAPIToken(ctx, owner, APITokenInput{Name: "Claude"}))
+	tok := must(a.CreateAPIToken(ctx, owner, session, APITokenInput{Name: "Claude"}))
 	if !strings.HasPrefix(tok.Token, APITokenPrefix) || len(tok.Token) < 40 {
 		t.Fatalf("token %q", tok.Token)
 	}
@@ -55,7 +56,7 @@ func TestAPITokens(t *testing.T) {
 	if _, err := a.APITokenUser(ctx, tok.Token); err != ErrUnauthorized {
 		t.Errorf("deleted token: %v", err)
 	}
-	if next := must(a.CreateAPIToken(ctx, owner, APITokenInput{Name: "Next"})); next.ID <= tok.ID {
+	if next := must(a.CreateAPIToken(ctx, owner, session, APITokenInput{Name: "Next"})); next.ID <= tok.ID {
 		t.Errorf("token ID %d reused (deleted was %d)", next.ID, tok.ID)
 	}
 	var audits int
@@ -64,9 +65,30 @@ func TestAPITokens(t *testing.T) {
 	}
 
 	for range maxAPITokens - 1 { // "Next" is the first
-		must(a.CreateAPIToken(ctx, owner, APITokenInput{Name: "t"}))
+		must(a.CreateAPIToken(ctx, owner, session, APITokenInput{Name: "t"}))
 	}
-	if _, err := a.CreateAPIToken(ctx, owner, APITokenInput{Name: "one too many"}); errCode(err) != "token.limit" {
+	if _, err := a.CreateAPIToken(ctx, owner, session, APITokenInput{Name: "one too many"}); errCode(err) != "token.limit" {
 		t.Fatalf("limit: %v", err)
+	}
+}
+
+// TestAPITokenNeedsLiveSession: a request admitted before a logout cannot
+// leave a token behind once its session is gone; revoke-tokens clears all.
+func TestAPITokenNeedsLiveSession(t *testing.T) {
+	a, owner := newTestApp(t, nil)
+	ctx := context.Background()
+	session := must(a.CreateSession(ctx, owner.ID, "password"))
+	if err := a.EndSession(ctx, session); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.CreateAPIToken(ctx, owner, session, APITokenInput{Name: "late"}); err != ErrUnauthorized {
+		t.Fatalf("ended session: %v", err)
+	}
+	must(a.CreateAPIToken(ctx, owner, must(a.CreateSession(ctx, owner.ID, "password")), APITokenInput{Name: "fresh"}))
+	if n := must(a.RevokeAllAPITokens(ctx)); n != 1 {
+		t.Fatalf("revoked %d, want 1", n)
+	}
+	if n := len(must(a.ListAPITokens(ctx, owner))); n != 0 {
+		t.Fatalf("%d tokens after revoking all", n)
 	}
 }
