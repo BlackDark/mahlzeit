@@ -3,6 +3,8 @@ package mcpserver
 import (
 	"context"
 	"encoding/base64"
+	"fmt"
+	"unicode/utf8"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -25,9 +27,12 @@ type (
 	uploadInput struct {
 		Filename string `json:"filename" jsonschema:"original file name, e.g. lunch.jpg"`
 		Content  string `json:"content" jsonschema:"file bytes in standard base64 (JPEG, PNG or PDF, at most 25 MiB)"`
-		Note     string `json:"note,omitempty" jsonschema:"optional note for the user"`
+		Note     string `json:"note,omitempty" jsonschema:"optional note for the user; at most 500 characters"`
 	}
 )
+
+// maxNote matches the note limit of the web upload.
+const maxNote = 500
 
 var (
 	readOnly = &mcp.ToolAnnotations{ReadOnlyHint: true, IdempotentHint: true, OpenWorldHint: new(false)}
@@ -73,6 +78,10 @@ func (t *tools) register(s *mcp.Server) {
 			data, err := base64.StdEncoding.DecodeString(in.Content)
 			if err != nil {
 				return nil, app.Invalid("upload.base64", "content is not valid base64")
+			}
+			// The same bound as the web upload, checked before the receipt is stored.
+			if utf8.RuneCountInString(in.Note) > maxNote {
+				return nil, app.Invalid("upload.note_too_long", "the note is too long", "max", fmt.Sprint(maxNote))
 			}
 			return a.Import(ctx, u, "upload", in.Filename, data, in.Note, nil)
 		})
