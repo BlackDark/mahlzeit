@@ -55,7 +55,7 @@ export function AgentAccessCard() {
         {created ? <CreatedToken token={created} endpoint={endpoint} /> : null}
         {list.isError ? (
           <Notice kind="error">
-            {m.agent_tokens_failed()}{" "}
+            {list.data ? m.agent_tokens_stale() : m.agent_tokens_failed()}{" "}
             <Button variant="outline" size="sm" onClick={() => list.refetch()}>
               {m.retry()}
             </Button>
