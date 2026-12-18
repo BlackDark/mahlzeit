@@ -4,8 +4,9 @@
 
 FROM --platform=$BUILDPLATFORM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS web
 WORKDIR /src/web
-# Node 26 images do not ship corepack.
-RUN npm install -g corepack && corepack enable
+# Node 26 images ship no corepack; keep in sync with packageManager in web/package.json
+ARG PNPM_VERSION=12.29.0
+RUN npm install --global "pnpm@${PNPM_VERSION}"
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
 COPY web/tools/codegen/package.json tools/codegen/package.json
 COPY web/project.inlang project.inlang
