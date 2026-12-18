@@ -55,12 +55,14 @@ export function AgentAccessCard() {
         {created ? <CreatedToken token={created} endpoint={endpoint} /> : null}
         {list.isError ? (
           <Notice kind="error">
-            {m.agent_tokens_failed()}{" "}
+            {list.data ? m.agent_tokens_stale() : m.agent_tokens_failed()}{" "}
             <Button variant="outline" size="sm" onClick={() => list.refetch()}>
               {m.retry()}
             </Button>
           </Notice>
-        ) : list.isPending ? null : tokens.length ? (
+        ) : null}
+        {/* After a failed refresh the cached tokens stay, so they can still be revoked. */}
+        {list.data === undefined ? null : tokens.length ? (
           <ul className="grid gap-2" aria-label={m.agent_tokens()}>
             {tokens.map((t) => (
               <li key={t.id}>
