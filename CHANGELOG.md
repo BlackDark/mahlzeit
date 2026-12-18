@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0](https://github.com/BlackDark/mahlzeit/compare/v0.13.0...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* **mcp:** let agents read months and file receipts over MCP ([#135](https://github.com/BlackDark/mahlzeit/issues/135)) ([e06c21e](https://github.com/BlackDark/mahlzeit/commit/e06c21e2d8b601b8da42db75cff4398823e210ae))
+
+
+### Bug Fixes
+
+* **mcp:** cap the agent's receipt note at 500 characters ([#137](https://github.com/BlackDark/mahlzeit/issues/137)) ([0cc2323](https://github.com/BlackDark/mahlzeit/commit/0cc23231a09a61e7da39832e574880653d5cba49))
+* **web:** keep cached agent tokens visible after a failed refresh ([#138](https://github.com/BlackDark/mahlzeit/issues/138)) ([9e1e67c](https://github.com/BlackDark/mahlzeit/commit/9e1e67c82f3b48a839d836cdbcb680fef557643a))
+
 ## [0.13.0](https://github.com/BlackDark/mahlzeit/compare/v0.12.1...v0.13.0) (2026-12-16)
 
 
