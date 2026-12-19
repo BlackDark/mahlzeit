@@ -38,6 +38,14 @@ export function formatMonth(month: string): string {
   );
 }
 
+/** "2026-10" → "Oktober" (de) or "October" (en). */
+export function formatMonthName(month: string): string {
+  const [y, m] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat(intlLocale(), { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y!, m! - 1, 1)),
+  );
+}
+
 /**
  * Parses a user-entered amount ("12,50", "1.234,5", "12.50") into cents.
  * With both separators the last one is decimal; a single separator that

@@ -104,42 +104,50 @@ function Start() {
                 text={m.start_nothing_to_check_text()}
               />
             ) : (
-              <ul
-                // Focusable so keyboard users can scroll; the card title stays outside and visible.
-                // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region must be keyboard reachable
-                tabIndex={0}
-                aria-label={m.start_to_check({ count: String(pending.length) })}
-                className="-mx-2 grid max-h-[min(28rem,60dvh)] overflow-y-auto rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {pending.map((r) => (
-                  <li key={r.id}>
-                    <Link
-                      to="/receipts/$id"
-                      params={{ id: String(r.id) }}
-                      className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-accent"
-                    >
-                      <img
-                        src={`/api/receipts/${r.id}/preview`}
-                        alt=""
-                        className="size-10 shrink-0 rounded border object-cover"
-                      />
-                      <span className="grid min-w-0 flex-1">
-                        <span className="truncate text-sm font-medium">{r.merchant || r.filename}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {extractionText(r.extraction) ? (
-                            <ExtractionNote receipt={r} />
-                          ) : (
-                            formatDate(r.date) || m.no_date()
-                          )}
+              <div className="grid gap-3">
+                <ul
+                  aria-label={m.start_to_check({ count: String(pending.length) })}
+                  className="-mx-2 grid rounded-lg"
+                >
+                  {pending.slice(0, 6).map((r) => (
+                    <li key={r.id}>
+                      <Link
+                        to="/receipts/$id"
+                        params={{ id: String(r.id) }}
+                        className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-accent"
+                      >
+                        <img
+                          src={`/api/receipts/${r.id}/preview`}
+                          alt=""
+                          className="size-10 shrink-0 rounded border object-cover"
+                        />
+                        <span className="grid min-w-0 flex-1">
+                          <span className="truncate text-sm font-medium">{r.merchant || r.filename}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {extractionText(r.extraction) ? (
+                              <ExtractionNote receipt={r} />
+                            ) : (
+                              formatDate(r.date) || m.no_date()
+                            )}
+                          </span>
+                          <ReceiptWarningNotes receipt={r} />
                         </span>
-                        <ReceiptWarningNotes receipt={r} />
-                      </span>
-                      {r.total ? <Money cents={countedCents(r)} className="text-sm" /> : null}
-                      <ChevronRightIcon className="size-4 text-muted-foreground" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                        {r.total ? <Money cents={countedCents(r)} className="text-sm" /> : null}
+                        <ChevronRightIcon className="size-4 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                {pending.length > 6 ? (
+                  <Link
+                    to="/receipts"
+                    search={{ month: "all", status: "pending" }}
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    {m.start_show_all_pending({ count: String(pending.length) })}
+                  </Link>
+                ) : null}
+              </div>
             )}
           </CardContent>
         </Card>

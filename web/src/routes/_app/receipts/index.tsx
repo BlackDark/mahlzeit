@@ -34,7 +34,10 @@ type Search = { month?: string; status?: Status; reading?: Reading; source?: Sou
 
 export const Route = createFileRoute("/_app/receipts/")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    month: typeof s.month === "string" && /^\d{4}-\d{2}$/.test(s.month) ? s.month : undefined,
+    month:
+      s.month === "all" || (typeof s.month === "string" && /^\d{4}-\d{2}$/.test(s.month))
+        ? s.month
+        : undefined,
     status: s.status === "pending" || s.status === "checked" || s.status === "undated" ? s.status : undefined,
     reading: readings.find((v) => v === s.reading),
     source: sources.find((v) => v === s.source),
@@ -68,14 +71,15 @@ const sources = Object.keys(sourceLabels) as Source[];
 
 function Receipts() {
   const search = Route.useSearch();
-  const month = search.month ?? currentMonth();
+  const allMonths = search.month === "all";
+  const month = allMonths ? currentMonth() : (search.month ?? currentMonth());
   const status = search.status ?? "";
   const navigate = useNavigate({ from: Route.fullPath });
   const q = useQuery({
     ...listReceiptsOptions({
-      // "undated" is a view, not an API status: it maps to undated=true. The filters apply in both views.
+      // "undated" is a view, not an API status: it maps to undated=true. month="all" omits the month filter.
       query: {
-        ...(status === "undated" ? { undated: true } : { month, status }),
+        ...(status === "undated" ? { undated: true } : allMonths ? { status } : { month, status }),
         reading: search.reading,
         source: search.source,
         warnings: search.warnings,
@@ -91,6 +95,8 @@ function Receipts() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         {status === "undated" ? (
           <p className="text-sm text-muted-foreground">{m.undated_hint()}</p>
+        ) : allMonths ? (
+          <p className="text-sm text-muted-foreground">{m.all_months_hint()}</p>
         ) : (
           <MonthSwitcher month={month} onChange={(mo) => navigate({ search: { ...search, month: mo } })} />
         )}
@@ -169,13 +175,7 @@ function Receipts() {
           text={status === "undated" ? m.receipts_empty_undated_text() : m.receipts_empty_text()}
         />
       ) : (
-        <Card
-          // Bounded so header, month switcher and filter stay in view; focusable for keyboard scrolling.
-          tabIndex={0}
-          role="region"
-          aria-label={m.nav_receipts()}
-          className="max-h-[max(16rem,calc(100dvh-20rem))] gap-0 divide-y overflow-y-auto p-0 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
+        <Card className="gap-0 divide-y overflow-hidden p-0">
           {receipts.map((r) => (
             <Link
               key={r.id}

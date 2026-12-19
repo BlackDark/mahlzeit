@@ -1,5 +1,5 @@
 import { crc32, deflateSync } from "node:zlib";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** A small synthetic receipt PNG; n varies the bytes. */
 export function receiptPng(n: number): Buffer {
@@ -90,20 +90,4 @@ export async function mockPendingReceipts(page: Page, n: number) {
       return route.fulfill({ contentType: "image/png", body: receiptPng(1) });
     return route.fallback();
   });
-}
-
-/** Document height, list scroll state and whether the list can be reached by keyboard. */
-export async function listMetrics(page: Page, list: Locator) {
-  await list.waitFor();
-  const box = await list.evaluate((el) => ({
-    scrollable: el.scrollHeight > el.clientHeight,
-    focusable: (el as HTMLElement).tabIndex >= 0,
-    overflowY: getComputedStyle(el).overflowY,
-  }));
-  const doc = await page.evaluate(() => ({
-    height: document.documentElement.scrollHeight,
-    viewport: window.innerHeight,
-    overflowX: document.documentElement.scrollWidth - window.innerWidth,
-  }));
-  return { ...box, ...doc };
 }

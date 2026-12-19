@@ -232,11 +232,16 @@ export type Month = {
 };
 
 export type MonthSummary = {
+    dayLimit: number;
+    days: number;
     month: string;
     paidOn: string;
     payout: number;
+    pending: number;
+    proveDays: boolean;
     reports: Array<ReportRef>;
     status: 'open' | 'closed' | 'paid';
+    workingDays: number;
 };
 
 export type NewApiToken = {

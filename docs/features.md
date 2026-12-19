@@ -19,6 +19,7 @@
 
 ## Reports and exports
 
+- **Year overview and report archive**: a 12-month calendar overview shows each month's status, payout, day progress and pending count; Reports focuses on unpaid months by default with filters for paid months, all months and years.
 - **Monthly PDF archive**: summary, per-day calculation table with rule IDs, working-day calendar (when proven) and every receipt page, versioned whenever a month is reopened.
 - **Not tax advice**: confirms rules against [docs/CALCULATION_RULES.md](CALCULATION_RULES.md); confirm payroll treatment with your tax adviser.
 

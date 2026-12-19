@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { DownloadIcon, LockIcon, RotateCcwIcon } from "lucide-react";
+import { DownloadIcon, LayoutGridIcon, LockIcon, RotateCcwIcon } from "lucide-react";
 import { useState } from "react";
 import {
   closeMonthMutation,
@@ -48,10 +48,20 @@ function MonthPage() {
         title={formatMonth(month)}
         description={mo ? taxModelText(mo.result.model) : undefined}
         actions={
-          <MonthSwitcher
-            month={month}
-            onChange={(next) => navigate({ to: "/month/$month", params: { month: next } })}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <MonthSwitcher
+              month={month}
+              onChange={(next) => navigate({ to: "/month/$month", params: { month: next } })}
+            />
+            <Link
+              to="/month/overview"
+              search={{ year: Number(month.slice(0, 4)) }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <LayoutGridIcon />
+              {m.month_overview()}
+            </Link>
+          </div>
         }
       />
       {q.isPending || !mo ? <Skeleton className="h-96" /> : <MonthView month={mo} />}

@@ -39,11 +39,16 @@ type Month struct {
 
 // MonthSummary is a row of the month overview.
 type MonthSummary struct {
-	Month   string      `json:"month"`
-	Status  string      `json:"status" enum:"open,closed,paid"`
-	PaidOn  string      `json:"paidOn"`
-	Payout  money.Cents `json:"payout"`
-	Reports []ReportRef `json:"reports"`
+	Month       string      `json:"month"`
+	Status      string      `json:"status" enum:"open,closed,paid"`
+	PaidOn      string      `json:"paidOn"`
+	Payout      money.Cents `json:"payout"`
+	Days        int         `json:"days"`
+	DayLimit    int         `json:"dayLimit"`
+	ProveDays   bool        `json:"proveDays"`
+	WorkingDays int         `json:"workingDays"`
+	Pending     int         `json:"pending"`
+	Reports     []ReportRef `json:"reports"`
 }
 
 func validMonth(m string) error {
@@ -187,7 +192,18 @@ func (a *App) ListMonths(ctx context.Context, u *User) ([]MonthSummary, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, MonthSummary{Month: m.Month, Status: m.Status, PaidOn: m.PaidOn, Payout: m.Result.Totals.Allowance, Reports: m.Reports})
+		out = append(out, MonthSummary{
+			Month:       m.Month,
+			Status:      m.Status,
+			PaidOn:      m.PaidOn,
+			Payout:      m.Result.Totals.Allowance,
+			Days:        m.Result.Totals.Days,
+			DayLimit:    m.Result.DayLimit,
+			ProveDays:   m.Result.ProveDays,
+			WorkingDays: m.Result.Totals.WorkingDays,
+			Pending:     m.Pending,
+			Reports:     m.Reports,
+		})
 	}
 	return out, nil
 }
