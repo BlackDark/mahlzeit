@@ -97,4 +97,9 @@ test("reports defaults to unpaid months, filters paid/all and supports year filt
   await expect(page.getByText("Alles ausgezahlt")).toBeVisible();
   await page.getByRole("button", { name: "Ausgezahlte anzeigen" }).click();
   await expect(table.getByRole("link", { name: "Dezember 2025" })).toBeVisible();
+
+  // Direct URL navigation parses numeric year search params cleanly.
+  await page.goto("/reports?status=paid&year=2025");
+  await expect(table.getByRole("link", { name: "Dezember 2025" })).toBeVisible();
+  await expect(table.getByRole("link", { name: "Januar 2026" })).toHaveCount(0);
 });

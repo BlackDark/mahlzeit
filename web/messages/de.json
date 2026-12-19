@@ -382,5 +382,6 @@
   "reports_col_status": "Status",
   "reports_col_payout": "Auszahlung",
   "reports_col_reports": "Berichte",
-  "start_show_all_pending": "Alle {count} anzeigen"
+  "start_show_all_pending": "Alle {count} anzeigen",
+  "all_months_hint": "Belege aus allen Monaten, auch ohne Datum"
 }

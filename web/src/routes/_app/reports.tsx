@@ -22,10 +22,13 @@ type FilterStatus = "unpaid" | "paid" | "all";
 type Search = { status?: FilterStatus; year?: string };
 
 export const Route = createFileRoute("/_app/reports")({
-  validateSearch: (s: Record<string, unknown>): Search => ({
-    status: s.status === "unpaid" || s.status === "paid" || s.status === "all" ? s.status : undefined,
-    year: typeof s.year === "string" && /^\d{4}$/.test(s.year) ? s.year : undefined,
-  }),
+  validateSearch: (s: Record<string, unknown>): Search => {
+    const rawYear = typeof s.year === "number" ? String(s.year) : typeof s.year === "string" ? s.year : "";
+    return {
+      status: s.status === "unpaid" || s.status === "paid" || s.status === "all" ? s.status : undefined,
+      year: /^\d{4}$/.test(rawYear) ? rawYear : undefined,
+    };
+  },
   component: Reports,
 });
 

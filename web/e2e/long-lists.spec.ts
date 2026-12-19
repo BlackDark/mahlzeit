@@ -21,8 +21,39 @@ test("/receipts: a long receipt list uses document scroll without horizontal ove
   expect(doc.overflowX).toBeLessThanOrEqual(0);
 });
 
-test("/: pending list shows at most 6 items with a link to all when there are more", async ({ page }) => {
-  await mockPendingReceipts(page, 12);
+test("/: pending list shows at most 6 items with a link to all pending receipts across months", async ({
+  page,
+}) => {
+  await page.route("**/api/receipts**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/receipts" && route.request().method() === "GET") {
+      // Honor month filter like the backend: undated receipts are excluded when a month is passed.
+      const month = url.searchParams.get("month");
+      const all = Array.from({ length: 12 }, (_, i) => ({
+        id: 6000 + i,
+        status: "pending",
+        source: "upload",
+        number: "",
+        archived: false,
+        filename: `undated-${i}.png`,
+        mime: "image/png",
+        pages: 1,
+        date: "",
+        total: 0,
+        mealPrice: 0,
+        merchant: `Bäckerei Nr. ${i + 1}`,
+        note: "",
+        mailFrom: "",
+        extraction: "done",
+        extracted: {},
+        createdAt: new Date().toISOString(),
+        checkedAt: "",
+        warnings: [],
+      }));
+      return route.fulfill({ json: month ? [] : all });
+    }
+    return route.fallback();
+  });
   await page.goto("/");
 
   const list = page.getByRole("list", { name: "Zu prüfen (12)" });
@@ -31,7 +62,10 @@ test("/: pending list shows at most 6 items with a link to all when there are mo
   await expect(showAll).toBeVisible();
 
   await showAll.click();
-  await expect(page).toHaveURL(/\/receipts\?status=pending/);
+  await expect(page).toHaveURL(
+    /\/receipts\?.*month=all.*status=pending|\/receipts\?.*status=pending.*month=all/,
+  );
+  await expect(page.getByText("Bäckerei Nr. 12", { exact: true })).toBeVisible();
 });
 
 test("/: few pending receipts show no show-all link", async ({ page }) => {

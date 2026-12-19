@@ -15,10 +15,13 @@ import { m } from "@/paraglide/messages";
 
 type Search = { year?: number };
 
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
+
 export const Route = createFileRoute("/_app/month/overview")({
   validateSearch: (s: Record<string, unknown>): Search => {
     const raw = typeof s.year === "number" ? s.year : typeof s.year === "string" ? Number(s.year) : NaN;
-    return { year: Number.isInteger(raw) && raw >= 2000 && raw <= 2100 ? raw : undefined };
+    return { year: Number.isInteger(raw) && raw >= MIN_YEAR && raw <= MAX_YEAR ? raw : undefined };
   },
   component: MonthOverviewPage,
 });
@@ -49,6 +52,7 @@ function MonthOverviewPage() {
               variant="ghost"
               size="icon"
               aria-label={m.year_previous()}
+              disabled={year <= MIN_YEAR}
               onClick={() => navigate({ search: { year: year - 1 } })}
             >
               <ChevronLeftIcon />
@@ -58,6 +62,7 @@ function MonthOverviewPage() {
               variant="ghost"
               size="icon"
               aria-label={m.year_next()}
+              disabled={year >= MAX_YEAR}
               onClick={() => navigate({ search: { year: year + 1 } })}
             >
               <ChevronRightIcon />
@@ -121,7 +126,7 @@ function MonthCard({
     );
   }
 
-  const limit = (summary.proveDays ? summary.workingDays : summary.dayLimit) || 15;
+  const limit = summary.proveDays ? summary.workingDays : summary.dayLimit;
   const latest = summary.reports[0];
 
   return (

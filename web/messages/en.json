@@ -382,5 +382,6 @@
   "reports_col_status": "Status",
   "reports_col_payout": "Payout",
   "reports_col_reports": "Reports",
-  "start_show_all_pending": "Show all {count}"
+  "start_show_all_pending": "Show all {count}",
+  "all_months_hint": "Receipts from all months, including undated"
 }

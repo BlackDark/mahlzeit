@@ -141,7 +141,7 @@ function Start() {
                 {pending.length > 6 ? (
                   <Link
                     to="/receipts"
-                    search={{ status: "pending" }}
+                    search={{ month: "all", status: "pending" }}
                     className="text-sm font-medium text-primary hover:underline"
                   >
                     {m.start_show_all_pending({ count: String(pending.length) })}
