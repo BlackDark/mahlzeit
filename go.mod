@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/alexedwards/argon2id v1.0.0
-	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.25.0
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/emersion/go-imap/v2 v2.0.0-beta.10
 	github.com/emersion/go-message v0.18.2
