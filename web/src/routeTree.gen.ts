@@ -17,6 +17,7 @@ import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppMonthIndexRouteImport } from './routes/_app/month/index'
 import { Route as AppMonthMonthRouteImport } from './routes/_app/month/$month'
+import { Route as AppMonthOverviewRouteImport } from './routes/_app/month/overview'
 import { Route as AppReceiptsIndexRouteImport } from './routes/_app/receipts/index'
 import { Route as AppReceiptsIdRouteImport } from './routes/_app/receipts/$id'
 
@@ -59,6 +60,11 @@ const AppMonthMonthRoute = AppMonthMonthRouteImport.update({
   path: '/month/$month',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMonthOverviewRoute = AppMonthOverviewRouteImport.update({
+  id: '/month/overview',
+  path: '/month/overview',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppReceiptsIndexRoute = AppReceiptsIndexRouteImport.update({
   id: '/receipts/',
   path: '/receipts/',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/settings': typeof AppSettingsRoute
   '/month/$month': typeof AppMonthMonthRoute
+  '/month/overview': typeof AppMonthOverviewRoute
   '/receipts/$id': typeof AppReceiptsIdRoute
   '/month/': typeof AppMonthIndexRoute
   '/receipts/': typeof AppReceiptsIndexRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
   '/month/$month': typeof AppMonthMonthRoute
+  '/month/overview': typeof AppMonthOverviewRoute
   '/receipts/$id': typeof AppReceiptsIdRoute
   '/month': typeof AppMonthIndexRoute
   '/receipts': typeof AppReceiptsIndexRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/month/$month': typeof AppMonthMonthRoute
+  '/_app/month/overview': typeof AppMonthOverviewRoute
   '/_app/receipts/$id': typeof AppReceiptsIdRoute
   '/_app/month/': typeof AppMonthIndexRoute
   '/_app/receipts/': typeof AppReceiptsIndexRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/settings'
     | '/month/$month'
+    | '/month/overview'
     | '/receipts/$id'
     | '/month/'
     | '/receipts/'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/'
     | '/month/$month'
+    | '/month/overview'
     | '/receipts/$id'
     | '/month'
     | '/receipts'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/'
     | '/_app/month/$month'
+    | '/_app/month/overview'
     | '/_app/receipts/$id'
     | '/_app/month/'
     | '/_app/receipts/'
@@ -206,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMonthMonthRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/month/overview': {
+      id: '/_app/month/overview'
+      path: '/month/overview'
+      fullPath: '/month/overview'
+      preLoaderRoute: typeof AppMonthOverviewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/receipts/': {
       id: '/_app/receipts/'
       path: '/receipts'
@@ -228,6 +247,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppMonthMonthRoute: typeof AppMonthMonthRoute
+  AppMonthOverviewRoute: typeof AppMonthOverviewRoute
   AppReceiptsIdRoute: typeof AppReceiptsIdRoute
   AppMonthIndexRoute: typeof AppMonthIndexRoute
   AppReceiptsIndexRoute: typeof AppReceiptsIndexRoute
@@ -238,6 +258,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppMonthMonthRoute: AppMonthMonthRoute,
+  AppMonthOverviewRoute: AppMonthOverviewRoute,
   AppReceiptsIdRoute: AppReceiptsIdRoute,
   AppMonthIndexRoute: AppMonthIndexRoute,
   AppReceiptsIndexRoute: AppReceiptsIndexRoute,

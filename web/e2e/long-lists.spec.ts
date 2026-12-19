@@ -1,55 +1,44 @@
-import { expect, type Page, test } from "@playwright/test";
-import { listMetrics, login, mockPendingReceipts } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { login, mockPendingReceipts } from "./helpers";
 
 // Runs after the desktop flow, so the account exists.
 test.beforeEach(async ({ page }) => {
   await login(page);
 });
 
-const startList = (p: Page) => p.getByRole("list", { name: /^Zu prüfen \(\d+\)$/ });
-const receiptsList = (p: Page) => p.getByRole("region", { name: "Belege", exact: true });
-const screens = [
-  { path: "/", list: startList },
-  { path: "/receipts", list: receiptsList },
-];
-
-for (const { path, list: locate } of screens) {
-  test(`${path}: a long receipt list scrolls inside its container`, async ({ page }) => {
-    await mockPendingReceipts(page, 12);
-    await page.goto(path);
-    const some = await listMetrics(page, locate(page));
-
-    await page.unroute("**/api/receipts**");
-    await mockPendingReceipts(page, 91);
-    await page.goto(path);
-    const many = await listMetrics(page, locate(page));
-
-    expect(many.scrollable).toBe(true);
-    expect(many.focusable).toBe(true);
-    expect(many.overflowY).toBe("auto");
-    expect(many.height).toBe(some.height); // the page does not grow with the list
-    expect(many.overflowX).toBeLessThanOrEqual(0);
-
-    // Keyboard: focus the list, then PageDown scrolls it.
-    const list = locate(page);
-    await list.focus();
-    await page.keyboard.press("PageDown");
-    await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  });
-}
-
-test("/receipts: header, month switcher and filter stay in view with a long list", async ({ page }) => {
-  await mockPendingReceipts(page, 91);
+test("/receipts: a long receipt list uses document scroll without horizontal overflow", async ({ page }) => {
+  await mockPendingReceipts(page, 40);
   await page.goto("/receipts");
-  const m = await listMetrics(page, receiptsList(page));
-  expect(m.scrollable).toBe(true);
-  await expect(page.getByRole("heading", { name: "Belege", level: 1 })).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Alle" })).toBeInViewport();
+
+  await expect(page.getByText("Bäckerei Nr. 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Bäckerei Nr. 40", { exact: true })).toBeAttached();
+
+  const doc = await page.evaluate(() => ({
+    scrollable: document.documentElement.scrollHeight > window.innerHeight,
+    overflowX: document.documentElement.scrollWidth - window.innerWidth,
+  }));
+  expect(doc.scrollable).toBe(true);
+  expect(doc.overflowX).toBeLessThanOrEqual(0);
 });
 
-test("/: few receipts reserve no empty space", async ({ page }) => {
-  await mockPendingReceipts(page, 2);
+test("/: pending list shows at most 6 items with a link to all when there are more", async ({ page }) => {
+  await mockPendingReceipts(page, 12);
   await page.goto("/");
-  const m = await listMetrics(page, startList(page));
-  expect(m.scrollable).toBe(false);
+
+  const list = page.getByRole("list", { name: "Zu prüfen (12)" });
+  await expect(list.locator("li")).toHaveCount(6);
+  const showAll = page.getByRole("link", { name: "Alle 12 anzeigen" });
+  await expect(showAll).toBeVisible();
+
+  await showAll.click();
+  await expect(page).toHaveURL(/\/receipts\?status=pending/);
+});
+
+test("/: few pending receipts show no show-all link", async ({ page }) => {
+  await mockPendingReceipts(page, 3);
+  await page.goto("/");
+
+  const list = page.getByRole("list", { name: "Zu prüfen (3)" });
+  await expect(list.locator("li")).toHaveCount(3);
+  await expect(page.getByRole("link", { name: /Alle \d+ anzeigen/ })).toHaveCount(0);
 });

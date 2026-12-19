@@ -169,13 +169,7 @@ function Receipts() {
           text={status === "undated" ? m.receipts_empty_undated_text() : m.receipts_empty_text()}
         />
       ) : (
-        <Card
-          // Bounded so header, month switcher and filter stay in view; focusable for keyboard scrolling.
-          tabIndex={0}
-          role="region"
-          aria-label={m.nav_receipts()}
-          className="max-h-[max(16rem,calc(100dvh-20rem))] gap-0 divide-y overflow-y-auto p-0 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
+        <Card className="gap-0 divide-y overflow-hidden p-0">
           {receipts.map((r) => (
             <Link
               key={r.id}
