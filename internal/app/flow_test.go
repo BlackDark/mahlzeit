@@ -135,6 +135,13 @@ func TestMonthFlow(t *testing.T) {
 	if !bytes.HasPrefix(pdf, []byte("%PDF-")) || name != "Essenszuschuss-2026-10-v1.pdf" {
 		t.Fatalf("report %q", name)
 	}
+	// The metadata names the report's key facts under the labels
+	// document-reading tools such as DATEV search for.
+	for _, want := range []string{"Belegnummer: EZ-2026-10", "Leistungszeitraum: 01.10.2026 – 31.10.2026", "Zahlungsempfänger: Max Muster", "Gesamtbetrag: 23,01 €", "Vom Arbeitgeber abzuführen: "} {
+		if !bytes.Contains(pdf, []byte(want)) {
+			t.Errorf("report metadata lacks %q", want)
+		}
+	}
 
 	// Closed months are frozen.
 	if _, err := a.UncheckReceipt(ctx, u, ids[0]); !errors.Is(err, ErrMonthClosed) {

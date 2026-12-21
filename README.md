@@ -51,7 +51,7 @@ Open `http://localhost:8080` and create your account with the setup token. Kuber
 
 - **Tax models A, B and C**: automatic benefit-value splits for 2026 and 2027, optional breakfast/dinner rates.
 - **Proven working days**: exceed the 15-day cap with a monthly calendar of vacation, sick and off days included in the PDF.
-- **Versioned monthly PDF**: immutable archive with day breakdown, rule IDs and all receipt pages.
+- **Versioned monthly PDF**: immutable archive with day breakdown, rule IDs and all receipt pages; report number, date and amount readable by DATEV.
 - **MCP agent access**: personal API tokens let Claude or other agents read months and upload receipts.
 
 All features: [docs/features.md](docs/features.md).
