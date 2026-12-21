@@ -135,6 +135,13 @@ func TestMonthFlow(t *testing.T) {
 	if !bytes.HasPrefix(pdf, []byte("%PDF-")) || name != "Essenszuschuss-2026-10-v1.pdf" {
 		t.Fatalf("report %q", name)
 	}
+	// The metadata names the report's key facts under the labels
+	// document-reading tools such as DATEV search for.
+	for _, want := range []string{"Belegnummer: EZ-2026-10", "Leistungszeitraum: 01.10.2026 – 31.10.2026", "Zahlungsempfänger: Max Muster", "Gesamtbetrag: 23,01 €", "Vom Arbeitgeber abzuführen: 3,60 €"} {
+		if !bytes.Contains(pdf, []byte(want)) {
+			t.Errorf("report metadata lacks %q", want)
+		}
+	}
 
 	// Closed months are frozen.
 	if _, err := a.UncheckReceipt(ctx, u, ids[0]); !errors.Is(err, ErrMonthClosed) {
@@ -170,6 +177,24 @@ func TestMonthFlow(t *testing.T) {
 	}
 	if r := must(a.Verify(ctx)); len(r.Problems) != 0 || r.Reports != 2 || r.Receipts != 5 {
 		t.Fatalf("verify = %+v", r)
+	}
+}
+
+// TestReportKeyFactsWithoutFlatTax: only model A has a tax the employer pays,
+// so the key facts of other models leave that row out.
+func TestReportKeyFactsWithoutFlatTax(t *testing.T) {
+	ctx := context.Background()
+	a, u := newTestApp(t, nil)
+	must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "C"}))
+	r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(10), "", nil))
+	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: 850, Merchant: "REWE"}))
+	m := must(a.CloseMonth(ctx, u, "2026-10"))
+	pdf, _ := must2(a.ReportFile(ctx, u, m.Reports[0].ID))
+	if !bytes.Contains(pdf, []byte("Belegnummer: EZ-2026-10")) || !bytes.Contains(pdf, []byte("Gesamtbetrag: ")) {
+		t.Error("report metadata lacks the key facts")
+	}
+	if bytes.Contains(pdf, []byte("Vom Arbeitgeber abzuführen")) {
+		t.Error("model C report names a tax the employer pays")
 	}
 }
 

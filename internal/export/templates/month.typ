@@ -15,7 +15,6 @@
 #let month-title = month-names.at(int(s.month.slice(5, 7)) - 1) + " " + s.month.slice(0, 4)
 #let weekdays = ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
 
-#set document(title: "Essenszuschuss " + month-title, author: s.employeeName)
 #set text(font: "Inter", size: 9pt, lang: "de", fill: rgb("#0f172a"))
 #set par(leading: 0.55em)
 #set page(
@@ -99,6 +98,29 @@
   not_working_day: "nicht angesetzt (kein Arbeitstag)",
 )
 
+// Key facts in the labels document-reading tools (e.g. DATEV) search for, so
+// they take the report's values and not those of the receipts appended
+// below. The same facts fill the PDF metadata.
+#let year = int(s.month.slice(0, 4))
+#let month = int(s.month.slice(5, 7))
+#let first-day = datetime(year: year, month: month, day: 1)
+#let last-day = (if month == 12 { datetime(year: year + 1, month: 1, day: 1) } else { datetime(year: year, month: month + 1, day: 1) }) - duration(days: 1)
+#let key-facts = (
+  ("Belegnummer", "EZ-" + s.month),
+  ("Version", str(s.version)),
+  ("Belegdatum", s.generatedAt.slice(0, 10)),
+  ("Leistungszeitraum", first-day.display("[day].[month].[year]") + " – " + last-day.display("[day].[month].[year]")),
+  ("Zahlungsempfänger", s.employeeName),
+  ("Gesamtbetrag", money(t.allowance)),
+  ..if r.model == "A" { (("Vom Arbeitgeber abzuführen", money(t.companyTax)),) },
+)
+#set document(
+  title: "Essenszuschuss " + month-title,
+  author: s.employeeName,
+  description: key-facts.map(((k, v)) => k + ": " + v).join("; "),
+  keywords: ("Essenszuschuss", "EZ-" + s.month, s.employeeName, s.company.name),
+)
+
 // ── Title ──────────────────────────────────────────────────────────────
 #grid(
   columns: (1fr, auto),
@@ -111,9 +133,8 @@
   box(fill: soft, inset: (x: 10pt, y: 7pt), radius: 4pt)[
     #set text(size: 8pt)
     #grid(columns: (auto, auto), column-gutter: 8pt, row-gutter: 4pt, align: (left, right),
-      text(fill: muted, "Version"), text(weight: "semibold", str(s.version)),
+      ..key-facts.map(((k, v)) => (text(fill: muted, k), text(weight: "semibold", v))).flatten(),
       text(fill: muted, "Modell"), r.model,
-      ..if proven { (text(fill: muted, "Arbeitstage"), "nachgewiesen") } else { (text(fill: muted, "Tagesgrenze"), str(r.dayLimit) + " Tage") },
     )
   ],
 )

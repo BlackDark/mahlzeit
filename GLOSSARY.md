@@ -105,3 +105,6 @@ One employee's calendar month: `offen`, then `abgeschlossen` (numbers frozen, re
 
 **Monthly report** (Monatsbericht):
 The PDF of a closed month: summary, day table and the receipts of every counted day. Reopening a month creates a new report version; old versions stay unchanged.
+
+**Report number** (Belegnummer):
+`EZ-<YYYY-MM>`, the month's identifier on its report for accounting software. All versions of a month share it; the version tells them apart.
