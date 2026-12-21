@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.15.0](https://github.com/BlackDark/mahlzeit/compare/v0.14.0...v0.15.0) (2026-12-21)
+
+
+### Features
+
+* add year overview, reports filters, and document scroll ([#149](https://github.com/BlackDark/mahlzeit/issues/149)) ([1ac3122](https://github.com/BlackDark/mahlzeit/commit/1ac31227133762eaf4434d5861d4a1ac01f0a0a2))
+* **report:** name the report's key facts for document-reading tools ([#153](https://github.com/BlackDark/mahlzeit/issues/153)) ([65cc599](https://github.com/BlackDark/mahlzeit/commit/65cc5999101953af12eae847c9eb11564b91d4e3))
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/anthropics/anthropic-sdk-go/v2 to v2.25.0 ([#146](https://github.com/BlackDark/mahlzeit/issues/146)) ([1ef3827](https://github.com/BlackDark/mahlzeit/commit/1ef38278ece4690a51fd613d22f5694e770fddcd))
+
+
+### Refactoring
+
+* **deps:** update dependencies (non-major) ([#145](https://github.com/BlackDark/mahlzeit/issues/145)) ([2531e7c](https://github.com/BlackDark/mahlzeit/commit/2531e7c926a3c1772f031fa38aa6bcf4cf865e1d))
+* **deps:** update dependency lucide-react to v1.93.0 ([#148](https://github.com/BlackDark/mahlzeit/issues/148)) ([a50846f](https://github.com/BlackDark/mahlzeit/commit/a50846f964ab66ae5aa2fa1f744cbfcce1ae7b8c))
+* **deps:** update dependency lucide-react to v1.94.0 ([#152](https://github.com/BlackDark/mahlzeit/issues/152)) ([1d07868](https://github.com/BlackDark/mahlzeit/commit/1d0786822aa8f8548e70447869cd68264863b352))
+
 ## [0.14.0](https://github.com/BlackDark/mahlzeit/compare/v0.13.0...v0.14.0) (2026-12-18)
 
 
