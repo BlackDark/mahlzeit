@@ -16,6 +16,7 @@ export default defineConfig({
       override: {
         mutator: { path: "src/lib/http.ts", name: "http" },
         // Both are needed: without the schema argument `http` cannot validate, and Orval does not warn.
+        // Not validated even so: plain strings, numbers, booleans and lists of them; pass a schema at the call.
         includeSchemaInArguments: true,
         fetch: { runtimeValidation: true, includeHttpResponseReturnType: false },
         // `["getMonth", month]` instead of the URL, so `["getMonth"]` invalidates every month.
