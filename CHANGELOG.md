@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.1](https://github.com/BlackDark/mahlzeit/compare/v0.15.0...v0.15.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **web:** return files unchanged from the API client ([#156](https://github.com/BlackDark/mahlzeit/issues/156)) ([9ddd7b5](https://github.com/BlackDark/mahlzeit/commit/9ddd7b5530ec7792ae6d06cb4595d0852c39b7df))
+
+
+### Refactoring
+
+* **web:** generate the API client with Orval ([#154](https://github.com/BlackDark/mahlzeit/issues/154)) ([cdf3b91](https://github.com/BlackDark/mahlzeit/commit/cdf3b918a47a440595eb421e878b3ab9d394d4b3))
+
 ## [0.15.0](https://github.com/BlackDark/mahlzeit/compare/v0.14.0...v0.15.0) (2026-12-21)
 
 
