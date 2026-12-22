@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangleIcon } from "lucide-react";
 import type * as React from "react";
-import { getMonthOptions } from "@/api/gen/@tanstack/react-query.gen";
-import type { Day, Receipt } from "@/api/gen/types.gen";
+import { getGetMonthQueryOptions } from "@/api/gen/api";
+import type { Day, Receipt } from "@/api/gen/model";
 import { extractionText, warningText, warningWhy } from "@/components/common";
 import { ExplainPopover, HoverHint } from "@/components/explain";
 import { Notice } from "@/components/notice";
@@ -55,7 +55,7 @@ export function ExtractionNote({ receipt: r }: { receipt: Receipt }) {
 /** All warnings of an opened receipt with their reasons, including those of its meal day. */
 export function ReceiptWarningsAlert({ receipt: r }: { receipt: Receipt }) {
   const month = useQuery({
-    ...getMonthOptions({ path: { month: r.date.slice(0, 7) } }),
+    ...getGetMonthQueryOptions(r.date.slice(0, 7)),
     enabled: r.status === "checked" && r.date !== "",
   });
   const day = r.status === "checked" ? month.data?.result.days.find((d) => d.date === r.date) : undefined;

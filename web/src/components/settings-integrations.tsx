@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getFolderStatusOptions, getMailStatusOptions } from "@/api/gen/@tanstack/react-query.gen";
+import { getGetFolderStatusQueryOptions, getGetMailStatusQueryOptions } from "@/api/gen/api";
 import { ConnectionCheck } from "@/components/connection-check";
 import { Notice } from "@/components/notice";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { m } from "@/paraglide/messages";
 
 export function MailCard() {
-  const q = useQuery({ ...getMailStatusOptions(), refetchInterval: 30_000 });
+  const q = useQuery({ ...getGetMailStatusQueryOptions(), refetchInterval: 30_000 });
   return (
     <ImportCard
       service="mail"
@@ -20,7 +20,7 @@ export function MailCard() {
 }
 
 export function FolderCard() {
-  const q = useQuery({ ...getFolderStatusOptions(), refetchInterval: 30_000 });
+  const q = useQuery({ ...getGetFolderStatusQueryOptions(), refetchInterval: 30_000 });
   return (
     <ImportCard
       service="folder"

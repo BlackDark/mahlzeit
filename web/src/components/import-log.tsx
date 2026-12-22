@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { FolderIcon, MailIcon, SparklesIcon, UploadIcon } from "lucide-react";
-import { getImportLogOptions } from "@/api/gen/@tanstack/react-query.gen";
-import type { LogEntry } from "@/api/gen/types.gen";
+import { getGetImportLogQueryOptions } from "@/api/gen/api";
+import type { LogEntry } from "@/api/gen/model";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,7 +25,7 @@ const outcome: Record<
 
 /** What happened to incoming files and receipt readings, newest first. */
 export function ImportLogCard() {
-  const q = useQuery({ ...getImportLogOptions({ query: { limit: 50 } }), refetchInterval: 30_000 });
+  const q = useQuery({ ...getGetImportLogQueryOptions({ limit: 50 }), refetchInterval: 30_000 });
   return (
     <Card>
       <CardHeader>

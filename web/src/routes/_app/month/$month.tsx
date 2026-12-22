@@ -3,15 +3,15 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { DownloadIcon, LayoutGridIcon, LockIcon, RotateCcwIcon } from "lucide-react";
 import { useState } from "react";
 import {
-  closeMonthMutation,
-  combineDayMutation,
-  getMonthOptions,
-  listReceiptsOptions,
-  reopenMonthMutation,
-  selectDayReceiptMutation,
-  setMonthPaidMutation,
-} from "@/api/gen/@tanstack/react-query.gen";
-import type { Month } from "@/api/gen/types.gen";
+  getCloseMonthMutationOptions,
+  getCombineDayMutationOptions,
+  getGetMonthQueryOptions,
+  getListReceiptsQueryOptions,
+  getReopenMonthMutationOptions,
+  getSelectDayReceiptMutationOptions,
+  getSetMonthPaidMutationOptions,
+} from "@/api/gen/api";
+import type { Month } from "@/api/gen/model";
 import { Money, MonthStatusBadge, PageHeader, Row, taxModelText, warningText } from "@/components/common";
 import { DayRow } from "@/components/day-row";
 import { EmptyState } from "@/components/empty-state";
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_app/month/$month")({
 function MonthPage() {
   const { month } = Route.useParams();
   const navigate = useNavigate();
-  const q = useQuery(getMonthOptions({ path: { month } }));
+  const q = useQuery(getGetMonthQueryOptions(month));
   const mo = q.data;
   return (
     <>
@@ -72,14 +72,14 @@ function MonthPage() {
 function MonthView({ month: mo }: { month: Month }) {
   const qc = useQueryClient();
   const onSuccess = (data: Month) => {
-    qc.setQueryData(getMonthOptions({ path: { month: mo.month } }).queryKey, data);
-    qc.invalidateQueries({ queryKey: [{ _id: "listMonths" }] });
-    qc.invalidateQueries({ queryKey: [{ _id: "listReceipts" }] });
+    qc.setQueryData(getGetMonthQueryOptions(mo.month).queryKey, data);
+    qc.invalidateQueries({ queryKey: ["listMonths"] });
+    qc.invalidateQueries({ queryKey: ["listReceipts"] });
   };
-  const close = useMutation({ ...closeMonthMutation(), onSuccess });
-  const combine = useMutation({ ...combineDayMutation(), onSuccess });
-  const select = useMutation({ ...selectDayReceiptMutation(), onSuccess });
-  const receipts = useQuery(listReceiptsOptions({ query: { month: mo.month, status: "checked" } }));
+  const close = useMutation({ ...getCloseMonthMutationOptions(), onSuccess });
+  const combine = useMutation({ ...getCombineDayMutationOptions(), onSuccess });
+  const select = useMutation({ ...getSelectDayReceiptMutationOptions(), onSuccess });
+  const receipts = useQuery(getListReceiptsQueryOptions({ month: mo.month, status: "checked" }));
   const choosing = combine.isPending || select.isPending || close.isPending;
   const t = mo.result.totals;
   const open = mo.status === "open";
@@ -135,8 +135,8 @@ function MonthView({ month: mo }: { month: Month }) {
                     busy={choosing}
                     onSuccess={onSuccess}
                     onChoose={(choice) => {
-                      if (choice === "combined") combine.mutate({ body: { date: d.date, combined: true } });
-                      else select.mutate({ body: { date: d.date, receiptId: Number(choice) } });
+                      if (choice === "combined") combine.mutate({ data: { date: d.date, combined: true } });
+                      else select.mutate({ data: { date: d.date, receiptId: Number(choice) } });
                     }}
                   />
                 ))}
@@ -199,7 +199,7 @@ function MonthView({ month: mo }: { month: Month }) {
                   size="lg"
                   disabled={mo.blockers.length > 0 || choosing}
                   onClick={() => {
-                    if (window.confirm(m.close_confirm())) close.mutate({ path: { month: mo.month } });
+                    if (window.confirm(m.close_confirm())) close.mutate({ month: mo.month });
                   }}
                 >
                   <LockIcon />
@@ -236,7 +236,7 @@ function MonthView({ month: mo }: { month: Month }) {
 
 function PaidControl({ month: mo, onSuccess }: { month: Month; onSuccess: (m: Month) => void }) {
   const [date, setDate] = useState(todayISO());
-  const paid = useMutation({ ...setMonthPaidMutation(), onSuccess });
+  const paid = useMutation({ ...getSetMonthPaidMutationOptions(), onSuccess });
   if (mo.status === "paid") {
     return (
       <div className="flex items-center justify-between gap-2 text-sm">
@@ -244,7 +244,7 @@ function PaidControl({ month: mo, onSuccess }: { month: Month; onSuccess: (m: Mo
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => paid.mutate({ path: { month: mo.month }, body: { paidOn: "" } })}
+          onClick={() => paid.mutate({ month: mo.month, data: { paidOn: "" } })}
         >
           {m.undo()}
         </Button>
@@ -256,7 +256,7 @@ function PaidControl({ month: mo, onSuccess }: { month: Month; onSuccess: (m: Mo
       className="flex flex-wrap items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        paid.mutate({ path: { month: mo.month }, body: { paidOn: date } });
+        paid.mutate({ month: mo.month, data: { paidOn: date } });
       }}
     >
       <FormField label={m.paid_on_label()} htmlFor="paid" className="min-w-36 flex-1">
@@ -273,7 +273,7 @@ function ReopenDialog({ month, onSuccess }: { month: string; onSuccess: (m: Mont
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const reopen = useMutation({
-    ...reopenMonthMutation(),
+    ...getReopenMonthMutationOptions(),
     onSuccess: (data) => {
       onSuccess(data);
       setOpen(false);
@@ -294,7 +294,7 @@ function ReopenDialog({ month, onSuccess }: { month: string; onSuccess: (m: Mont
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            reopen.mutate({ path: { month }, body: { reason } });
+            reopen.mutate({ month, data: { reason } });
           }}
         >
           <FormField label={m.reason()} htmlFor="reason">

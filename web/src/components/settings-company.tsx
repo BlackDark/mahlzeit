@@ -2,11 +2,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  getSettingsOptions,
-  listRatesOptions,
-  saveSettingsMutation,
-} from "@/api/gen/@tanstack/react-query.gen";
-import type { Settings } from "@/api/gen/types.gen";
+  getGetSettingsQueryOptions,
+  getListRatesQueryOptions,
+  getSaveSettingsMutationOptions,
+} from "@/api/gen/api";
+import type { Settings } from "@/api/gen/model";
 import { Money, taxModelText } from "@/components/common";
 import { CheckboxField, FormField } from "@/components/form-field";
 import { Notice } from "@/components/notice";
@@ -40,16 +40,16 @@ const states: [string, string][] = [
 
 export function CompanyCard() {
   const qc = useQueryClient();
-  const q = useQuery(getSettingsOptions());
+  const q = useQuery(getGetSettingsQueryOptions());
   const [form, setForm] = useState<Settings | null>(null);
   useEffect(() => {
     if (q.data && !form) setForm(q.data);
   }, [q.data, form]);
   const save = useMutation({
-    ...saveSettingsMutation(),
+    ...getSaveSettingsMutationOptions(),
     onSuccess: (data) => {
-      qc.setQueryData(getSettingsOptions().queryKey, data);
-      qc.invalidateQueries({ queryKey: [{ _id: "getMonth" }] });
+      qc.setQueryData(getGetSettingsQueryOptions().queryKey, data);
+      qc.invalidateQueries({ queryKey: ["getMonth"] });
       toast.success(m.saved());
     },
   });
@@ -67,7 +67,7 @@ export function CompanyCard() {
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            save.mutate({ body: form });
+            save.mutate({ data: form });
           }}
         >
           <FormField label={m.company_name()} htmlFor="company">
@@ -178,7 +178,7 @@ export function CompanyCard() {
 }
 
 export function RatesCard() {
-  const q = useQuery(listRatesOptions());
+  const q = useQuery(getListRatesQueryOptions());
   return (
     <Card>
       <CardHeader>

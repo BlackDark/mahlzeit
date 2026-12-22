@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { Day, Month, Receipt } from "@/api/gen/types.gen";
+import type { Day, Month, Receipt } from "@/api/gen/model";
 import { Money, warningWhy } from "@/components/common";
 import { DayMeal } from "@/components/day-meal";
 import { ExplainPopover, HoverHint } from "@/components/explain";

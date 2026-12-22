@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import { setDayMarkMutation, setMonthProveDaysMutation } from "@/api/gen/@tanstack/react-query.gen";
-import type { CalendarDay, Month } from "@/api/gen/types.gen";
+import { getSetDayMarkMutationOptions, getSetMonthProveDaysMutationOptions } from "@/api/gen/api";
+import type { CalendarDay, Month } from "@/api/gen/model";
 import { CheckboxField } from "@/components/form-field";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, intlLocale } from "@/lib/format";
@@ -32,14 +32,14 @@ function nextMark(c: CalendarDay): Mark {
 
 /** The switch between the 15-day limit and proven working days. */
 export function ProveDaysToggle({ month: mo, onSuccess }: { month: Month; onSuccess: (m: Month) => void }) {
-  const prove = useMutation({ ...setMonthProveDaysMutation(), onSuccess });
+  const prove = useMutation({ ...getSetMonthProveDaysMutationOptions(), onSuccess });
   return (
     <CheckboxField
       label={m.prove_days()}
       hint={m.prove_days_hint()}
       checked={mo.result.proveDays}
       disabled={mo.status !== "open" || prove.isPending}
-      onCheckedChange={(checked) => prove.mutate({ path: { month: mo.month }, body: { prove: checked } })}
+      onCheckedChange={(checked) => prove.mutate({ month: mo.month, data: { prove: checked } })}
     />
   );
 }
@@ -55,7 +55,7 @@ export function WorkingDayCalendar({
   month: Month;
   onSuccess: (m: Month) => void;
 }) {
-  const mark = useMutation({ ...setDayMarkMutation(), onSuccess });
+  const mark = useMutation({ ...getSetDayMarkMutationOptions(), onSuccess });
   const cal = mo.result.calendar;
   if (!cal?.length) return null;
   const open = mo.status === "open";
@@ -87,7 +87,7 @@ export function WorkingDayCalendar({
               type="button"
               disabled={!open || mark.isPending}
               aria-label={`${formatDate(c.date)}: ${markText(c) || (c.working ? m.mark_working() : m.mark_free())}`}
-              onClick={() => mark.mutate({ body: { date: c.date, mark: nextMark(c) } })}
+              onClick={() => mark.mutate({ data: { date: c.date, mark: nextMark(c) } })}
               className={cn(
                 "flex min-h-12 flex-col items-start rounded-md p-1 text-left text-xs",
                 c.working ? "bg-primary/15" : "bg-muted text-muted-foreground",

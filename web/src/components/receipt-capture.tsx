@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { CameraIcon, Loader2Icon } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
-import { uploadReceipt, uploadReceiptData } from "@/api/gen/sdk.gen";
+import { uploadReceipt, uploadReceiptData } from "@/api/gen/api";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/lib/api";
 import { m } from "@/paraglide/messages";
@@ -21,26 +21,18 @@ function useUploadReceipts() {
       const results = [];
       for (const file of files) {
         if (isDataFile(file)) {
-          const { data } = await uploadReceiptData({
-            query: { filename: file.name },
-            body: file,
-            throwOnError: true,
-          });
+          const data = await uploadReceiptData(file, { filename: file.name });
           results.push(...data);
           continue;
         }
-        const { data } = await uploadReceipt({
-          query: { filename: file.name },
-          body: file,
-          throwOnError: true,
-        });
+        const data = await uploadReceipt(file, { filename: file.name });
         results.push(data);
       }
       return results;
     },
     onSuccess: (r) => {
-      qc.invalidateQueries({ queryKey: [{ _id: "listReceipts" }] });
-      qc.invalidateQueries({ queryKey: [{ _id: "getMonth" }] });
+      qc.invalidateQueries({ queryKey: ["listReceipts"] });
+      qc.invalidateQueries({ queryKey: ["getMonth"] });
       toast.success(m.receipt_uploaded({ count: String(r.length) }));
     },
     onError: (err) => toast.error(errorText(err), { style: { whiteSpace: "pre-line" } }),
