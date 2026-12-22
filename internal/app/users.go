@@ -35,7 +35,6 @@ func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	return &u, nil
 }
 
-// UserByID loads a user.
 func (a *App) UserByID(ctx context.Context, id int64) (*User, error) {
 	return scanUser(a.DB.QueryRowContext(ctx, `SELECT `+userCols+` FROM users u JOIN employees e ON e.user_id = u.id WHERE u.id = ?`, id))
 }
@@ -111,14 +110,12 @@ func (a *App) Setup(ctx context.Context, token, wantToken, username, name, passw
 	return a.UserByID(ctx, id)
 }
 
-// ProfileInput updates the user's own profile.
 type ProfileInput struct {
 	Name  string `json:"name" minLength:"1" maxLength:"200"`
 	Email string `json:"email" maxLength:"200" required:"false"`
 	Theme string `json:"theme" enum:"dark,light,system"`
 }
 
-// UpdateProfile saves profile fields.
 func (a *App) UpdateProfile(ctx context.Context, u *User, in ProfileInput) (*User, error) {
 	err := a.tx(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, `UPDATE users SET name = ?, email = ?, theme = ? WHERE id = ?`, strings.TrimSpace(in.Name), strings.TrimSpace(in.Email), in.Theme, u.ID); err != nil {

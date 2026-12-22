@@ -114,7 +114,6 @@ func (d *Dav) List(ctx context.Context) ([]Entry, error) {
 	return out, nil
 }
 
-// Open fetches a file.
 func (d *Dav) Open(ctx context.Context, href string) (io.ReadCloser, error) {
 	req, err := d.request(ctx, http.MethodGet, href, nil)
 	if err != nil {
@@ -164,7 +163,6 @@ func (d *Dav) Move(ctx context.Context, href, dest string) error {
 	return nil
 }
 
-// Delete removes a file.
 func (d *Dav) Delete(ctx context.Context, href string) error {
 	req, err := d.request(ctx, http.MethodDelete, href, nil)
 	if err != nil {

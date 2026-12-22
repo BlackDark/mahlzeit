@@ -71,7 +71,6 @@ export function AppShell() {
       >
         {m.skip_to_content()}
       </a>
-      {/* Desktop sidebar */}
       <Sidebar collapsible="none" className="sticky top-0 hidden h-dvh border-r md:flex">
         <SidebarHeader className="flex-row items-center px-5 py-5">
           <Logo />
@@ -107,7 +106,6 @@ export function AppShell() {
       </Sidebar>
 
       <div className="min-w-0 flex-1">
-        {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden">
           <div className="flex items-center gap-2">
             <Logo />

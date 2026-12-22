@@ -215,10 +215,8 @@ func backup(args []string) error {
 	return nil
 }
 
-// verify checks every stored original and report against its recorded
-// SHA-256; run it after a restore.
-// revokeTokens deletes every agent token; run it after a restore or a
-// downgrade, before the server accepts requests again.
+// revokeTokens deletes every agent token and session; run it after a restore
+// or a downgrade, before the server accepts requests again.
 func revokeTokens() error {
 	cfg, err := LoadConfig()
 	if err != nil {
@@ -238,6 +236,8 @@ func revokeTokens() error {
 	return nil
 }
 
+// verify checks every stored original and report against its recorded
+// SHA-256; run it after a restore.
 func verify() error {
 	cfg, err := LoadConfig()
 	if err != nil {
