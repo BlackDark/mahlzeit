@@ -8,7 +8,6 @@
       "!src/routeTree.gen.ts",
       "!dist",
       "!openapi.json",
-      "!tools/codegen/node_modules",
       "!.tanstack",
       "!project.inlang",
       "!playwright-report",

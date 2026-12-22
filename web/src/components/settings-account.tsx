@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { changePasswordMutation, updateMeMutation } from "@/api/gen/@tanstack/react-query.gen";
+import { getChangePasswordMutationOptions, getUpdateMeMutationOptions } from "@/api/gen/api";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,7 @@ export function ProfileCard() {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const update = useMutation({
-    ...updateMeMutation(),
+    ...getUpdateMeMutationOptions(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: sessionQuery.queryKey });
       toast.success(m.saved());
@@ -26,7 +26,7 @@ export function ProfileCard() {
   });
   const setTheme = (theme: Theme) => {
     applyTheme(theme);
-    update.mutate({ body: { name, email, theme } });
+    update.mutate({ data: { name, email, theme } });
   };
   return (
     <Card>
@@ -38,7 +38,7 @@ export function ProfileCard() {
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            update.mutate({ body: { name, email, theme: user.theme } });
+            update.mutate({ data: { name, email, theme: user.theme } });
           }}
         >
           <FormField label={m.name()} htmlFor="name">
@@ -79,7 +79,7 @@ export function PasswordCard() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const change = useMutation({
-    ...changePasswordMutation(),
+    ...getChangePasswordMutationOptions(),
     onSuccess: () => {
       setCurrent("");
       setNext("");
@@ -100,7 +100,7 @@ export function PasswordCard() {
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            change.mutate({ body: { current, next } });
+            change.mutate({ data: { current, next } });
           }}
         >
           {user.hasPassword ? (

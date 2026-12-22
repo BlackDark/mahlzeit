@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2Icon, FileTextIcon } from "lucide-react";
-import { listMonthsOptions } from "@/api/gen/@tanstack/react-query.gen";
-import type { MonthSummary, ReportRef } from "@/api/gen/types.gen";
+import { getListMonthsQueryOptions } from "@/api/gen/api";
+import type { MonthSummary, ReportRef } from "@/api/gen/model";
 import { Money, MonthStatusBadge, PageHeader } from "@/components/common";
 import { EmptyState } from "@/components/empty-state";
 import { HoverHint } from "@/components/explain";
@@ -37,7 +37,7 @@ function Reports() {
   const status: FilterStatus = search.status ?? "unpaid";
   const navigate = useNavigate({ from: Route.fullPath });
   const isMobile = useIsMobile();
-  const q = useQuery(listMonthsOptions());
+  const q = useQuery(getListMonthsQueryOptions());
   const months = q.data ?? [];
 
   const years = Array.from(new Set(months.map((mo) => mo.month.slice(0, 4))))

@@ -12,7 +12,7 @@ New slow step → cache it (main saves, PRs restore, key on the lockfile), skip 
 ## Stack
 
 Presets: https://github.com/BlackDark/agent-presets (aligned 2026-12-18; read `stack/core.md` or the relevant preset when choosing a new library/pattern or when asked to align with presets — bump the date after aligning; do not fetch during routine edits).
-Deviations: Go backend (Huma, code-first OpenAPI) + React SPA with a Hey API client instead of TanStack Start; Typst CLI for PDFs. Why: [docs/adr/0001](docs/adr/0001-stack-and-separate-app.md). Hey API runs with TypeScript 6 in `web/tools/codegen` until TypeScript 7.1.
+Deviations: Go backend (Huma, code-first OpenAPI) + React SPA with an Orval client instead of TanStack Start; Typst CLI for PDFs. Why: [docs/adr/0001](docs/adr/0001-stack-and-separate-app.md), [0005](docs/adr/0005-orval-client.md).
 Own code instead of a library: none.
 Size budget: none.
 

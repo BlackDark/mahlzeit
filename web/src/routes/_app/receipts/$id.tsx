@@ -12,16 +12,16 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  checkReceiptMutation,
-  deleteReceiptMutation,
-  getReceiptOptions,
-  getSettingsOptions,
-  retryExtractionMutation,
-  uncheckReceiptMutation,
-  updateReceiptMutation,
-} from "@/api/gen/@tanstack/react-query.gen";
-import { listReceipts } from "@/api/gen/sdk.gen";
-import type { Receipt, ReceiptInput } from "@/api/gen/types.gen";
+  getCheckReceiptMutationOptions,
+  getDeleteReceiptMutationOptions,
+  getGetReceiptQueryOptions,
+  getGetSettingsQueryOptions,
+  getRetryExtractionMutationOptions,
+  getUncheckReceiptMutationOptions,
+  getUpdateReceiptMutationOptions,
+  listReceipts,
+} from "@/api/gen/api";
+import type { Receipt, ReceiptInput } from "@/api/gen/model";
 import { extractionText, isExtractionActive, ReceiptStatusBadge } from "@/components/common";
 import { FormField } from "@/components/form-field";
 import { Notice } from "@/components/notice";
@@ -56,7 +56,7 @@ const hasFieldWarning = (r: Receipt, field: keyof Form) =>
 function CheckReceipt() {
   const id = Number(Route.useParams().id);
   const q = useQuery({
-    ...getReceiptOptions({ path: { id } }),
+    ...getGetReceiptQueryOptions(id),
     refetchInterval: (q) => (isExtractionActive(q.state.data?.extraction ?? "") ? 1500 : false),
   });
   const r = q.data;
@@ -70,7 +70,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
   const navigate = useNavigate();
   const [form, setForm] = useState<Form>(() => toForm(r));
   const [dirty, setDirty] = useState(false);
-  const settings = useQuery(getSettingsOptions());
+  const settings = useQuery(getGetSettingsQueryOptions());
   const separateMealPrice = settings.data?.readMealPrice || r.mealPrice > 0;
   // Values read in the background fill the form until the user types.
   useEffect(() => {
@@ -102,19 +102,19 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
     note: form.note,
   });
   const refresh = () => {
-    qc.invalidateQueries({ queryKey: [{ _id: "listReceipts" }] });
-    qc.invalidateQueries({ queryKey: [{ _id: "getMonth" }] });
-    qc.invalidateQueries({ queryKey: [{ _id: "getReceipt" }] });
+    qc.invalidateQueries({ queryKey: ["listReceipts"] });
+    qc.invalidateQueries({ queryKey: ["getMonth"] });
+    qc.invalidateQueries({ queryKey: ["getReceipt"] });
   };
 
   const next = async () => {
-    const { data } = await listReceipts({ query: { status: "pending" }, throwOnError: true });
+    const data = await listReceipts({ status: "pending" });
     const other = data.find((x) => x.id !== r.id);
     if (other) navigate({ to: "/receipts/$id", params: { id: String(other.id) } });
     else navigate({ to: "/receipts" });
   };
   const check = useMutation({
-    ...checkReceiptMutation(),
+    ...getCheckReceiptMutationOptions(),
     onSuccess: () => {
       refresh();
       toast.success(m.receipt_checked());
@@ -122,17 +122,17 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
     },
   });
   const save = useMutation({
-    ...updateReceiptMutation(),
+    ...getUpdateReceiptMutationOptions(),
     onSuccess: () => {
       refresh();
       setDirty(false);
       toast.success(m.saved());
     },
   });
-  const uncheck = useMutation({ ...uncheckReceiptMutation(), onSuccess: refresh });
-  const retry = useMutation({ ...retryExtractionMutation(), onSuccess: refresh });
+  const uncheck = useMutation({ ...getUncheckReceiptMutationOptions(), onSuccess: refresh });
+  const retry = useMutation({ ...getRetryExtractionMutationOptions(), onSuccess: refresh });
   const remove = useMutation({
-    ...deleteReceiptMutation(),
+    ...getDeleteReceiptMutationOptions(),
     onSuccess: () => {
       refresh();
       navigate({ to: "/receipts" });
@@ -163,11 +163,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
         </div>
       </div>
       {r.extraction === "failed" ? (
-        <ExtractionFailed
-          receipt={r}
-          onRetry={() => retry.mutate({ path: { id: r.id } })}
-          retrying={retry.isPending}
-        />
+        <ExtractionFailed receipt={r} onRetry={() => retry.mutate({ id: r.id })} retrying={retry.isPending} />
       ) : null}
       <ReceiptWarningsAlert receipt={r} />
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem]">
@@ -201,8 +197,8 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (r.status === "pending") check.mutate({ path: { id: r.id }, body: body() });
-                else save.mutate({ path: { id: r.id }, body: body() });
+                if (r.status === "pending") check.mutate({ id: r.id, data: body() });
+                else save.mutate({ id: r.id, data: body() });
               }}
             >
               <FormField
@@ -299,7 +295,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                     type="button"
                     variant="outline"
                     disabled={busy || amountsInvalid}
-                    onClick={() => save.mutate({ path: { id: r.id }, body: body() })}
+                    onClick={() => save.mutate({ id: r.id, data: body() })}
                   >
                     {m.save()}
                   </Button>
@@ -312,7 +308,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => uncheck.mutate({ path: { id: r.id } })}
+                    onClick={() => uncheck.mutate({ id: r.id })}
                     disabled={uncheck.isPending}
                   >
                     <RotateCcwIcon />
@@ -329,7 +325,7 @@ function ReceiptForm({ receipt: r }: { receipt: Receipt }) {
                   variant="outline"
                   disabled={r.archived || busy}
                   onClick={() => {
-                    if (window.confirm(m.delete_receipt_confirm())) remove.mutate({ path: { id: r.id } });
+                    if (window.confirm(m.delete_receipt_confirm())) remove.mutate({ id: r.id });
                   }}
                 >
                   <Trash2Icon />

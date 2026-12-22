@@ -12,7 +12,7 @@ import {
   UtensilsIcon,
 } from "lucide-react";
 import type * as React from "react";
-import { logoutMutation } from "@/api/gen/@tanstack/react-query.gen";
+import { getLogoutMutationOptions } from "@/api/gen/api";
 import { ReceiptCapture } from "@/components/receipt-capture";
 import {
   DropdownMenu,
@@ -55,7 +55,7 @@ export function AppShell() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const logout = useMutation({
-    ...logoutMutation(),
+    ...getLogoutMutationOptions(),
     onSuccess: (data) => {
       qc.clear();
       qc.setQueryData(sessionQuery.queryKey, data);
@@ -93,7 +93,7 @@ export function AppShell() {
           <SidebarMenu className="gap-0.5">
             <SidebarNavItem item={{ to: "/settings", label: m.nav_settings, icon: SettingsIcon }} />
             <SidebarMenuItem>
-              <SidebarMenuButton className={sidebarItem} onClick={() => logout.mutate({})}>
+              <SidebarMenuButton className={sidebarItem} onClick={() => logout.mutate()}>
                 <LogOutIcon />
                 {m.logout()}
               </SidebarMenuButton>
@@ -126,7 +126,7 @@ export function AppShell() {
                 <SettingsIcon />
                 {m.nav_settings()}
               </DropdownMenuItem>
-              <DropdownMenuItem className="px-2.5 py-2" onClick={() => logout.mutate({})}>
+              <DropdownMenuItem className="px-2.5 py-2" onClick={() => logout.mutate()}>
                 <LogOutIcon />
                 {m.logout()}
               </DropdownMenuItem>

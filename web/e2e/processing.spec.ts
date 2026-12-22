@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Receipt } from "../src/api/gen/types.gen";
+import type { Receipt } from "../src/api/gen/model";
 import { login, receiptPng } from "./helpers";
 
 // Public API boundary fixture controls timing and errors; worker behavior is

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { listMonthsOptions } from "@/api/gen/@tanstack/react-query.gen";
-import type { MonthSummary } from "@/api/gen/types.gen";
+import { getListMonthsQueryOptions } from "@/api/gen/api";
+import type { MonthSummary } from "@/api/gen/model";
 import { Money, MonthStatusBadge, PageHeader } from "@/components/common";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ function MonthOverviewPage() {
   const current = currentMonth();
   const year = searchYear ?? Number(current.slice(0, 4));
   const navigate = useNavigate({ from: Route.fullPath });
-  const q = useQuery(listMonthsOptions());
+  const q = useQuery(getListMonthsQueryOptions());
 
   const byMonth = new Map<string, MonthSummary>();
   for (const mo of q.data ?? []) byMonth.set(mo.month, mo);

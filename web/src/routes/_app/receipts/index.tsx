@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRightIcon, FolderIcon, MailIcon, ReceiptIcon } from "lucide-react";
-import { listReceiptsOptions } from "@/api/gen/@tanstack/react-query.gen";
-import type { ListReceiptsData } from "@/api/gen/types.gen";
+import { getListReceiptsQueryOptions } from "@/api/gen/api";
+import type { ListReceiptsParams } from "@/api/gen/model";
 import {
   extractionText,
   isExtractionActive,
@@ -27,7 +27,7 @@ import { m } from "@/paraglide/messages";
 
 type Status = "" | "pending" | "checked" | "undated";
 // Derived from the generated API type: a new enum value breaks the Record below until it has a label.
-type Query = NonNullable<ListReceiptsData["query"]>;
+type Query = NonNullable<ListReceiptsParams>;
 type Reading = Exclude<Query["reading"], "" | undefined>;
 type Source = Exclude<Query["source"], "" | undefined>;
 type Search = { month?: string; status?: Status; reading?: Reading; source?: Source; warnings?: true };
@@ -76,14 +76,12 @@ function Receipts() {
   const status = search.status ?? "";
   const navigate = useNavigate({ from: Route.fullPath });
   const q = useQuery({
-    ...listReceiptsOptions({
+    ...getListReceiptsQueryOptions({
       // "undated" is a view, not an API status: it maps to undated=true. month="all" omits the month filter.
-      query: {
-        ...(status === "undated" ? { undated: true } : allMonths ? { status } : { month, status }),
-        reading: search.reading,
-        source: search.source,
-        warnings: search.warnings,
-      },
+      ...(status === "undated" ? { undated: true } : allMonths ? { status } : { month, status }),
+      reading: search.reading,
+      source: search.source,
+      warnings: search.warnings,
     }),
     refetchInterval: (q) => (q.state.data?.some((r) => isExtractionActive(r.extraction)) ? 2000 : false),
   });

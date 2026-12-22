@@ -1,9 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { client } from "@/api/gen/client.gen";
 import { m } from "@/paraglide/messages";
-
-client.setConfig({ baseUrl: "", credentials: "same-origin", throwOnError: true });
 
 /** Error body of the API (see internal/api ErrorModel). */
 export type ApiError = {

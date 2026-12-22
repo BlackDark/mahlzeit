@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { getSettingsOptions, setDayMealMutation } from "@/api/gen/@tanstack/react-query.gen";
-import type { Day, Month } from "@/api/gen/types.gen";
+import { getGetSettingsQueryOptions, getSetDayMealMutationOptions } from "@/api/gen/api";
+import type { Day, Month } from "@/api/gen/model";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatDate } from "@/lib/format";
 import { m } from "@/paraglide/messages";
@@ -21,8 +21,8 @@ export function DayMeal({
   editable: boolean;
   onSuccess: (m: Month) => void;
 }) {
-  const settings = useQuery(getSettingsOptions());
-  const set = useMutation({ ...setDayMealMutation(), onSuccess });
+  const settings = useQuery(getGetSettingsQueryOptions());
+  const set = useMutation({ ...getSetDayMealMutationOptions(), onSuccess });
   // Reports frozen before meals existed carry none: they were lunch.
   const meal = d.meal ?? "lunch";
   if (!editable) return meal === "lunch" ? null : <span>{mealText(meal)}</span>;
@@ -32,7 +32,7 @@ export function DayMeal({
       aria-label={m.meal_on({ date: formatDate(d.date) })}
       value={meal}
       disabled={set.isPending}
-      onChange={(e) => set.mutate({ body: { date: d.date, meal: e.target.value as Meal } })}
+      onChange={(e) => set.mutate({ data: { date: d.date, meal: e.target.value as Meal } })}
       size="sm"
       className="ml-auto"
     >

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { getReaderStatusOptions } from "@/api/gen/@tanstack/react-query.gen";
+import { getGetReaderStatusQueryOptions } from "@/api/gen/api";
 import { ConnectionCheck } from "@/components/connection-check";
 import { Notice } from "@/components/notice";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { m } from "@/paraglide/messages";
 
 export function ReaderInfoCard() {
-  const q = useQuery(getReaderStatusOptions());
+  const q = useQuery(getGetReaderStatusQueryOptions());
   const info = q.data;
   const efforts: Record<string, string> = {
     low: m.reader_effort_low(),

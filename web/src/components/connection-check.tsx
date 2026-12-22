@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { checkConnectionMutation } from "@/api/gen/@tanstack/react-query.gen";
+import { getCheckConnectionMutationOptions } from "@/api/gen/api";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
@@ -13,7 +13,7 @@ export function ConnectionCheck({
   enabled: boolean;
   label: string;
 }) {
-  const check = useMutation(checkConnectionMutation());
+  const check = useMutation(getCheckConnectionMutationOptions());
   return (
     <div className="grid gap-2">
       <Button
@@ -22,7 +22,7 @@ export function ConnectionCheck({
         aria-label={label}
         aria-busy={check.isPending}
         disabled={!enabled || check.isPending}
-        onClick={() => check.mutate({ path: { service } })}
+        onClick={() => check.mutate({ service })}
       >
         {check.isPending ? m.connection_checking() : label}
       </Button>

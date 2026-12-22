@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRightIcon, ReceiptIcon } from "lucide-react";
-import { getMonthOptions, listReceiptsOptions } from "@/api/gen/@tanstack/react-query.gen";
+import { getGetMonthQueryOptions, getListReceiptsQueryOptions } from "@/api/gen/api";
 import {
   extractionText,
   isExtractionActive,
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/_app/")({ component: Start });
 
 function Start() {
   const month = currentMonth();
-  const monthQ = useQuery(getMonthOptions({ path: { month } }));
+  const monthQ = useQuery(getGetMonthQueryOptions(month));
   const pendingQ = useQuery({
-    ...listReceiptsOptions({ query: { status: "pending" } }),
+    ...getListReceiptsQueryOptions({ status: "pending" }),
     refetchInterval: (q) => (q.state.data?.some((r) => isExtractionActive(r.extraction)) ? 2000 : false),
   });
   const mo = monthQ.data;
