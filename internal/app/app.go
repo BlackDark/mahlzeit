@@ -87,7 +87,6 @@ type App struct {
 	now         func() time.Time
 }
 
-// New creates the services.
 func New(db *sql.DB, cfg Config, log *slog.Logger, ex Extractor) (*App, error) {
 	files, err := NewFiles(cfg.DataDir)
 	if err != nil {

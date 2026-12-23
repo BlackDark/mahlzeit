@@ -16,7 +16,6 @@ type mailState struct {
 	s  MailStatus
 }
 
-// MailStatus returns the current mail import state.
 func (a *App) MailStatus() MailStatus {
 	a.mail.mu.Lock()
 	defer a.mail.mu.Unlock()

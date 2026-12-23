@@ -121,7 +121,6 @@
   keywords: ("Essenszuschuss", "EZ-" + s.month, s.employeeName, s.company.name),
 )
 
-// ── Title ──────────────────────────────────────────────────────────────
 #grid(
   columns: (1fr, auto),
   align: (left + bottom, right + bottom),
@@ -166,7 +165,6 @@
   block(fill: rgb("#fef9c3"), inset: 7pt, radius: 3pt, width: 100%, text(size: 8pt)[*Korrektur gegenüber Version #(s.version - 1):* #s.reopenReason])
 }
 
-// ── Summary ────────────────────────────────────────────────────────────
 #section("Zusammenfassung")
 #block(stroke: 0.8pt + line-color, radius: 5pt, inset: 10pt, width: 100%)[
   #set text(size: 9.5pt)
@@ -211,7 +209,6 @@
   ]
 }
 
-// ── Days ───────────────────────────────────────────────────────────────
 #section("Tage")
 #data-table(
   columns: (auto, auto, auto, 1fr, auto, auto, auto, auto),
@@ -240,7 +237,6 @@
   footer: ("", "", "", "Summe", money(t.receipts), money(t.allowance), money(t.taxFree), money(t.taxable)),
 )
 
-// ── Working days ───────────────────────────────────────────────────────
 #let mark-label = (vacation: "Urlaub", sick: "Krank", off: "Frei", worked: "gearbeitet")
 #if proven {
   section("Arbeitstage")
@@ -271,7 +267,6 @@
   text(size: 7.6pt, fill: muted)[Arbeitstage hell hinterlegt, Tage mit Beleg umrandet. Montag bis Freitag ohne Feiertag sind Arbeitstage, sofern nicht als Urlaub, Krank oder Frei erfasst; gearbeitete Wochenend- und Feiertage sind einzeln erfasst. Mehr als 15 Zuschüsse im Monat nur für nachgewiesene Arbeitstage (R 8.1 Abs. 7 Nr. 4 LStR).]
 }
 
-// ── Receipts ───────────────────────────────────────────────────────────
 #section("Belege")
 #let partly-meal(x) = x.at("mealPrice", default: 0) > 0 and x.mealPrice < x.total
 #data-table(
@@ -296,7 +291,6 @@
   [#line(length: 100%, stroke: 0.5pt) #text(size: 7.6pt, fill: muted)[Ort, Datum, Unterschrift Arbeitgeber]],
 )
 
-// ── Appendix ───────────────────────────────────────────────────────────
 #for x in s.receipts.filter(x => x.at("file", default: none) != none) {
   let pages = if x.mime == "application/pdf" { range(1, x.pages + 1) } else { (1,) }
   for p in pages {

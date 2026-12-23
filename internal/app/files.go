@@ -20,7 +20,6 @@ type Files struct {
 
 var keyPattern = regexp.MustCompile(`^(files|exports)/[0-9a-f]{2}/[0-9a-f]{32}(\.[a-z]{2,4})?$`)
 
-// NewFiles prepares the storage directories.
 func NewFiles(dataDir string) (*Files, error) {
 	f := &Files{root: dataDir}
 	for _, d := range []string{"files", "exports"} {
@@ -86,7 +85,6 @@ func (f *Files) Put(area, ext string, r io.Reader, limit int64) (key, sum string
 	return key, hex.EncodeToString(h.Sum(nil)), n, nil
 }
 
-// Read returns a stored file's bytes.
 func (f *Files) Read(key string) ([]byte, error) {
 	p, err := f.path(key)
 	if err != nil {

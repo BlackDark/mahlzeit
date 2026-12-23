@@ -21,7 +21,6 @@ type folderState struct {
 	s  FolderStatus
 }
 
-// FolderStatus returns the current folder import state.
 func (a *App) FolderStatus() FolderStatus {
 	a.folder.mu.Lock()
 	defer a.folder.mu.Unlock()

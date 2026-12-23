@@ -36,7 +36,6 @@ func (a *App) loadSettings(ctx context.Context, q querier, employeeID int64) (*e
 	return s, notFound(err)
 }
 
-// GetSettings returns the account's settings.
 func (a *App) GetSettings(ctx context.Context, u *User) (*Settings, error) {
 	s, err := a.loadSettings(ctx, a.DB, u.EmployeeID)
 	if err != nil {

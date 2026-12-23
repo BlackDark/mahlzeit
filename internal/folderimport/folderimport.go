@@ -66,7 +66,6 @@ type sighting struct {
 	at   time.Time
 }
 
-// NewTracker creates an empty tracker.
 func NewTracker() *Tracker { return &Tracker{seen: map[string]sighting{}} }
 
 // settled reports whether the file is no longer being written.
