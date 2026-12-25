@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, mockPendingReceipts } from "./helpers";
+import { login, mockPendingReceipts, pendingReceipts } from "./helpers";
 
 // Runs after the desktop flow, so the account exists.
 test.beforeEach(async ({ page }) => {
@@ -29,28 +29,7 @@ test("/: pending list shows at most 6 items with a link to all pending receipts 
     if (url.pathname === "/api/receipts" && route.request().method() === "GET") {
       // Honor month filter like the backend: undated receipts are excluded when a month is passed.
       const month = url.searchParams.get("month");
-      const all = Array.from({ length: 12 }, (_, i) => ({
-        id: 6000 + i,
-        status: "pending",
-        source: "upload",
-        number: "",
-        archived: false,
-        filename: `undated-${i}.png`,
-        mime: "image/png",
-        pages: 1,
-        date: "",
-        total: 0,
-        mealPrice: 0,
-        merchant: `Bäckerei Nr. ${i + 1}`,
-        note: "",
-        mailFrom: "",
-        extraction: "done",
-        extracted: {},
-        createdAt: new Date().toISOString(),
-        checkedAt: "",
-        warnings: [],
-      }));
-      return route.fulfill({ json: month ? [] : all });
+      return route.fulfill({ json: month ? [] : pendingReceipts(12) });
     }
     return route.fallback();
   });

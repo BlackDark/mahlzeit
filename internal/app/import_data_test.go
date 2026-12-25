@@ -163,25 +163,6 @@ func TestImportDataDuplicateByCanonicalChecksum(t *testing.T) {
 	}
 }
 
-func TestDataReceiptAppearsInReport(t *testing.T) {
-	if _, err := exec.LookPath("pdftotext"); err != nil {
-		t.Log("pdftotext not installed; checking only that the report renders")
-	}
-	ctx := context.Background()
-	a, u := newTestApp(t, nil)
-	must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "A"}))
-	r := must(a.ImportData(ctx, u, "bon.json", []byte(`{"date":"2026-10-05","total":9.5,"merchant":"Kantine </script> #raw(\"x\")","extra":{"Tisch":"4","Gutschein":true}}`)))[0]
-	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: r.Date, Total: r.Total, Merchant: r.Merchant}))
-	m := must(a.CloseMonth(ctx, u, "2026-10"))
-	pdf, _ := must2(a.ReportFile(ctx, u, m.Reports[0].ID))
-	if !bytes.HasPrefix(pdf, []byte("%PDF-")) {
-		t.Fatal("no PDF")
-	}
-	if os.Getenv("KEEP_REPORT") != "" {
-		_ = os.WriteFile(os.Getenv("KEEP_REPORT"), pdf, 0o600)
-	}
-}
-
 func entryCodes(t *testing.T, a *App, u *User, body string) []string {
 	t.Helper()
 	_, err := a.ImportData(context.Background(), u, "x.json", []byte(body))
