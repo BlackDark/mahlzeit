@@ -138,7 +138,7 @@ try {
 
     // Ensure dark mode & English UI for README screenshots.
     await page.evaluate(() => {
-      localStorage.setItem("mahlzeit-theme", "dark");
+      localStorage.setItem("mahlzeit.theme", "dark");
       document.documentElement.classList.add("dark");
     });
 
@@ -158,7 +158,7 @@ try {
     const mobilePage = await mobileCtx.newPage();
     await mobilePage.goto(`${baseURL}/month/${month}`, { waitUntil: "networkidle" });
     await mobilePage.evaluate(() => {
-      localStorage.setItem("mahlzeit-theme", "dark");
+      localStorage.setItem("mahlzeit.theme", "dark");
       document.documentElement.classList.add("dark");
     });
     await mobilePage.waitForTimeout(400);
