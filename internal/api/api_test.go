@@ -66,3 +66,22 @@ func TestPasswordLoginAndAccess(t *testing.T) {
 		t.Fatalf("after logout: %d", st)
 	}
 }
+
+func TestPasswordChangeKeepsOnlyTheCallersSession(t *testing.T) {
+	s := newServer(t)
+	caller := s.client(t)
+	caller.setup()
+	other := s.client(t)
+	if st := other.do("POST", "/api/login", map[string]any{"username": "max", "password": "correct horse battery"}, nil); st != 200 {
+		t.Fatalf("login: %d", st)
+	}
+	if st := caller.do("POST", "/api/me/password", map[string]any{"current": "correct horse battery", "next": "a new long password"}, nil); st != 204 {
+		t.Fatalf("change password: %d", st)
+	}
+	if st := caller.do("GET", "/api/me", nil, nil); st != 200 {
+		t.Fatalf("caller after the change: %d", st)
+	}
+	if st := other.do("GET", "/api/me", nil, nil); st != 401 {
+		t.Fatalf("other session after the change: %d", st)
+	}
+}
