@@ -75,11 +75,13 @@ func TestImportUnreadKeepsUnreadableMail(t *testing.T) {
 		imported, inbox, processed int
 		outcome                    string
 	}{
-		"readable, delete":                {sample, true, 2, 0, 0, ""},
-		"truncated, delete":               {truncated, true, 2, 1, 0, "mail.unreadable"},
-		"truncated, move":                 {truncated, false, 2, 0, 1, "mail.unreadable"},
-		"unknown encoding, delete":        {"From: max@example.com\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: x-unknown\r\n\r\nabc", true, 0, 1, 0, "mail.unreadable"},
-		"truncated, other sender, delete": {strings.Replace(truncated, "Max@Example.com", "eve@example.com", 1), true, 0, 0, 0, "sender not allowed: eve@example.com"},
+		"readable, delete":                       {sample, true, 2, 0, 0, ""},
+		"truncated, delete":                      {truncated, true, 2, 1, 0, "mail.unreadable"},
+		"truncated, move":                        {truncated, false, 2, 0, 1, "mail.unreadable"},
+		"unknown encoding, delete":               {"From: max@example.com\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: x-unknown\r\n\r\nabc", true, 0, 1, 0, "mail.unreadable"},
+		"unknown encoding, other sender, delete": {"From: eve@example.com\r\nContent-Type: image/jpeg\r\nContent-Transfer-Encoding: x-unknown\r\n\r\nabc", true, 0, 0, 0, "sender not allowed: eve@example.com"},
+		"unreadable sender, delete":              {strings.Replace(sample, "Max@Example.com", "max@@", 1), true, 0, 1, 0, "mail.unreadable"},
+		"truncated, other sender, delete":        {strings.Replace(truncated, "Max@Example.com", "eve@example.com", 1), true, 0, 0, 0, "sender not allowed: eve@example.com"},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {

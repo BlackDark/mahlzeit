@@ -240,15 +240,22 @@ var receiptTypes = map[string]string{"image/jpeg": ".jpg", "image/png": ".png", 
 // It skips a part it cannot read and reports that in Mail.Unreadable.
 func Parse(raw []byte) *Mail {
 	m := &Mail{}
-	r, err := mail.CreateReader(bytes.NewReader(raw))
-	if r == nil {
+	e, err := message.Read(bytes.NewReader(raw))
+	if e == nil {
 		m.Unreadable = err
 		return m
 	}
+	r := mail.NewReader(e)
 	m.MessageID, _ = r.Header.MessageID()
 	m.Subject, _ = r.Header.Subject()
-	if from, err := r.Header.AddressList("From"); err == nil && len(from) > 0 {
+	from, fromErr := r.Header.AddressList("From")
+	if len(from) > 0 {
 		m.From = strings.ToLower(from[0].Address)
+	}
+	m.Unreadable = fromErr
+	if message.IsUnknownEncoding(err) {
+		m.Unreadable = err
+		return m
 	}
 	for {
 		p, err := r.NextPart()
