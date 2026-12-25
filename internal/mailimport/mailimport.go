@@ -18,6 +18,7 @@ import (
 
 	"github.com/emersion/go-imap/v2"
 	"github.com/emersion/go-imap/v2/imapclient"
+	"github.com/emersion/go-message"
 	_ "github.com/emersion/go-message/charset" // decode non-UTF-8 headers
 	"github.com/emersion/go-message/mail"
 
@@ -56,6 +57,7 @@ type Mail struct {
 	From        string
 	Subject     string
 	Attachments []Attachment
+	Unreadable  error // why parts are missing from Attachments, nil when none are
 }
 
 // Run polls until ctx ends.
@@ -105,6 +107,10 @@ func poll(ctx context.Context, cfg Config, a *app.App, log *slog.Logger) (int, e
 		return 0, fmt.Errorf("login: %w", err)
 	}
 	defer c.Logout()
+	return importUnread(ctx, c, cfg, a, u, log)
+}
+
+func importUnread(ctx context.Context, c *imapclient.Client, cfg Config, a target, u *app.User, log *slog.Logger) (int, error) {
 	if _, err := c.Select(cfg.Folder, nil).Wait(); err != nil {
 		return 0, fmt.Errorf("select %s: %w", cfg.Folder, err)
 	}
@@ -130,17 +136,13 @@ func poll(ctx context.Context, cfg Config, a *app.App, log *slog.Logger) (int, e
 		if len(msgs) == 0 {
 			return imported, fmt.Errorf("fetch: the server returned no mail for UID %d", uid)
 		}
-		m, err := Parse(msgs[0].FindBodySection(section))
+		m := Parse(msgs[0].FindBodySection(section))
+		n, err := importMail(ctx, a, u, cfg, m, log)
+		imported += n
 		if err != nil {
-			log.Warn("mail import: unreadable mail", "uid", uid, "err", err)
-		} else {
-			n, err := importMail(ctx, a, u, cfg, m, log)
-			imported += n
-			if err != nil {
-				return imported, fmt.Errorf("import: %w", err)
-			}
+			return imported, fmt.Errorf("import: %w", err)
 		}
-		if err := finish(c, set, cfg); err != nil {
+		if err := finish(c, set, cfg, mayMissReceipt(cfg, m)); err != nil {
 			return imported, err
 		}
 	}
@@ -155,6 +157,10 @@ func poll(ctx context.Context, cfg Config, a *app.App, log *slog.Logger) (int, e
 // counts as processed; any other error means it must stay for the next run.
 func importMail(ctx context.Context, a target, u *app.User, cfg Config, m *Mail, log *slog.Logger) (int, error) {
 	log.Info("mail import: mail", "attachments", len(m.Attachments))
+	if m.Unreadable != nil && m.From == "" {
+		recordUnreadable(ctx, a, u, m, log)
+		return 0, nil
+	}
 	if !Allowed(cfg.AllowedSenders, m.From) {
 		log.Info("mail import: sender not allowed", "from", m.From)
 		a.Record(ctx, u, app.LogEntry{Source: "mail", Filename: m.Subject, Outcome: "rejected", Message: "sender not allowed: " + m.From})
@@ -183,17 +189,35 @@ func importMail(ctx context.Context, a target, u *app.User, cfg Config, m *Mail,
 		}
 		n++
 	}
+	if m.Unreadable != nil {
+		recordUnreadable(ctx, a, u, m, log)
+	}
 	return n, nil
 }
 
-// finish marks the mail read and moves or deletes it.
-func finish(c *imapclient.Client, set imap.UIDSet, cfg Config) error {
+// mayMissReceipt reports whether the mail has an unreadable part and is not
+// known to come from a sender outside the allowlist.
+func mayMissReceipt(cfg Config, m *Mail) bool {
+	return m.Unreadable != nil && (m.From == "" || Allowed(cfg.AllowedSenders, m.From))
+}
+
+func recordUnreadable(ctx context.Context, a target, u *app.User, m *Mail, log *slog.Logger) {
+	log.Warn("mail import: unreadable mail", "err", m.Unreadable)
+	a.Record(ctx, u, app.LogEntry{Source: "mail", Filename: m.Subject, Outcome: "rejected", Code: "mail.unreadable", Message: "part of the mail could not be read; the mail is kept in the mailbox"})
+}
+
+// finish marks the mail read and moves or deletes it. With keep, a mail that
+// would be deleted stays in its folder instead.
+func finish(c *imapclient.Client, set imap.UIDSet, cfg Config, keep bool) error {
 	flags := []imap.Flag{imap.FlagSeen}
-	if cfg.Delete {
+	if cfg.Delete && !keep {
 		flags = append(flags, imap.FlagDeleted)
 	}
 	if err := c.Store(set, &imap.StoreFlags{Op: imap.StoreFlagsAdd, Flags: flags, Silent: true}, nil).Close(); err != nil {
 		return fmt.Errorf("store flags: %w", err)
+	}
+	if cfg.Delete && keep {
+		return nil
 	}
 	if cfg.Delete {
 		return c.UIDExpunge(set).Close()
@@ -213,12 +237,14 @@ var receiptTypes = map[string]string{"image/jpeg": ".jpg", "image/png": ".png", 
 
 // Parse reads sender, subject and receipt attachments (JPEG, PNG, PDF) of
 // a raw message. Inline images count too: phones often send photos inline.
-func Parse(raw []byte) (*Mail, error) {
-	r, err := mail.CreateReader(bytes.NewReader(raw))
-	if err != nil {
-		return nil, err
-	}
+// It skips a part it cannot read and reports that in Mail.Unreadable.
+func Parse(raw []byte) *Mail {
 	m := &Mail{}
+	r, err := mail.CreateReader(bytes.NewReader(raw))
+	if r == nil {
+		m.Unreadable = err
+		return m
+	}
 	m.MessageID, _ = r.Header.MessageID()
 	m.Subject, _ = r.Header.Subject()
 	if from, err := r.Header.AddressList("From"); err == nil && len(from) > 0 {
@@ -227,38 +253,50 @@ func Parse(raw []byte) (*Mail, error) {
 	for {
 		p, err := r.NextPart()
 		if err == io.EOF {
-			break
+			return m
 		}
-		if err != nil {
-			return m, err
+		if message.IsUnknownEncoding(err) {
+			m.Unreadable = err
+			continue
 		}
-		var name, ctype string
-		switch h := p.Header.(type) {
-		case *mail.AttachmentHeader:
-			name, _ = h.Filename()
-			ctype, _, _ = h.ContentType()
-		case *mail.InlineHeader:
-			ctype, _, _ = h.ContentType()
-			if _, params, err := h.ContentDisposition(); err == nil {
-				name = params["filename"]
-			}
+		// An unknown charset only affects text; the part is still returned.
+		if p == nil {
+			m.Unreadable = err
+			return m
 		}
-		ctype = strings.ToLower(ctype)
-		if ctype == "application/octet-stream" {
-			ctype = mime.TypeByExtension(strings.ToLower(filepath.Ext(name)))
-		}
-		ext, ok := receiptTypes[ctype]
-		if !ok {
+		name, ext := receiptFile(p)
+		if ext == "" {
 			continue
 		}
 		data, err := io.ReadAll(io.LimitReader(p.Body, 30<<20))
 		if err != nil {
-			return m, err
+			m.Unreadable = err
+			continue
 		}
 		if name == "" {
 			name = fmt.Sprintf("mail-%d%s", len(m.Attachments)+1, ext)
 		}
 		m.Attachments = append(m.Attachments, Attachment{Filename: name, Data: data})
 	}
-	return m, nil
+}
+
+// receiptFile returns the file name of a part and the extension of its
+// receipt type, which is empty when the part is not a receipt file.
+func receiptFile(p *mail.Part) (name, ext string) {
+	var ctype string
+	switch h := p.Header.(type) {
+	case *mail.AttachmentHeader:
+		name, _ = h.Filename()
+		ctype, _, _ = h.ContentType()
+	case *mail.InlineHeader:
+		ctype, _, _ = h.ContentType()
+		if _, params, err := h.ContentDisposition(); err == nil {
+			name = params["filename"]
+		}
+	}
+	ctype = strings.ToLower(ctype)
+	if ctype == "application/octet-stream" {
+		ctype = mime.TypeByExtension(strings.ToLower(filepath.Ext(name)))
+	}
+	return name, receiptTypes[ctype]
 }

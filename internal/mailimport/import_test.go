@@ -17,6 +17,7 @@ type fakeApp struct {
 	lookupErr error
 	importErr map[string]error
 	onImport  func()
+	recorded  []app.LogEntry
 }
 
 func (f *fakeApp) MailFileImported(_ context.Context, _ *app.User, _ string, data []byte) (bool, error) {
@@ -34,7 +35,9 @@ func (f *fakeApp) Import(_ context.Context, _ *app.User, _, _ string, data []byt
 	return &app.Receipt{}, nil
 }
 
-func (f *fakeApp) Record(context.Context, *app.User, app.LogEntry) {}
+func (f *fakeApp) Record(_ context.Context, _ *app.User, e app.LogEntry) {
+	f.recorded = append(f.recorded, e)
+}
 
 func runImport(ctx context.Context, f *fakeApp) (int, error) {
 	m := &Mail{MessageID: "m1", From: "max@example.com", Attachments: []Attachment{{Data: []byte("a")}, {Data: []byte("b")}}}

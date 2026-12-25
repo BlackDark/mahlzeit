@@ -1,6 +1,7 @@
 package mailimport
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -18,15 +19,44 @@ const sample = "From: Max <Max@Example.com>\r\n" +
 	"--b1--\r\n"
 
 func TestParse(t *testing.T) {
-	m, err := Parse([]byte(sample))
-	if err != nil {
-		t.Fatal(err)
+	m := Parse([]byte(sample))
+	if m.Unreadable != nil {
+		t.Fatal(m.Unreadable)
 	}
 	if m.From != "max@example.com" || m.Subject != "Mittag" || m.MessageID != "abc@example.com" {
 		t.Fatalf("header: %+v", m)
 	}
 	if len(m.Attachments) != 2 || m.Attachments[0].Filename != "IMG_1.jpg" || m.Attachments[1].Filename != "bon.pdf" || !strings.HasPrefix(string(m.Attachments[1].Data), "%PDF-1") {
 		t.Fatalf("attachments: %+v", m.Attachments)
+	}
+}
+
+func TestParseKeepsReadableAttachments(t *testing.T) {
+	const jpeg = "Content-Disposition: inline; filename=\"IMG_1.jpg\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+	tests := map[string]struct {
+		raw        string
+		names      []string
+		unreadable bool
+	}{
+		"unknown text charset":     {strings.Replace(sample, "text/plain", "text/plain; charset=x-unknown", 1), []string{"IMG_1.jpg", "bon.pdf"}, false},
+		"unknown text encoding":    {strings.Replace(sample, "text/plain", "text/plain\r\nContent-Transfer-Encoding: x-unknown", 1), []string{"IMG_1.jpg", "bon.pdf"}, true},
+		"damaged attachment":       {strings.Replace(sample, jpeg, jpeg+"!!", 1), []string{"bon.pdf"}, true},
+		"missing closing boundary": {strings.Replace(sample, "--b1--\r\n", "", 1), []string{"IMG_1.jpg", "bon.pdf"}, true},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			if tt.raw == sample {
+				t.Fatal("sample not changed")
+			}
+			m := Parse([]byte(tt.raw))
+			var names []string
+			for _, a := range m.Attachments {
+				names = append(names, a.Filename)
+			}
+			if !slices.Equal(names, tt.names) || (m.Unreadable != nil) != tt.unreadable || m.From != "max@example.com" {
+				t.Fatalf("from %q, attachments %v, unreadable %v", m.From, names, m.Unreadable)
+			}
+		})
 	}
 }
 
