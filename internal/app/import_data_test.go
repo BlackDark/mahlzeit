@@ -265,7 +265,7 @@ func TestDataReceiptLongStringsAndMarkupRenderLiterally(t *testing.T) {
 		t.Skip("neither pdftotext nor gs installed; PDF text not checked")
 	}
 	must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "A"}))
-	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: r.Date, Total: r.Total, Merchant: "Kantine"}))
+	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: r.Date, Total: r.Total, Merchant: "*Kantine*"}))
 	m := must(a.CloseMonth(ctx, u, "2026-10"))
 	pdf, _ := must2(a.ReportFile(ctx, u, m.Reports[0].ID))
 	path := t.TempDir() + "/r.pdf"
@@ -282,6 +282,9 @@ func TestDataReceiptLongStringsAndMarkupRenderLiterally(t *testing.T) {
 	}
 	if strings.Contains(text, "root:") || !strings.Contains(text, "#read") {
 		t.Errorf("markup not literal:\n%s", text)
+	}
+	if n := strings.Count(text, "Kantine"); n < 2 || n != strings.Count(text, "*Kantine*") {
+		t.Errorf("merchant markup not literal everywhere:\n%s", text)
 	}
 }
 
