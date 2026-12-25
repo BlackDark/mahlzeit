@@ -130,7 +130,8 @@ func (a *App) UpdateProfile(ctx context.Context, u *User, in ProfileInput) (*Use
 }
 
 // ChangePassword sets a new password; an existing one must be confirmed.
-func (a *App) ChangePassword(ctx context.Context, u *User, current, next string) error {
+// It ends every session except the given one.
+func (a *App) ChangePassword(ctx context.Context, u *User, session, current, next string) error {
 	var hash sql.NullString
 	if err := a.DB.QueryRowContext(ctx, `SELECT password_hash FROM users WHERE id = ?`, u.ID).Scan(&hash); err != nil {
 		return err
@@ -149,7 +150,17 @@ func (a *App) ChangePassword(ctx context.Context, u *User, current, next string)
 	}
 	return a.tx(ctx, func(tx *sql.Tx) error {
 		// A user without a username (OIDC-created) gets one so password login works.
-		if _, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, username = coalesce(username, lower(CASE WHEN email <> '' THEN email ELSE 'admin' END)) WHERE id = ?`, h, u.ID); err != nil {
+		res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, username = coalesce(username, lower(CASE WHEN email <> '' THEN email ELSE 'admin' END))
+			WHERE id = ? AND password_hash IS ?
+				AND EXISTS (SELECT 1 FROM sessions WHERE token_hash = ? AND user_id = users.id AND expires_at > ?)`,
+			h, u.ID, hash, tokenHash(session), a.stamp())
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return ErrUnauthorized
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?`, u.ID, tokenHash(session)); err != nil {
 			return err
 		}
 		return a.audit(ctx, tx, u.ID, "user", u.ID, "password", "", nil)
@@ -169,25 +180,28 @@ var ErrTooManyAttempts = &Error{Status: 429, Code: "login.rate_limited", Message
 // dummyHash keeps timing similar for unknown usernames.
 var dummyHash, _ = argon2id.CreateHash("dummy-password-for-timing", argon2id.DefaultParams)
 
-// PasswordLogin verifies credentials, limited per username and client.
-func (a *App) PasswordLogin(ctx context.Context, username, password, client string) (*User, error) {
+var errLoginInvalid = &Error{Status: 401, Code: "login.invalid", Message: "username or password is wrong"}
+
+// PasswordLogin verifies credentials, limited per username and client, and
+// starts a session. It returns the session's opaque token.
+func (a *App) PasswordLogin(ctx context.Context, username, password, client string) (*User, string, error) {
 	username = strings.TrimSpace(strings.ToLower(username))
 	keys := []string{"u:" + username, "c:" + client}
 	since := a.now().Add(-loginWindow).UTC().Format(time.RFC3339)
 	for _, k := range keys {
 		var n int
 		if err := a.DB.QueryRowContext(ctx, `SELECT count(*) FROM login_failures WHERE key = ? AND at > ?`, k, since).Scan(&n); err != nil {
-			return nil, err
+			return nil, "", err
 		}
 		if n >= loginMaxFailures {
-			return nil, ErrTooManyAttempts
+			return nil, "", ErrTooManyAttempts
 		}
 	}
 	var id int64
 	var hash sql.NullString
 	err := a.DB.QueryRowContext(ctx, `SELECT id, password_hash FROM users WHERE username = ?`, username).Scan(&id, &hash)
 	if err != nil && err != sql.ErrNoRows {
-		return nil, err
+		return nil, "", err
 	}
 	h := dummyHash
 	if hash.Valid {
@@ -197,15 +211,23 @@ func (a *App) PasswordLogin(ctx context.Context, username, password, client stri
 	if !ok || !hash.Valid {
 		for _, k := range keys {
 			if _, err := a.DB.ExecContext(ctx, `INSERT INTO login_failures(key, at) VALUES (?, ?)`, k, a.stamp()); err != nil {
-				return nil, err
+				return nil, "", err
 			}
 		}
-		return nil, &Error{Status: 401, Code: "login.invalid", Message: "username or password is wrong"}
+		return nil, "", errLoginInvalid
 	}
 	if _, err := a.DB.ExecContext(ctx, `DELETE FROM login_failures WHERE key = ? OR at < ?`, keys[0], since); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return a.UserByID(ctx, id)
+	u, err := a.UserByID(ctx, id)
+	if err != nil {
+		return nil, "", err
+	}
+	token, err := a.createSession(ctx, id, "password", hash)
+	if err != nil {
+		return nil, "", err
+	}
+	return u, token, nil
 }
 
 func tokenHash(token string) string {
@@ -215,15 +237,26 @@ func tokenHash(token string) string {
 
 // CreateSession starts a session and returns its opaque token.
 func (a *App) CreateSession(ctx context.Context, userID int64, method string) (string, error) {
+	return a.createSession(ctx, userID, method, sql.NullString{})
+}
+
+// createSession fails when verified is set and no longer the user's password
+// hash: a password change must also stop a login that was already running.
+func (a *App) createSession(ctx context.Context, userID int64, method string, verified sql.NullString) (string, error) {
 	token := base64.RawURLEncoding.EncodeToString([]byte(randomHex(32)))
 	now := a.now().UTC()
 	return token, a.tx(ctx, func(tx *sql.Tx) error {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at < ?`, now.Format(time.RFC3339)); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO sessions(token_hash, user_id, method, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`,
-			tokenHash(token), userID, method, now.Format(time.RFC3339), now.Add(SessionTTL).Format(time.RFC3339)); err != nil {
+		res, err := tx.ExecContext(ctx, `INSERT INTO sessions(token_hash, user_id, method, created_at, expires_at)
+			SELECT ?, id, ?, ?, ? FROM users WHERE id = ? AND (? IS NULL OR password_hash = ?)`,
+			tokenHash(token), method, now.Format(time.RFC3339), now.Add(SessionTTL).Format(time.RFC3339), userID, verified, verified)
+		if err != nil {
 			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return errLoginInvalid
 		}
 		return a.audit(ctx, tx, userID, "session", userID, "login", "", map[string]any{"method": method})
 	})
