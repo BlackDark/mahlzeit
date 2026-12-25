@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -132,7 +133,9 @@ func LoadConfig() (*Config, error) {
 	if c.MaxPDFPages, err = strconv.Atoi(env("MAHLZEIT_MAX_PDF_PAGES", "50")); err != nil || c.MaxPDFPages < 1 || c.MaxPDFPages > 50 {
 		errs = append(errs, errors.New("MAHLZEIT_MAX_PDF_PAGES must be between 1 and 50"))
 	}
-	if c.TimeZone, err = time.LoadLocation(env("MAHLZEIT_TIME_ZONE", "Europe/Berlin")); err != nil {
+	// LoadLocation accepts "" as UTC and "Local" as the zone of the machine.
+	zone := cmp.Or(env("MAHLZEIT_TIME_ZONE", ""), "Europe/Berlin")
+	if c.TimeZone, err = time.LoadLocation(zone); err != nil || zone == "Local" {
 		errs = append(errs, errors.New("MAHLZEIT_TIME_ZONE must be a time zone name such as Europe/Berlin"))
 	}
 	c.Extract, err = extractConfig()

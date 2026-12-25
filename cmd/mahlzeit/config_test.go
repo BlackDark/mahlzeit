@@ -91,16 +91,21 @@ func TestFolderConfig(t *testing.T) {
 }
 
 func TestTimeZoneConfig(t *testing.T) {
-	c, err := LoadConfig()
-	if err != nil || c.TimeZone.String() != "Europe/Berlin" {
-		t.Fatalf("default = %v, %v", c.TimeZone, err)
+	for _, tt := range []struct{ value, want string }{
+		{"", "Europe/Berlin"},
+		{" ", "Europe/Berlin"},
+		{"America/New_York", "America/New_York"},
+		{"UTC", "UTC"},
+	} {
+		t.Setenv("MAHLZEIT_TIME_ZONE", tt.value)
+		if c, err := LoadConfig(); err != nil || c.TimeZone.String() != tt.want {
+			t.Errorf("%q: got %v, %v, want %s", tt.value, c.TimeZone, err, tt.want)
+		}
 	}
-	t.Setenv("MAHLZEIT_TIME_ZONE", "America/New_York")
-	if c, err = LoadConfig(); err != nil || c.TimeZone.String() != "America/New_York" {
-		t.Fatalf("got %v, %v", c.TimeZone, err)
-	}
-	t.Setenv("MAHLZEIT_TIME_ZONE", "Berlin")
-	if _, err = LoadConfig(); err == nil || !strings.Contains(err.Error(), "MAHLZEIT_TIME_ZONE") {
-		t.Fatalf("invalid zone: %v", err)
+	for _, value := range []string{"Berlin", "Local"} {
+		t.Setenv("MAHLZEIT_TIME_ZONE", value)
+		if _, err := LoadConfig(); err == nil || !strings.Contains(err.Error(), "MAHLZEIT_TIME_ZONE") {
+			t.Errorf("%q is accepted: %v", value, err)
+		}
 	}
 }
