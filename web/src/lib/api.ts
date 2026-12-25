@@ -19,7 +19,7 @@ export type ApiError = {
 };
 
 type MessageFn = (params?: Record<string, string>) => string;
-const messages = m as unknown as Record<string, MessageFn | undefined>;
+export const messages = m as unknown as Record<string, MessageFn | undefined>;
 const codeMessage = (code: string) => messages[`err_${code.replace(/[.-]/g, "_")}`];
 
 const MAX_ENTRY_LINES = 6;

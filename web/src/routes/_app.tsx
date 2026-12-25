@@ -19,7 +19,7 @@ function Layout() {
   const { data } = useSession();
   const user = data?.user;
   useEffect(() => {
-    if (user) applyTheme((user.theme as "system" | "light" | "dark") ?? "dark");
+    if (user) applyTheme(user.theme);
   }, [user]);
   if (!user) return null;
   return <AppShell />;

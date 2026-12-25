@@ -59,9 +59,8 @@ export async function saveCompanySettings(page: Page) {
   await expect(page.getByText("Gespeichert").first()).toBeVisible();
 }
 
-/** Serves n pending receipts from the list endpoint; the rest of the API stays real. */
-export async function mockPendingReceipts(page: Page, n: number) {
-  const receipts = Array.from({ length: n }, (_, i) => ({
+export function pendingReceipts(n: number) {
+  return Array.from({ length: n }, (_, i) => ({
     id: 5000 + i,
     status: "pending",
     source: "upload",
@@ -82,6 +81,11 @@ export async function mockPendingReceipts(page: Page, n: number) {
     checkedAt: "",
     warnings: [],
   }));
+}
+
+/** Serves n pending receipts from the list endpoint; the rest of the API stays real. */
+export async function mockPendingReceipts(page: Page, n: number) {
+  const receipts = pendingReceipts(n);
   await page.route("**/api/receipts**", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/api/receipts" && route.request().method() === "GET")

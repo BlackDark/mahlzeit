@@ -180,17 +180,22 @@ func TestMCPRejectsBrowserCrossOrigin(t *testing.T) {
 	}
 }
 
+// initializeRequest is the first request of a client on the 2025-11-25 revision.
+func (s *testServer) initializeRequest(token string) *http.Request {
+	req, _ := http.NewRequest("POST", s.URL+"/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"old","version":"1"}}}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	req.Header.Set("Authorization", "Bearer "+token)
+	return req
+}
+
 // TestMCPOlderClientGetsJSON keeps clients on the 2025-11-25 revision
 // working, without sessions, and answers with JSON instead of a stream.
 func TestMCPOlderClientGetsJSON(t *testing.T) {
 	s := newServer(t)
 	admin := s.client(t)
 	admin.setup()
-	initialize := `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"old","version":"1"}}}`
-	req, _ := http.NewRequest("POST", s.URL+"/mcp", strings.NewReader(initialize))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json, text/event-stream")
-	req.Header.Set("Authorization", "Bearer "+admin.token("old client"))
+	req := s.initializeRequest(admin.token("old client"))
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
@@ -219,11 +224,8 @@ func TestMCPBehindLocalProxy(t *testing.T) {
 	s := newServer(t)
 	admin := s.client(t)
 	admin.setup()
-	req, _ := http.NewRequest("POST", s.URL+"/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"old","version":"1"}}}`))
+	req := s.initializeRequest(admin.token("proxy"))
 	req.Host = "mahlzeit.example.com"
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json, text/event-stream")
-	req.Header.Set("Authorization", "Bearer "+admin.token("proxy"))
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)
