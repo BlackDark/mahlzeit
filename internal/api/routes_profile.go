@@ -48,7 +48,8 @@ func (s *Server) registerProfile(api huma.API) {
 		})
 	authed(s, api, huma.Operation{OperationID: "changePassword", Method: http.MethodPost, Path: "/api/me/password", Tags: tags, DefaultStatus: 204},
 		func(ctx context.Context, u *app.User, in *body[passwordBody]) (*empty, error) {
-			return &empty{}, s.app.ChangePassword(ctx, u, in.Body.Current, in.Body.Next)
+			session, _ := ctx.Value(tokenKey).(string)
+			return &empty{}, s.app.ChangePassword(ctx, u, session, in.Body.Current, in.Body.Next)
 		})
 	authed(s, api, huma.Operation{OperationID: "getSettings", Method: http.MethodGet, Path: "/api/settings", Tags: tags},
 		func(ctx context.Context, u *app.User, _ *empty) (*body[*app.Settings], error) {

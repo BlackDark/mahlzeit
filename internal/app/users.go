@@ -130,7 +130,8 @@ func (a *App) UpdateProfile(ctx context.Context, u *User, in ProfileInput) (*Use
 }
 
 // ChangePassword sets a new password; an existing one must be confirmed.
-func (a *App) ChangePassword(ctx context.Context, u *User, current, next string) error {
+// It ends every session except the given one.
+func (a *App) ChangePassword(ctx context.Context, u *User, session, current, next string) error {
 	var hash sql.NullString
 	if err := a.DB.QueryRowContext(ctx, `SELECT password_hash FROM users WHERE id = ?`, u.ID).Scan(&hash); err != nil {
 		return err
@@ -150,6 +151,9 @@ func (a *App) ChangePassword(ctx context.Context, u *User, current, next string)
 	return a.tx(ctx, func(tx *sql.Tx) error {
 		// A user without a username (OIDC-created) gets one so password login works.
 		if _, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, username = coalesce(username, lower(CASE WHEN email <> '' THEN email ELSE 'admin' END)) WHERE id = ?`, h, u.ID); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?`, u.ID, tokenHash(session)); err != nil {
 			return err
 		}
 		return a.audit(ctx, tx, u.ID, "user", u.ID, "password", "", nil)

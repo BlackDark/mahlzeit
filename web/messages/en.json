@@ -163,7 +163,7 @@
   "password_new": "New password",
   "password_rule": "At least 10 characters.",
   "password_change": "Change password",
-  "password_changed": "Password changed",
+  "password_changed": "Password changed. Other devices were logged out.",
   "password_set_hint": "Optional: a password as emergency access when the identity provider is unreachable. Username: {username}.",
   "settings_mail": "Mail import",
   "mail_off": "Not configured (MAHLZEIT_IMAP_HOST).",

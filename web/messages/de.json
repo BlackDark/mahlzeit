@@ -163,7 +163,7 @@
   "password_new": "Neues Passwort",
   "password_rule": "Mindestens 10 Zeichen.",
   "password_change": "Passwort ändern",
-  "password_changed": "Passwort geändert",
+  "password_changed": "Passwort geändert. Andere Geräte wurden abgemeldet.",
   "password_set_hint": "Optional: ein Passwort als Notzugang, falls der Identity Provider nicht erreichbar ist. Benutzername: {username}.",
   "settings_mail": "Mail-Eingang",
   "mail_off": "Nicht eingerichtet (MAHLZEIT_IMAP_HOST).",

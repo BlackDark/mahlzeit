@@ -61,7 +61,7 @@ OIDC only (`MAHLZEIT_PASSWORD_LOGIN=false`): there is no setup page. The first l
 1. Create an OIDC client "Mahlzeit" with callback URL `https://<your-host>/auth/oidc/callback`. Mahlzeit always sends PKCE.
 2. Set `MAHLZEIT_OIDC_ISSUER`, `MAHLZEIT_OIDC_CLIENT_ID`, `MAHLZEIT_OIDC_CLIENT_SECRET` and one of the allow lists (simplest: `MAHLZEIT_OIDC_ALLOWED_EMAILS` with your address).
 
-The identity is bound to issuer and subject, never to the email address. Logout ends the Mahlzeit session only.
+The identity is bound to issuer and subject, never to the email address. Logout ends the Mahlzeit session only. A password change ends all other sessions.
 
 ## Mail import
 
