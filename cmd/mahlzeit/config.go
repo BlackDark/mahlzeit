@@ -32,6 +32,7 @@ type Config struct {
 	MaxUploadBytes int64
 	MaxPixels      int64
 	MaxPDFPages    int
+	TimeZone       *time.Location
 	LogLevel       slog.Level
 	Extract        ExtractConfig
 	Mail           *mailimport.Config
@@ -130,6 +131,9 @@ func LoadConfig() (*Config, error) {
 	c.MaxPixels = px * 1_000_000
 	if c.MaxPDFPages, err = strconv.Atoi(env("MAHLZEIT_MAX_PDF_PAGES", "50")); err != nil || c.MaxPDFPages < 1 || c.MaxPDFPages > 50 {
 		errs = append(errs, errors.New("MAHLZEIT_MAX_PDF_PAGES must be between 1 and 50"))
+	}
+	if c.TimeZone, err = time.LoadLocation(env("MAHLZEIT_TIME_ZONE", "Europe/Berlin")); err != nil {
+		errs = append(errs, errors.New("MAHLZEIT_TIME_ZONE must be a time zone name such as Europe/Berlin"))
 	}
 	c.Extract, err = extractConfig()
 	errs = append(errs, err)

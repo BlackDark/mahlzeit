@@ -41,7 +41,7 @@ import (
 	"github.com/blackdark/mahlzeit/internal/folderimport"
 	"github.com/blackdark/mahlzeit/internal/mailimport"
 	"github.com/blackdark/mahlzeit/web"
-	_ "time/tzdata" // report time stamps in Europe/Berlin on a minimal image
+	_ "time/tzdata" // the image has no time zone files for MAHLZEIT_TIME_ZONE
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -113,7 +113,7 @@ func serve() error {
 		return err
 	}
 	reader := newReader(cfg.Extract)
-	a, err := app.New(conn, app.Config{DataDir: cfg.DataDir, Typst: cfg.Typst, FontDir: fontDir, MaxUploadBytes: cfg.MaxUploadBytes, MaxPixels: cfg.MaxPixels, MaxPDFPages: cfg.MaxPDFPages, ReaderLabel: cfg.Extract.Label(), ReaderInfo: cfg.Extract.Info()}, log, reader)
+	a, err := app.New(conn, app.Config{DataDir: cfg.DataDir, Typst: cfg.Typst, FontDir: fontDir, MaxUploadBytes: cfg.MaxUploadBytes, MaxPixels: cfg.MaxPixels, MaxPDFPages: cfg.MaxPDFPages, TimeZone: cfg.TimeZone, ReaderLabel: cfg.Extract.Label(), ReaderInfo: cfg.Extract.Info()}, log, reader)
 	if err != nil {
 		return err
 	}

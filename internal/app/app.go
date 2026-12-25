@@ -58,6 +58,7 @@ type Config struct {
 	MaxUploadBytes int64
 	MaxPixels      int64
 	MaxPDFPages    int
+	TimeZone       *time.Location // decides which day "today" is
 	ReaderInfo     ReaderInfo
 	ReaderLabel    string // provider and model of the receipt reader, for logs
 }
@@ -101,6 +102,8 @@ func New(db *sql.DB, cfg Config, log *slog.Logger, ex Extractor) (*App, error) {
 		Typst:            &export.Typst{Bin: cfg.Typst, FontDir: cfg.FontDir},
 		extractWake:      make(chan struct{}, 1)}, nil
 }
+
+func (a *App) localNow() time.Time { return a.now().In(a.Cfg.TimeZone) }
 
 func (a *App) stamp() string { return a.now().UTC().Format(time.RFC3339) }
 

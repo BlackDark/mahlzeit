@@ -166,7 +166,7 @@ func (a *App) CheckReceipt(ctx context.Context, u *User, id int64, in ReceiptInp
 			return err
 		}
 		if !number.Valid {
-			year := a.now().Year()
+			year := a.localNow().Year()
 			var seq int
 			if err := tx.QueryRowContext(ctx, `INSERT INTO receipt_sequences(employee_id, year, last_seq) VALUES (?, ?, 1)
                 ON CONFLICT(employee_id, year) DO UPDATE SET last_seq = last_seq + 1 RETURNING last_seq`, u.EmployeeID, year).Scan(&seq); err != nil {
@@ -270,7 +270,7 @@ func extractionMatches(state, want string) bool {
 }
 
 func (a *App) loadReceipts(ctx context.Context, employeeID int64, where string, args ...any) ([]*Receipt, error) {
-	today := a.now().Format(time.DateOnly)
+	today := a.localNow().Format(time.DateOnly)
 	return queryAll(ctx, a.DB, func(rows *sql.Rows) (*Receipt, error) {
 		r := &Receipt{}
 		var extracted string

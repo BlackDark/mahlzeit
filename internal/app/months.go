@@ -142,7 +142,7 @@ func (a *App) loadMonth(ctx context.Context, q querier, u *User, month string) (
 	if m.Pending > 0 {
 		m.Blockers = append(m.Blockers, "pending_receipts")
 	}
-	if month > a.now().Format("2006-01") {
+	if month > a.localNow().Format("2006-01") {
 		m.Blockers = append(m.Blockers, "future_month")
 	}
 	return m, nil

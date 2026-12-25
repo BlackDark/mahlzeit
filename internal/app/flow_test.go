@@ -52,7 +52,7 @@ func newTestApp(t *testing.T, ex Extractor) (*App, *User) {
 	if typst == "" {
 		typst = "typst"
 	}
-	a, err := New(conn, Config{DataDir: dir, Typst: typst, FontDir: fonts, MaxUploadBytes: 10 << 20, MaxPixels: 40_000_000, MaxPDFPages: 10}, slog.New(slog.NewTextHandler(io.Discard, nil)), ex)
+	a, err := New(conn, Config{DataDir: dir, Typst: typst, FontDir: fonts, MaxUploadBytes: 10 << 20, MaxPixels: 40_000_000, MaxPDFPages: 10, TimeZone: time.UTC}, slog.New(slog.NewTextHandler(io.Discard, nil)), ex)
 	if err != nil {
 		t.Fatal(err)
 	}

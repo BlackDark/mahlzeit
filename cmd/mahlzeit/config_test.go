@@ -89,3 +89,18 @@ func TestFolderConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestTimeZoneConfig(t *testing.T) {
+	c, err := LoadConfig()
+	if err != nil || c.TimeZone.String() != "Europe/Berlin" {
+		t.Fatalf("default = %v, %v", c.TimeZone, err)
+	}
+	t.Setenv("MAHLZEIT_TIME_ZONE", "America/New_York")
+	if c, err = LoadConfig(); err != nil || c.TimeZone.String() != "America/New_York" {
+		t.Fatalf("got %v, %v", c.TimeZone, err)
+	}
+	t.Setenv("MAHLZEIT_TIME_ZONE", "Berlin")
+	if _, err = LoadConfig(); err == nil || !strings.Contains(err.Error(), "MAHLZEIT_TIME_ZONE") {
+		t.Fatalf("invalid zone: %v", err)
+	}
+}

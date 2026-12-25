@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"database/sql"
-	"time"
 
 	"github.com/blackdark/mahlzeit/internal/export"
 )
@@ -13,7 +12,7 @@ import (
 func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *Month, version int) (export.Snapshot, map[int64][]byte, error) {
 	snap := export.Snapshot{
 		Version: version, Month: m.Month, ReopenReason: m.ReopenReason,
-		GeneratedAt:  a.now().In(berlin).Format("02.01.2006 15:04"),
+		GeneratedAt:  a.localNow().Format("02.01.2006 15:04"),
 		Company:      export.SnapshotCompany{Name: s.CompanyName, Address: s.CompanyAddress, State: s.State, ChurchTaxBP: s.ChurchTaxBP, LegalBasis: s.LegalBasis},
 		EmployeeName: s.EmployeeName, Result: m.Result,
 	}
@@ -47,12 +46,3 @@ func (a *App) snapshot(ctx context.Context, tx *sql.Tx, s *employeeSettings, m *
 	}
 	return snap, files, nil
 }
-
-// berlin is the report's time zone; the image ships tzdata.
-var berlin = func() *time.Location {
-	loc, err := time.LoadLocation("Europe/Berlin")
-	if err != nil {
-		return time.UTC
-	}
-	return loc
-}()
