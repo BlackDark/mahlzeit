@@ -151,7 +151,9 @@ func (a *App) ChangePassword(ctx context.Context, u *User, session, current, nex
 	return a.tx(ctx, func(tx *sql.Tx) error {
 		// A user without a username (OIDC-created) gets one so password login works.
 		res, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, username = coalesce(username, lower(CASE WHEN email <> '' THEN email ELSE 'admin' END))
-			WHERE id = ? AND EXISTS (SELECT 1 FROM sessions WHERE token_hash = ? AND user_id = users.id)`, h, u.ID, tokenHash(session))
+			WHERE id = ? AND password_hash IS ?
+				AND EXISTS (SELECT 1 FROM sessions WHERE token_hash = ? AND user_id = users.id AND expires_at > ?)`,
+			h, u.ID, hash, tokenHash(session), a.stamp())
 		if err != nil {
 			return err
 		}
@@ -217,12 +219,15 @@ func (a *App) PasswordLogin(ctx context.Context, username, password, client stri
 	if _, err := a.DB.ExecContext(ctx, `DELETE FROM login_failures WHERE key = ? OR at < ?`, keys[0], since); err != nil {
 		return nil, "", err
 	}
+	u, err := a.UserByID(ctx, id)
+	if err != nil {
+		return nil, "", err
+	}
 	token, err := a.createSession(ctx, id, "password", hash)
 	if err != nil {
 		return nil, "", err
 	}
-	u, err := a.UserByID(ctx, id)
-	return u, token, err
+	return u, token, nil
 }
 
 func tokenHash(token string) string {

@@ -64,6 +64,20 @@ func TestLoginOverlappingAPasswordChangeGetsNoSession(t *testing.T) {
 	}
 }
 
+func TestChangePasswordNeedsAnUnexpiredSession(t *testing.T) {
+	a, u := newTestApp(t, nil)
+	ctx := context.Background()
+	session := must(a.CreateSession(ctx, u.ID, "password"))
+	other := must(a.CreateSession(ctx, u.ID, "password"))
+	if _, err := a.DB.Exec(`UPDATE sessions SET expires_at = '2000-01-01T00:00:00Z' WHERE token_hash = ?`, tokenHash(session)); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.ChangePassword(ctx, u, session, "a-long-password", "a new long password"); !errors.Is(err, ErrUnauthorized) {
+		t.Fatalf("change with an expired session: %v", err)
+	}
+	must(a.SessionUser(ctx, other))
+}
+
 func sessionCount(t *testing.T, a *App) (n int) {
 	t.Helper()
 	if err := a.DB.QueryRow(`SELECT count(*) FROM sessions`).Scan(&n); err != nil {
