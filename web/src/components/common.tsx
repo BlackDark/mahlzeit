@@ -1,6 +1,7 @@
 import type * as React from "react";
 import { ExplainPopover, HoverHint } from "@/components/explain";
 import { Badge } from "@/components/ui/badge";
+import { messages } from "@/lib/api";
 import { formatCents } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -84,9 +85,6 @@ export function ReceiptStatusBadge({ status, inLink }: { status: string; inLink?
     </ExplainPopover>
   );
 }
-
-type MessageFn = () => string;
-const messages = m as unknown as Record<string, MessageFn | undefined>;
 
 /** Translates warning and blocker codes from the server (warning_<code>). */
 export function warningText(code: string): string {
