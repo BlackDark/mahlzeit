@@ -46,6 +46,7 @@ All settings are environment variables. Secrets can also be read from a file: ap
 | `MAHLZEIT_MAX_UPLOAD_MB` | `25` | Upload limit per file (1–25). |
 | `MAHLZEIT_MAX_MEGAPIXELS` | `40` | Image size limit (1–40). |
 | `MAHLZEIT_MAX_PDF_PAGES` | `50` | PDF page limit (1–50). |
+| `MAHLZEIT_TIME_ZONE` | `Europe/Berlin` | Time zone name, for example `UTC` (not `Local`). It decides which day is today, for the year in receipt numbers, the warning about future dates and closing a month, and for the time printed on reports. |
 | `MAHLZEIT_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error`. Logs never contain passwords, tokens or receipt contents. |
 
 ## First start

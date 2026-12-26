@@ -89,3 +89,23 @@ func TestFolderConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestTimeZoneConfig(t *testing.T) {
+	for _, tt := range []struct{ value, want string }{
+		{"", "Europe/Berlin"},
+		{" ", "Europe/Berlin"},
+		{"America/New_York", "America/New_York"},
+		{"UTC", "UTC"},
+	} {
+		t.Setenv("MAHLZEIT_TIME_ZONE", tt.value)
+		if c, err := LoadConfig(); err != nil || c.TimeZone.String() != tt.want {
+			t.Errorf("%q: got %v, %v, want %s", tt.value, c.TimeZone, err, tt.want)
+		}
+	}
+	for _, value := range []string{"Berlin", "Local"} {
+		t.Setenv("MAHLZEIT_TIME_ZONE", value)
+		if _, err := LoadConfig(); err == nil || !strings.Contains(err.Error(), "MAHLZEIT_TIME_ZONE") {
+			t.Errorf("%q is accepted: %v", value, err)
+		}
+	}
+}

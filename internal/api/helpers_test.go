@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/blackdark/mahlzeit/internal/app"
 	"github.com/blackdark/mahlzeit/internal/db"
@@ -47,7 +48,7 @@ func newServer(t *testing.T, options ...func(*Config)) *testServer {
 		t.Fatal(err)
 	}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	a, err := app.New(conn, app.Config{DataDir: filepath.Join(dir, "data"), Typst: typst, FontDir: fonts, MaxUploadBytes: 25 << 20, MaxPixels: 40e6, MaxPDFPages: 50}, log, nil)
+	a, err := app.New(conn, app.Config{DataDir: filepath.Join(dir, "data"), Typst: typst, FontDir: fonts, MaxUploadBytes: 25 << 20, MaxPixels: 40e6, MaxPDFPages: 50, TimeZone: time.UTC}, log, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
