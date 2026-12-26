@@ -33,7 +33,7 @@ All settings are environment variables. Secrets can also be read from a file: ap
 | `MAHLZEIT_IMAP_ALLOWED_SENDERS` | – | Comma-separated sender addresses; mail from anyone else is not imported, but processed (moved or deleted) like the rest (required). |
 | `MAHLZEIT_IMAP_FOLDER` | `INBOX` | Folder polled for unread mail. |
 | `MAHLZEIT_IMAP_PROCESSED_FOLDER` | `Processed` | Processed mails are moved here (created if missing). |
-| `MAHLZEIT_IMAP_DELETE` | `false` | Delete processed mails instead of moving them. |
+| `MAHLZEIT_IMAP_DELETE` | `false` | Delete processed mails instead of moving them. A mail with a part that cannot be read is kept in `MAHLZEIT_IMAP_FOLDER`, marked read, and listed in the Import-Protokoll. |
 | `MAHLZEIT_IMAP_INTERVAL` | `5m` | Polling interval (at least `1m`). |
 | `MAHLZEIT_WEBDAV_URL` | – | Enables the folder import: WebDAV URL of the watched folder, without credentials. See [Folder import](#folder-import-webdav). |
 | `MAHLZEIT_WEBDAV_USERNAME` / `_PASSWORD` | – | WebDAV credentials; use an app password. |
