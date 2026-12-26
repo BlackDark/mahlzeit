@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.16.0](https://github.com/BlackDark/mahlzeit/compare/v0.15.1...v0.16.0) (2026-12-26)
+
+
+### Features
+
+* **auth:** end the other sessions on a password change ([#162](https://github.com/BlackDark/mahlzeit/issues/162)) ([16480fe](https://github.com/BlackDark/mahlzeit/commit/16480fe784745614ab5e5b4e6eb4366de548a996))
+* decide "today" by a configurable time zone ([#161](https://github.com/BlackDark/mahlzeit/issues/161)) ([d2cc648](https://github.com/BlackDark/mahlzeit/commit/d2cc64849befba1001ab1269ef3cecffa8bfd6ab))
+
+
+### Bug Fixes
+
+* **deps:** update go modules (non-major) ([#167](https://github.com/BlackDark/mahlzeit/issues/167)) ([02965d4](https://github.com/BlackDark/mahlzeit/commit/02965d49210123f00b81aa554602fcb184b5584a))
+* **mail:** import readable attachments and keep unreadable mail ([#159](https://github.com/BlackDark/mahlzeit/issues/159)) ([6137144](https://github.com/BlackDark/mahlzeit/commit/61371448ebfb5805ecbdc69df55254bc88d13181))
+* **web:** translate missing error codes, fix screenshot theme ([#160](https://github.com/BlackDark/mahlzeit/issues/160)) ([69063dd](https://github.com/BlackDark/mahlzeit/commit/69063ddbb421a39725c2bea3a8b2a56ff59a73a2))
+
+
+### Refactoring
+
+* **deps:** update dependencies (non-major) ([#168](https://github.com/BlackDark/mahlzeit/issues/168)) ([2d599fd](https://github.com/BlackDark/mahlzeit/commit/2d599fd05771d8ebfb6c59b2d3722312677d3c01))
+* **deps:** update dependency lucide-react to v1.96.0 ([#169](https://github.com/BlackDark/mahlzeit/issues/169)) ([392ddd5](https://github.com/BlackDark/mahlzeit/commit/392ddd5d3aa04c5539cbfaf70e6096af28e66b61))
+* share duplicated helpers and drop a covered report test ([#158](https://github.com/BlackDark/mahlzeit/issues/158)) ([0b80e89](https://github.com/BlackDark/mahlzeit/commit/0b80e8905a2cb0516788e6493e79f63b7de92b85))
+
 ## [0.15.1](https://github.com/BlackDark/mahlzeit/compare/v0.15.0...v0.15.1) (2026-12-22)
 
 
