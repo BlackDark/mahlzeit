@@ -132,10 +132,10 @@ func TestImportDataRejectsMalformedFiles(t *testing.T) {
 		}
 	}
 	// Image and PDF uploads do not accept JSON, so the data path stays explicit.
-	if _, err := a.Import(ctx, u, "upload", "a.json", []byte(`{"date":"2026-10-05","total":1,"merchant":"x"}`), "", nil); err == nil {
+	if _, err := a.Import(ctx, u, "upload", "a.json", []byte(`{"date":"2026-10-05","total":1,"merchant":"x"}`), ImportOptions{}); err == nil {
 		t.Fatal("regular import accepted JSON")
 	}
-	if _, err := a.Import(ctx, u, "mail", "a.json", []byte(`{}`), "", nil); err == nil {
+	if _, err := a.Import(ctx, u, "mail", "a.json", []byte(`{}`), ImportOptions{}); err == nil {
 		t.Fatal("mail import accepted JSON")
 	}
 }

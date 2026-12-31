@@ -38,10 +38,19 @@ func detect(b []byte) (string, string, bool) {
 	return "", "", false
 }
 
+// ImportOptions carries optional metadata, prefilled fields and extraction
+// controls for Import.
+type ImportOptions struct {
+	ReceiptInput
+	SkipExtraction bool
+	Mail           *MailMeta
+	Via            string
+}
+
 // Import stores an original receipt file (image or PDF; JSON data goes
-// through ImportData) as pending and queues extraction.
-func (a *App) Import(ctx context.Context, u *User, source, filename string, data []byte, note string, mail *MailMeta) (*Receipt, error) {
-	r, err := a.importFile(ctx, u, source, filename, data, note, mail)
+// through ImportData) as pending and queues extraction unless skipped.
+func (a *App) Import(ctx context.Context, u *User, source, filename string, data []byte, opts ImportOptions) (*Receipt, error) {
+	r, err := a.importFile(ctx, u, source, filename, data, opts)
 	a.recordImport(ctx, u, source, filename, r, err)
 	return r, err
 }
@@ -92,7 +101,11 @@ func (a *App) prepareFile(ctx context.Context, data []byte) (*preparedFile, erro
 	return &preparedFile{mime: mime, ext: ext, pages: pages, preview: png}, nil
 }
 
-func (a *App) importFile(ctx context.Context, u *User, source, filename string, data []byte, note string, mail *MailMeta) (*Receipt, error) {
+func (a *App) importFile(ctx context.Context, u *User, source, filename string, data []byte, opts ImportOptions) (*Receipt, error) {
+	fields, err := opts.ReceiptInput.validate()
+	if err != nil {
+		return nil, err
+	}
 	f, err := a.prepareFile(ctx, data)
 	if err != nil {
 		return nil, err
@@ -106,23 +119,37 @@ func (a *App) importFile(ctx context.Context, u *User, source, filename string, 
 		a.Files.Remove(key)
 		return nil, err
 	}
+	skip := opts.SkipExtraction || (fields.Date != "" && fields.Total > 0)
 	extraction := "off"
-	if a.Extractor != nil {
+	if a.Extractor != nil && !skip {
 		extraction = "pending"
 	}
+	mail := opts.Mail
 	if mail == nil {
 		mail = &MailMeta{}
 	}
 	name := sanitizeName(filename, f.ext)
 	var id int64
 	err = a.tx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.ExecContext(ctx, `INSERT INTO receipts(employee_id, source, sha256, filename, mime, size, pages, storage_key, preview_key, note, extraction, mail_message_id, mail_from, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			u.EmployeeID, source, sum, name, f.mime, size, f.pages, key, previewKey, strings.TrimSpace(note), extraction, mail.MessageID, mail.From, a.stamp())
+		res, err := tx.ExecContext(ctx, `INSERT INTO receipts(employee_id, source, sha256, filename, mime, size, pages, storage_key, preview_key, date, total, meal_price, merchant, note, extraction, mail_message_id, mail_from, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			u.EmployeeID, source, sum, name, f.mime, size, f.pages, key, previewKey,
+			nullable(fields.Date), nullable(fields.Total), nullable(fields.MealPrice), fields.Merchant, fields.Note,
+			extraction, mail.MessageID, mail.From, a.stamp())
 		if err != nil {
 			return err
 		}
 		id, _ = res.LastInsertId()
-		return a.audit(ctx, tx, u.ID, "receipt", id, "import", "", map[string]any{"source": source, "sha256": sum, "size": size, "filename": name})
+		auditData := map[string]any{"source": source, "sha256": sum, "size": size, "filename": name}
+		if opts.Via != "" {
+			auditData["via"] = opts.Via
+		}
+		if opts.SkipExtraction {
+			auditData["skipExtraction"] = true
+		}
+		if fields != (ReceiptInput{}) && (opts.Via != "" || fields.Date != "" || fields.Total != 0 || fields.MealPrice != 0 || fields.Merchant != "") {
+			auditData["prefilled"] = fields
+		}
+		return a.audit(ctx, tx, u.ID, "receipt", id, "import", "", auditData)
 	})
 	if err != nil {
 		a.Files.Remove(key)
@@ -130,7 +157,7 @@ func (a *App) importFile(ctx context.Context, u *User, source, filename string, 
 		return nil, err
 	}
 	a.Log.Info("receipt imported", "receipt", id, "source", source, "file", name, "mime", f.mime, "bytes", size, "pages", f.pages)
-	if a.Extractor != nil {
+	if extraction == "pending" {
 		a.wakeExtraction()
 	}
 	return a.GetReceipt(ctx, u, id)

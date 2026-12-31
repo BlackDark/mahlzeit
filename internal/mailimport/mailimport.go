@@ -41,7 +41,7 @@ type Config struct {
 // target is the part of the app the importer needs.
 type target interface {
 	MailFileImported(ctx context.Context, u *app.User, messageID string, data []byte) (bool, error)
-	Import(ctx context.Context, u *app.User, source, filename string, data []byte, note string, mail *app.MailMeta) (*app.Receipt, error)
+	Import(ctx context.Context, u *app.User, source, filename string, data []byte, opts app.ImportOptions) (*app.Receipt, error)
 	Record(ctx context.Context, u *app.User, e app.LogEntry)
 }
 
@@ -175,7 +175,14 @@ func importMail(ctx context.Context, a target, u *app.User, cfg Config, m *Mail,
 		if done {
 			continue
 		}
-		_, err = a.Import(ctx, u, "mail", att.Filename, att.Data, m.Subject, &app.MailMeta{MessageID: m.MessageID, From: m.From})
+		note := m.Subject
+		if r := []rune(note); len(r) > app.MaxReceiptNote {
+			note = string(r[:app.MaxReceiptNote])
+		}
+		_, err = a.Import(ctx, u, "mail", att.Filename, att.Data, app.ImportOptions{
+			ReceiptInput: app.ReceiptInput{Note: note},
+			Mail:         &app.MailMeta{MessageID: m.MessageID, From: m.From},
+		})
 		if ctx.Err() != nil {
 			// A cancelled import reports the file as unreadable.
 			return n, ctx.Err()

@@ -93,7 +93,7 @@ func TestMonthFlow(t *testing.T) {
 
 	var ids []int64
 	for i, day := range []string{"2026-10-05", "2026-10-06", "2026-10-06", "2026-10-07"} {
-		r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(uint8(i*40)), "", nil))
+		r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(uint8(i*40)), ImportOptions{}))
 		if r.Status != "pending" || r.Extraction != "off" {
 			t.Fatalf("import: %+v", r)
 		}
@@ -148,7 +148,7 @@ func TestMonthFlow(t *testing.T) {
 	if _, err := a.UncheckReceipt(ctx, u, ids[0]); !errors.Is(err, ErrMonthClosed) {
 		t.Fatalf("uncheck in closed month: %v", err)
 	}
-	late := must(a.Import(ctx, u, "mail", "late.png", receiptImage(250), "", &MailMeta{MessageID: "<m1@x>", From: "me@example.com"}))
+	late := must(a.Import(ctx, u, "mail", "late.png", receiptImage(250), ImportOptions{Mail: &MailMeta{MessageID: "<m1@x>", From: "me@example.com"}}))
 	late = must(a.UpdateReceipt(ctx, u, late.ID, ReceiptInput{Date: "2026-10-08", Total: 700}))
 	if !slices.Contains(late.Warnings, "month_closed") {
 		t.Fatalf("late receipt warnings = %v", late.Warnings)
@@ -187,7 +187,7 @@ func TestReportKeyFactsWithoutFlatTax(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
 	must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "C"}))
-	r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(10), "", nil))
+	r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(10), ImportOptions{}))
 	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: 850, Merchant: "REWE"}))
 	m := must(a.CloseMonth(ctx, u, "2026-10"))
 	pdf, _ := must2(a.ReportFile(ctx, u, m.Reports[0].ID))
@@ -203,8 +203,8 @@ func TestReceiptRules(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
 	img := receiptImage(10)
-	r1 := must(a.Import(ctx, u, "upload", "a.png", img, "", nil))
-	r2 := must(a.Import(ctx, u, "upload", "b.png", img, "", nil))
+	r1 := must(a.Import(ctx, u, "upload", "a.png", img, ImportOptions{}))
+	r2 := must(a.Import(ctx, u, "upload", "b.png", img, ImportOptions{}))
 	if !slices.Contains(r2.Warnings, "duplicate") || !slices.Contains(r2.Warnings, "date_missing") {
 		t.Fatalf("warnings = %v", r2.Warnings)
 	}
@@ -215,7 +215,7 @@ func TestReceiptRules(t *testing.T) {
 	if err := a.DeleteReceipt(ctx, u, r2.ID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := a.Import(ctx, u, "upload", "x.txt", []byte("hello"), "", nil); err == nil {
+	if _, err := a.Import(ctx, u, "upload", "x.txt", []byte("hello"), ImportOptions{}); err == nil {
 		t.Fatal("accepted a text file")
 	}
 	got := must(a.ListReceipts(ctx, u, ReceiptFilter{Month: "2026-10", Status: "checked"}))
@@ -227,7 +227,7 @@ func TestReceiptRules(t *testing.T) {
 func TestExtractionFillsEmptyFields(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, fakeReader{Extraction{Date: "2026-10-09", Total: 789, Merchant: "Lidl", Uncertain: []string{"total"}}})
-	r := must(a.Import(ctx, u, "upload", "a.png", receiptImage(1), "", nil))
+	r := must(a.Import(ctx, u, "upload", "a.png", receiptImage(1), ImportOptions{}))
 	if r.Extraction != "queued" {
 		t.Fatalf("extraction = %s", r.Extraction)
 	}
@@ -252,8 +252,8 @@ func must2[A, B any](a A, b B, err error) (A, B) {
 func TestUndatedReceiptDoesNotBlockMonth(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
-	undated := must(a.Import(ctx, u, "upload", "undated.png", receiptImage(150), "", nil))
-	dated := must(a.Import(ctx, u, "upload", "dated.png", receiptImage(151), "", nil))
+	undated := must(a.Import(ctx, u, "upload", "undated.png", receiptImage(150), ImportOptions{}))
+	dated := must(a.Import(ctx, u, "upload", "dated.png", receiptImage(151), ImportOptions{}))
 	must(a.UpdateReceipt(ctx, u, dated.ID, ReceiptInput{Date: "2026-10-05", Total: 900}))
 
 	before := must(a.GetMonth(ctx, u, "2026-10"))
@@ -276,7 +276,7 @@ func TestMailFileImportedMatchesMailAndContent(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
 	file, other := receiptImage(160), receiptImage(161)
-	must(a.Import(ctx, u, "mail", "a.png", file, "", &MailMeta{MessageID: "m1", From: "me@example.com"}))
+	must(a.Import(ctx, u, "mail", "a.png", file, ImportOptions{Mail: &MailMeta{MessageID: "m1", From: "me@example.com"}}))
 	for _, c := range []struct {
 		name, messageID string
 		data            []byte
@@ -295,7 +295,7 @@ func TestMailFileImportedMatchesMailAndContent(t *testing.T) {
 
 func TestLongFilenameKeepsWholeCharacters(t *testing.T) {
 	a, u := newTestApp(t, nil)
-	r := must(a.Import(context.Background(), u, "upload", "a"+strings.Repeat("ä", 150)+".png", receiptImage(162), "", nil))
+	r := must(a.Import(context.Background(), u, "upload", "a"+strings.Repeat("ä", 150)+".png", receiptImage(162), ImportOptions{}))
 	if r.Filename != "a"+strings.Repeat("ä", 119) {
 		t.Fatalf("filename = %q", r.Filename)
 	}
@@ -342,7 +342,7 @@ func TestCloseMonthWithPDFReceipts(t *testing.T) {
 			a, u := newTestApp(t, nil)
 			must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "A"}))
 			for i, data := range tc.pdfs {
-				r := must(a.Import(ctx, u, "upload", fmt.Sprintf("bon-%d.pdf", i+1), data, "", nil))
+				r := must(a.Import(ctx, u, "upload", fmt.Sprintf("bon-%d.pdf", i+1), data, ImportOptions{}))
 				if r.Mime != "application/pdf" || r.Pages != 1 {
 					t.Fatalf("import[%d] = %+v", i, r)
 				}

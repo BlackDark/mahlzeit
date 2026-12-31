@@ -11,8 +11,8 @@ func TestImportLog(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, fakeReader{Extraction{Date: "2026-10-09", Total: 789}})
 	a.Cfg.ReaderLabel = "gemini gemini-flash-latest"
-	r := must(a.Import(ctx, u, "folder", "bon.png", receiptImage(1), "", nil))
-	if _, err := a.Import(ctx, u, "mail", "foto.heic", []byte("\x00\x00\x00\x18ftypheic"), "", nil); err == nil {
+	r := must(a.Import(ctx, u, "folder", "bon.png", receiptImage(1), ImportOptions{}))
+	if _, err := a.Import(ctx, u, "mail", "foto.heic", []byte("\x00\x00\x00\x18ftypheic"), ImportOptions{}); err == nil {
 		t.Fatal("HEIC accepted")
 	}
 	runReader(t, a)

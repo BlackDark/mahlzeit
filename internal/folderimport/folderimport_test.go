@@ -35,7 +35,7 @@ func (f *fakeApp) FileImported(_ context.Context, _ *app.User, data []byte) (boo
 	return f.seen[string(data)], nil
 }
 
-func (f *fakeApp) Import(_ context.Context, _ *app.User, source, filename string, data []byte, _ string, _ *app.MailMeta) (*app.Receipt, error) {
+func (f *fakeApp) Import(_ context.Context, _ *app.User, source, filename string, data []byte, _ app.ImportOptions) (*app.Receipt, error) {
 	if source != "folder" {
 		panic("source " + source)
 	}

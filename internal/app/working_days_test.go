@@ -15,7 +15,7 @@ func TestProvenWorkingDaysFlow(t *testing.T) {
 	a, u := newTestApp(t, nil)
 	must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "A"}))
 	for i, day := range []int{1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 23} {
-		r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(uint8(i*10)), "", nil))
+		r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(uint8(i*10)), ImportOptions{}))
 		must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: fmt.Sprintf("2026-09-%02d", day), Total: 900, Merchant: "REWE"}))
 	}
 	must(a.SetMark(ctx, u, "2026-09-23", calc.Vacation))

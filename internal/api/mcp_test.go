@@ -93,12 +93,23 @@ func TestMCPAgentAccess(t *testing.T) {
 	var names []string
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
-		if wantReadOnly := tool.Name != "upload_receipt"; tool.Annotations.ReadOnlyHint != wantReadOnly {
-			t.Errorf("%s: readOnly = %v", tool.Name, tool.Annotations.ReadOnlyHint)
+		switch tool.Name {
+		case "upload_receipt":
+			if tool.Annotations.ReadOnlyHint || tool.Annotations.DestructiveHint == nil || *tool.Annotations.DestructiveHint {
+				t.Errorf("upload_receipt annotations = %+v", tool.Annotations)
+			}
+		case "update_receipt":
+			if tool.Annotations.ReadOnlyHint || tool.Annotations.DestructiveHint == nil || !*tool.Annotations.DestructiveHint || !tool.Annotations.IdempotentHint || tool.Annotations.OpenWorldHint == nil || *tool.Annotations.OpenWorldHint {
+				t.Errorf("update_receipt annotations = %+v", tool.Annotations)
+			}
+		default:
+			if !tool.Annotations.ReadOnlyHint {
+				t.Errorf("%s: readOnly = %v", tool.Name, tool.Annotations.ReadOnlyHint)
+			}
 		}
 	}
 	slices.Sort(names)
-	want := []string{"get_month", "get_receipt", "get_receipt_image", "list_months", "list_receipts", "upload_receipt"}
+	want := []string{"get_month", "get_receipt", "get_receipt_image", "list_months", "list_receipts", "update_receipt", "upload_receipt"}
 	if !slices.Equal(names, want) {
 		t.Fatalf("tools = %v", names)
 	}
@@ -233,5 +244,135 @@ func TestMCPBehindLocalProxy(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != 200 {
 		t.Fatalf("status %d", resp.StatusCode)
+	}
+}
+
+func TestMCPPrefillSkipAndUpdate(t *testing.T) {
+	s := newServer(t)
+	reader := &testReader{calls: make(chan chan error, 4)}
+	s.app.Extractor = reader
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { defer close(done); s.app.RunExtraction(ctx) }()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+	})
+
+	owner := s.client(t)
+	owner.setup()
+	sess, err := s.agent(t, owner.token("Claude"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := base64.StdEncoding.EncodeToString(pngBytes())
+
+	text, isErr := call(t, sess, "upload_receipt", map[string]any{
+		"filename":  "lunch.png",
+		"content":   file,
+		"date":      "2026-11-05",
+		"total":     1250,
+		"mealPrice": 890,
+		"merchant":  "REWE",
+		"note":      "Salat",
+	})
+	var r struct {
+		ID         int64  `json:"id"`
+		Status     string `json:"status"`
+		Extraction string `json:"extraction"`
+		Date       string `json:"date"`
+		Total      int64  `json:"total"`
+		MealPrice  int64  `json:"mealPrice"`
+		Merchant   string `json:"merchant"`
+		Note       string `json:"note"`
+	}
+	if isErr || json.Unmarshal([]byte(text), &r) != nil || r.Status != "pending" || r.Extraction != "off" || r.Date != "2026-11-05" || r.Total != 1250 || r.MealPrice != 890 || r.Merchant != "REWE" || r.Note != "Salat" {
+		t.Fatalf("prefilled upload = %s", text)
+	}
+
+	text, isErr = call(t, sess, "upload_receipt", map[string]any{
+		"filename":       "skip.png",
+		"content":        file,
+		"skipExtraction": true,
+	})
+	var skipped struct {
+		ID         int64  `json:"id"`
+		Extraction string `json:"extraction"`
+	}
+	if isErr || json.Unmarshal([]byte(text), &skipped) != nil || skipped.Extraction != "off" {
+		t.Fatalf("skip upload = %s", text)
+	}
+
+	text, isErr = call(t, sess, "upload_receipt", map[string]any{
+		"filename": "date-only.png",
+		"content":  file,
+		"date":     "2026-11-06",
+	})
+	var partial struct {
+		ID         int64  `json:"id"`
+		Extraction string `json:"extraction"`
+	}
+	if isErr || json.Unmarshal([]byte(text), &partial) != nil || (partial.Extraction != "queued" && partial.Extraction != "processing") {
+		t.Fatalf("date-only upload = %s", text)
+	}
+	(<-reader.calls) <- nil
+	waitAPIExtraction(t, owner, fmt.Sprintf("/api/receipts/%d", partial.ID), "done")
+	text, isErr = call(t, sess, "get_receipt", map[string]any{"id": partial.ID})
+	if isErr || !strings.Contains(text, `"date":"2026-11-06"`) {
+		t.Fatalf("date-only after read = %s", text)
+	}
+
+	text, isErr = call(t, sess, "upload_receipt", map[string]any{
+		"filename": "total-only.png",
+		"content":  file,
+		"total":    780,
+	})
+	if isErr || json.Unmarshal([]byte(text), &partial) != nil || (partial.Extraction != "queued" && partial.Extraction != "processing") {
+		t.Fatalf("total-only upload = %s", text)
+	}
+	(<-reader.calls) <- nil
+	waitAPIExtraction(t, owner, fmt.Sprintf("/api/receipts/%d", partial.ID), "done")
+	text, isErr = call(t, sess, "get_receipt", map[string]any{"id": partial.ID})
+	if isErr || !strings.Contains(text, `"total":780`) {
+		t.Fatalf("total-only after read = %s", text)
+	}
+	select {
+	case <-reader.calls:
+		t.Fatal("reader ran for skipped receipt")
+	default:
+	}
+
+	for _, tc := range []struct {
+		args map[string]any
+		want string
+	}{
+		{map[string]any{"filename": "x.png", "content": file, "date": "11/2026"}, "receipt.date_invalid"},
+		{map[string]any{"filename": "x.png", "content": file, "total": -10}, `"max":"100000"`},
+		{map[string]any{"filename": "x.png", "content": file, "total": 100001}, `"max":"100000"`},
+		{map[string]any{"filename": "x.png", "content": file, "total": 500, "mealPrice": -1}, "receipt.meal_price_negative"},
+		{map[string]any{"filename": "x.png", "content": file, "total": 500, "mealPrice": 600}, "receipt.meal_price"},
+		{map[string]any{"filename": "x.png", "content": file, "merchant": strings.Repeat("ä", 201)}, "receipt.merchant_too_long"},
+	} {
+		if text, isErr := call(t, sess, "upload_receipt", tc.args); !isErr || !strings.Contains(text, tc.want) {
+			t.Errorf("upload %v = (%v) %s, want %s", tc.args, isErr, text, tc.want)
+		}
+	}
+
+	text, isErr = call(t, sess, "update_receipt", map[string]any{"id": r.ID, "merchant": "Edeka"})
+	if isErr || json.Unmarshal([]byte(text), &r) != nil || r.Merchant != "Edeka" || r.Date != "2026-11-05" || r.Total != 1250 || r.MealPrice != 890 || r.Note != "Salat" {
+		t.Fatalf("update_receipt = %s", text)
+	}
+	if text, isErr := call(t, sess, "update_receipt", map[string]any{"id": r.ID, "mealPrice": 1300}); !isErr || !strings.Contains(text, "receipt.meal_price") {
+		t.Errorf("invalid merged mealPrice = %s", text)
+	}
+	if text, isErr := call(t, sess, "update_receipt", map[string]any{"id": r.ID + 999, "merchant": "X"}); !isErr || !strings.Contains(text, "not_found") {
+		t.Errorf("unknown id update = %s", text)
+	}
+
+	if st := owner.do("POST", fmt.Sprintf("/api/receipts/%d/check", r.ID), map[string]any{"date": "2026-11-05", "total": 1250, "mealPrice": 890, "merchant": "Edeka", "note": "Salat"}, nil); st != 200 {
+		t.Fatalf("check receipt: %d", st)
+	}
+	if text, isErr := call(t, sess, "update_receipt", map[string]any{"id": r.ID, "merchant": "Aldi"}); !isErr || !strings.Contains(text, "receipt.checked") {
+		t.Fatalf("update checked receipt = (%v) %s", isErr, text)
 	}
 }
