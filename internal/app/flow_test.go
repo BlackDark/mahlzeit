@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -297,5 +298,61 @@ func TestLongFilenameKeepsWholeCharacters(t *testing.T) {
 	r := must(a.Import(context.Background(), u, "upload", "a"+strings.Repeat("ä", 150)+".png", receiptImage(162), "", nil))
 	if r.Filename != "a"+strings.Repeat("ä", 119) {
 		t.Fatalf("filename = %q", r.Filename)
+	}
+}
+
+func receiptPDF(headerVersion, catalogVersion string) []byte {
+	var buf bytes.Buffer
+	fmt.Fprintf(&buf, "%%PDF-%s\n", headerVersion)
+	var offsets []int
+	writeObj := func(id int, body string) {
+		offsets = append(offsets, buf.Len())
+		fmt.Fprintf(&buf, "%d 0 obj\n%s\nendobj\n", id, body)
+	}
+	ver := ""
+	if catalogVersion != "" {
+		ver = " /Version /" + catalogVersion
+	}
+	writeObj(1, fmt.Sprintf("<< /Type /Catalog%s /Pages 2 0 R >>", ver))
+	writeObj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>")
+	writeObj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> >>")
+	xref := buf.Len()
+	fmt.Fprintf(&buf, "xref\n0 4\n0000000000 65535 f \n")
+	for _, off := range offsets {
+		fmt.Fprintf(&buf, "%010d 00000 n \n", off)
+	}
+	fmt.Fprintf(&buf, "trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", xref)
+	return buf.Bytes()
+}
+
+func TestCloseMonthWithPDFReceipts(t *testing.T) {
+	cases := []struct {
+		name           string
+		pdfs           [][]byte
+		wantReportPref string
+	}{
+		{"pdf 1.7", [][]byte{receiptPDF("1.7", "")}, "%PDF-1.7"},
+		{"pdf 2.0 header", [][]byte{receiptPDF("2.0", "")}, "%PDF-2.0"},
+		{"pdf 1.7 with 2.0 catalog", [][]byte{receiptPDF("1.7", "2.0")}, "%PDF-2.0"},
+		{"mixed 1.7 and 2.0", [][]byte{receiptPDF("1.7", ""), receiptPDF("2.0", "")}, "%PDF-2.0"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			a, u := newTestApp(t, nil)
+			must(a.SaveSettings(ctx, u, Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "A"}))
+			for i, data := range tc.pdfs {
+				r := must(a.Import(ctx, u, "upload", fmt.Sprintf("bon-%d.pdf", i+1), data, "", nil))
+				if r.Mime != "application/pdf" || r.Pages != 1 {
+					t.Fatalf("import[%d] = %+v", i, r)
+				}
+				must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: fmt.Sprintf("2026-10-%02d", 5+i), Total: 850, Merchant: "REWE"}))
+			}
+			m := must(a.CloseMonth(ctx, u, "2026-10"))
+			pdf, _ := must2(a.ReportFile(ctx, u, m.Reports[0].ID))
+			if !bytes.HasPrefix(pdf, []byte(tc.wantReportPref)) {
+				t.Fatalf("report prefix = %q, want %q", pdf[:min(len(pdf), 16)], tc.wantReportPref)
+			}
+		})
 	}
 }

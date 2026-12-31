@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -23,7 +24,9 @@ type Typst struct {
 const compileTimeout = 60 * time.Second
 
 // render compiles main.typ among files and returns the output: the whole
-// document as "pdf", or its first page as "png" at ppi.
+// document as "pdf", or its first page as "png" at ppi. Typst defaults to PDF
+// 1.7 and rejects embedded PDF 2.0 inputs (header or catalog /Version), so PDF
+// builds retry once at 2.0 on that error.
 func (t *Typst) render(ctx context.Context, files map[string][]byte, format string, ppi int) ([]byte, error) {
 	dir, err := os.MkdirTemp("", "typst-*")
 	if err != nil {
@@ -36,13 +39,22 @@ func (t *Typst) render(ctx context.Context, files map[string][]byte, format stri
 		}
 	}
 	out := filepath.Join(dir, "out."+format)
-	if err := t.compile(ctx, dir, out, format, ppi); err != nil {
+	err = t.compile(ctx, dir, out, format, ppi, "")
+	if format == "pdf" && isPDFVersionTooHigh(err) {
+		err = t.compile(ctx, dir, out, format, ppi, "2.0")
+	}
+	if err != nil {
 		return nil, err
 	}
 	return os.ReadFile(out)
 }
 
-func (t *Typst) compile(ctx context.Context, dir, out, format string, ppi int) error {
+func isPDFVersionTooHigh(err error) bool {
+	ce, ok := errors.AsType[*CompileError](err)
+	return ok && strings.Contains(ce.Output, "the version of the PDF is too high")
+}
+
+func (t *Typst) compile(ctx context.Context, dir, out, format string, ppi int, pdfStandard string) error {
 	ctx, cancel := context.WithTimeout(ctx, compileTimeout)
 	defer cancel()
 	args := []string{"compile", "--root", dir, "--format", format}
@@ -51,6 +63,9 @@ func (t *Typst) compile(ctx context.Context, dir, out, format string, ppi int) e
 	}
 	if format == "png" {
 		args = append(args, "--ppi", strconv.Itoa(ppi), "--pages", "1")
+	}
+	if pdfStandard != "" {
+		args = append(args, "--pdf-standard", pdfStandard)
 	}
 	args = append(args, filepath.Join(dir, "main.typ"), out)
 	cmd := exec.CommandContext(ctx, t.Bin, args...)
