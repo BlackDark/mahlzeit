@@ -42,7 +42,7 @@ var receiptExts = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".p
 type target interface {
 	Account(ctx context.Context) (*app.User, error)
 	FileImported(ctx context.Context, u *app.User, data []byte) (bool, error)
-	Import(ctx context.Context, u *app.User, source, filename string, data []byte, note string, mail *app.MailMeta) (*app.Receipt, error)
+	Import(ctx context.Context, u *app.User, source, filename string, data []byte, opts app.ImportOptions) (*app.Receipt, error)
 	Record(ctx context.Context, u *app.User, e app.LogEntry)
 }
 
@@ -233,7 +233,7 @@ func importFile(ctx context.Context, cfg Config, f folder, t target, u *app.User
 		}
 		return "", err
 	}
-	_, err = t.Import(ctx, u, "folder", fi.Name, data, "", nil)
+	_, err = t.Import(ctx, u, "folder", fi.Name, data, app.ImportOptions{})
 	if invalid, ok := errors.AsType[*app.Error](err); ok {
 		// The detected type tells e.g. a HEIC photo with a .jpeg name apart
 		// from a broken file; the content itself is never logged.

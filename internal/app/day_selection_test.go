@@ -12,8 +12,8 @@ import (
 func TestManualReceiptSelectionAndModes(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
-	high := must(a.Import(ctx, u, "upload", "high.png", receiptImage(101), "", nil))
-	low := must(a.Import(ctx, u, "upload", "low.png", receiptImage(102), "", nil))
+	high := must(a.Import(ctx, u, "upload", "high.png", receiptImage(101), ImportOptions{}))
+	low := must(a.Import(ctx, u, "upload", "low.png", receiptImage(102), ImportOptions{}))
 	must(a.CheckReceipt(ctx, u, high.ID, ReceiptInput{Date: "2026-10-05", Total: 900}))
 	must(a.CheckReceipt(ctx, u, low.ID, ReceiptInput{Date: "2026-10-05", Total: 320}))
 	m := must(a.SetSelectedReceipt(ctx, u, "2026-10-05", low.ID))
@@ -48,7 +48,7 @@ func TestIneligibleReceiptSelectionReturnsToAutomatic(t *testing.T) {
 			a, u := newTestApp(t, nil)
 			var ids []int64
 			for i, total := range []money.Cents{900, 320} {
-				r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(uint8(110+i)), "", nil))
+				r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(uint8(110+i)), ImportOptions{}))
 				must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: total}))
 				ids = append(ids, r.ID)
 			}
@@ -76,7 +76,7 @@ func TestIneligibleReceiptSelectionReturnsToAutomatic(t *testing.T) {
 func TestReceiptSelectionRejectsIneligibleReceipts(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(120), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(120), ImportOptions{}))
 	if _, err := a.SetSelectedReceipt(ctx, u, "2026-10-05", r.ID); err == nil {
 		t.Fatal("selected pending receipt")
 	}
@@ -102,7 +102,7 @@ func TestClosedMonthKeepsManualReceiptSelection(t *testing.T) {
 	a, u := newTestApp(t, nil)
 	var ids []int64
 	for i, total := range []money.Cents{900, 320} {
-		r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(uint8(130+i)), "", nil))
+		r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(uint8(130+i)), ImportOptions{}))
 		must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: total}))
 		ids = append(ids, r.ID)
 	}

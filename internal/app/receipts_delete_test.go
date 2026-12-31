@@ -17,7 +17,7 @@ import (
 func TestDeleteCheckedReceiptNeverArchived(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
-	r := must(a.Import(ctx, u, "upload", "wrong.png", receiptImage(70), "", nil))
+	r := must(a.Import(ctx, u, "upload", "wrong.png", receiptImage(70), ImportOptions{}))
 	r = must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: 500}))
 	if err := a.DeleteReceipt(ctx, u, r.ID); err != nil {
 		t.Fatalf("delete checked receipt never archived: %v", err)
@@ -25,7 +25,7 @@ func TestDeleteCheckedReceiptNeverArchived(t *testing.T) {
 	if _, err := a.GetReceipt(ctx, u, r.ID); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("deleted receipt: %v", err)
 	}
-	next := must(a.Import(ctx, u, "upload", "next.png", receiptImage(71), "", nil))
+	next := must(a.Import(ctx, u, "upload", "next.png", receiptImage(71), ImportOptions{}))
 	next = must(a.CheckReceipt(ctx, u, next.ID, ReceiptInput{Date: "2026-10-06", Total: 600}))
 	if next.Number != "B-2026-0002" {
 		t.Fatalf("reused receipt number: %s", next.Number)
@@ -39,7 +39,7 @@ func TestArchivedReceiptsStayProtectedAfterReopening(t *testing.T) {
 	a, u := newTestApp(t, nil)
 	var ids []int64
 	for i, total := range []money.Cents{500, 900} {
-		r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(uint8(80+i)), "", nil))
+		r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(uint8(80+i)), ImportOptions{}))
 		must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: total}))
 		ids = append(ids, r.ID)
 	}
@@ -76,7 +76,7 @@ func TestArchivedReceiptsStayProtectedAfterReopening(t *testing.T) {
 func TestDeleteReceiptRequiresOwnership(t *testing.T) {
 	ctx := context.Background()
 	a, u := newTestApp(t, nil)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(91), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(91), ImportOptions{}))
 	other := &User{ID: u.ID + 1, EmployeeID: u.EmployeeID + 1}
 	if err := a.DeleteReceipt(ctx, other, r.ID); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("delete someone else's receipt: %v", err)
@@ -116,7 +116,7 @@ func TestReceiptNumbersContinueAfterUpgradingAndDeleting(t *testing.T) {
 	if err := a.DeleteReceipt(ctx, u, 1); err != nil {
 		t.Fatal(err)
 	}
-	next := must(a.Import(ctx, u, "upload", "next.png", receiptImage(93), "", nil))
+	next := must(a.Import(ctx, u, "upload", "next.png", receiptImage(93), ImportOptions{}))
 	next = must(a.CheckReceipt(ctx, u, next.ID, ReceiptInput{Date: "2026-10-06", Total: 600}))
 	if next.Number != "B-2026-0008" {
 		t.Fatalf("reused pre-upgrade receipt number: %s", next.Number)

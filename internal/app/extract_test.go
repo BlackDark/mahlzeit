@@ -83,8 +83,8 @@ func TestReadingStatusAndSerialQueue(t *testing.T) {
 	ctx := context.Background()
 	reader := &controlledReader{calls: make(chan readingCall, 4)}
 	a, u := newTestApp(t, reader)
-	first := must(a.Import(ctx, u, "upload", "first.png", receiptImage(141), "", nil))
-	second := must(a.Import(ctx, u, "upload", "second.png", receiptImage(142), "", nil))
+	first := must(a.Import(ctx, u, "upload", "first.png", receiptImage(141), ImportOptions{}))
+	second := must(a.Import(ctx, u, "upload", "second.png", receiptImage(142), ImportOptions{}))
 	runReader(t, a)
 	runReader(t, a) // A duplicate start must not create another worker.
 	call := nextReading(t, reader)
@@ -119,7 +119,7 @@ func TestDurableQueueProcessesMoreThan256Receipts(t *testing.T) {
 	ctx := context.Background()
 	reader := &countingReader{}
 	a, u := newTestApp(t, reader)
-	first := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(143), "", nil))
+	first := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(143), ImportOptions{}))
 	// A batch fixture shares a validated original to avoid 300 redundant Typst
 	// renders. Only public receipt state and reader calls are asserted below.
 	if _, err := a.DB.ExecContext(ctx, `WITH RECURSIVE copies(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM copies WHERE n<300)
@@ -145,7 +145,7 @@ func TestFailedReadingRetriesOnceAndPreservesUserInput(t *testing.T) {
 	ctx := context.Background()
 	reader := &controlledReader{calls: make(chan readingCall, 4)}
 	a, u := newTestApp(t, reader)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(144), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(144), ImportOptions{}))
 	runReader(t, a)
 	nextReading(t, reader).result <- readingResult{err: errors.New("provider unavailable")}
 	r = waitExtraction(t, a, u, r.ID, "failed")
@@ -190,7 +190,7 @@ func TestMissingOriginalFailsInsteadOfRemainingQueued(t *testing.T) {
 	ctx := context.Background()
 	reader := &countingReader{}
 	a, u := newTestApp(t, reader)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(145), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(145), ImportOptions{}))
 	// Simulate an unavailable stored original at the filesystem boundary.
 	entries, err := filepath.Glob(filepath.Join(a.Cfg.DataDir, "files", "*", "*"))
 	if err != nil {
@@ -212,7 +212,7 @@ func TestCancellationAndRestartRecoverUnfinishedReading(t *testing.T) {
 	ctx := context.Background()
 	reader := &controlledReader{calls: make(chan readingCall, 4)}
 	a, u := newTestApp(t, reader)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(146), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(146), ImportOptions{}))
 	cancel := runReader(t, a)
 	nextReading(t, reader)
 	cancel()
@@ -231,13 +231,13 @@ func TestDeletedReceiptCannotOverwriteReusedIDOrCreateReadingLog(t *testing.T) {
 	ctx := context.Background()
 	reader := &controlledReader{calls: make(chan readingCall, 4)}
 	a, u := newTestApp(t, reader)
-	old := must(a.Import(ctx, u, "upload", "old.png", receiptImage(147), "", nil))
+	old := must(a.Import(ctx, u, "upload", "old.png", receiptImage(147), ImportOptions{}))
 	runReader(t, a)
 	call := nextReading(t, reader)
 	if err := a.DeleteReceipt(ctx, u, old.ID); err != nil {
 		t.Fatal(err)
 	}
-	replacement := must(a.Import(ctx, u, "upload", "new.png", receiptImage(148), "", nil))
+	replacement := must(a.Import(ctx, u, "upload", "new.png", receiptImage(148), ImportOptions{}))
 	if replacement.ID != old.ID {
 		t.Fatal("fixture did not reuse the deleted receipt ID")
 	}
@@ -260,7 +260,7 @@ func TestStartupRecoversClaimLeftByTerminatedProcess(t *testing.T) {
 	ctx := context.Background()
 	reader := &controlledReader{calls: make(chan readingCall, 2)}
 	a, u := newTestApp(t, reader)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(149), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(149), ImportOptions{}))
 	// Simulate a process terminated after durably claiming its receipt.
 	if _, err := a.DB.ExecContext(ctx, `UPDATE receipts SET extracting = 1 WHERE id = ?`, r.ID); err != nil {
 		t.Fatal(err)
@@ -278,7 +278,7 @@ func TestCheckingDuringReadingKeepsConfirmedValues(t *testing.T) {
 	ctx := context.Background()
 	reader := &controlledReader{calls: make(chan readingCall, 2)}
 	a, u := newTestApp(t, reader)
-	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(150), "", nil))
+	r := must(a.Import(ctx, u, "upload", "receipt.png", receiptImage(150), ImportOptions{}))
 	runReader(t, a)
 	call := nextReading(t, reader)
 	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-06", Total: 600, Merchant: "Confirmed"}))

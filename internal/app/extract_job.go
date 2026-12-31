@@ -72,9 +72,10 @@ func (a *App) finishExtraction(ctx context.Context, job extractionJob, ex Extrac
 		res, err := tx.ExecContext(ctx, `UPDATE receipts SET extraction = ?, extracting = 0, extraction_json = ?,
    date = CASE WHEN status = 'pending' AND date IS NULL AND ? <> '' THEN ? ELSE date END,
    total = CASE WHEN status = 'pending' AND total IS NULL AND ? > 0 THEN ? ELSE total END,
-   meal_price = CASE WHEN status = 'pending' AND total IS NULL AND ? > 0 THEN ? ELSE meal_price END,
+   meal_price = CASE WHEN status = 'pending' AND meal_price IS NULL AND ? > 0 AND ? <= COALESCE(total, ?) THEN ? ELSE meal_price END,
    merchant = CASE WHEN status = 'pending' AND merchant = '' THEN ? ELSE merchant END
-   WHERE id = ? AND storage_key = ? AND extraction = 'pending' AND extracting = 1`, state, string(b), ex.Date, ex.Date, ex.Total, ex.Total, ex.MealPrice, ex.MealPrice, ex.Merchant, job.id, job.key)
+   WHERE id = ? AND storage_key = ? AND extraction = 'pending' AND extracting = 1`,
+			state, string(b), ex.Date, ex.Date, ex.Total, ex.Total, ex.MealPrice, ex.MealPrice, ex.Total, ex.MealPrice, ex.Merchant, job.id, job.key)
 		if err != nil {
 			return err
 		}

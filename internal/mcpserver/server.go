@@ -29,7 +29,7 @@ const maxRequestBytes = 36 << 20
 // the details.
 const instructions = `Mahlzeit records meal receipts of one managing shareholder and computes the monthly meal allowance (Essenszuschuss) under German tax rules.
 Amounts are integer cents of EUR. Day lines carry rule IDs (R1–R9). Months are open, closed (archived as a PDF report) or paid.
-Receipts uploaded here start as pending. Checking receipts and closing months happen in the Mahlzeit web app; ask the user to do them there.`
+Receipts uploaded here start as pending; you can prefill fields on upload (AI reading is skipped only when skipExtraction is true or both date and total are provided) or update fields on pending receipts with update_receipt. Checking receipts and closing months happen in the Mahlzeit web app; ask the user to do them there.`
 
 // Handler serves MCP for the account, authenticated by an API token.
 func Handler(a *app.App, version string, log *slog.Logger) http.Handler {

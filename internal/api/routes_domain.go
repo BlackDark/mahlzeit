@@ -52,7 +52,7 @@ func (s *Server) registerReceipts(api huma.API) {
 	authed(s, api, huma.Operation{OperationID: "uploadReceipt", Method: http.MethodPost, Path: "/api/receipts", Tags: tags, DefaultStatus: 201, MaxBodyBytes: 26 << 20,
 		Summary: "Upload a receipt (JPEG, PNG or PDF); it starts as pending"},
 		func(ctx context.Context, u *app.User, in *uploadIn) (*body[*app.Receipt], error) {
-			return wrap(s.app.Import(ctx, u, "upload", in.Filename, in.RawBody, in.Note, nil))
+			return wrap(s.app.Import(ctx, u, "upload", in.Filename, in.RawBody, app.ImportOptions{ReceiptInput: app.ReceiptInput{Note: in.Note}}))
 		})
 	authed(s, api, huma.Operation{OperationID: "uploadReceiptData", Method: http.MethodPost, Path: "/api/receipts/data", Tags: tags, DefaultStatus: 201, MaxBodyBytes: 26 << 20,
 		Summary: "Upload a JSON data file (one receipt object or an array); all-or-nothing, entries start as pending data receipts"},

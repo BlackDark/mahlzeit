@@ -29,8 +29,8 @@ func TestReaderSuggestsMealPriceWhenSwitchedOn(t *testing.T) {
 		}
 		settings.ReadMealPrice = on
 		must(a.SaveSettings(ctx, u, settings))
-		untouched := must(a.Import(ctx, u, "upload", "a.png", receiptImage(1), "", nil))
-		edited := must(a.Import(ctx, u, "upload", "b.png", receiptImage(2), "", nil))
+		untouched := must(a.Import(ctx, u, "upload", "a.png", receiptImage(1), ImportOptions{}))
+		edited := must(a.Import(ctx, u, "upload", "b.png", receiptImage(2), ImportOptions{}))
 		must(a.UpdateReceipt(ctx, u, edited.ID, ReceiptInput{Total: 700}))
 		runReader(t, a)
 		untouched = waitExtraction(t, a, u, untouched.ID, "done")
@@ -55,7 +55,7 @@ func TestMonthCountsMealPrice(t *testing.T) {
 	settings := *must(a.GetSettings(ctx, u))
 	settings.CompanyName, settings.State, settings.TaxModel = "Muster GmbH", "BW", "A"
 	must(a.SaveSettings(ctx, u, settings))
-	r := must(a.Import(ctx, u, "upload", "a.png", receiptImage(1), "", nil))
+	r := must(a.Import(ctx, u, "upload", "a.png", receiptImage(1), ImportOptions{}))
 	if _, err := a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-09-01", Total: 800, MealPrice: 801}); err == nil {
 		t.Fatal("meal price above the total accepted")
 	}

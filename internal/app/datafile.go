@@ -19,8 +19,8 @@ import (
 const (
 	maxDataEntries    = 100
 	maxDataEntryBytes = 16 << 10
-	maxMerchantRunes  = 200
-	maxReceiptCents   = 100000 // same ceiling as ReceiptInput.Total
+	maxMerchantRunes  = MaxReceiptMerchant
+	maxReceiptCents   = int64(MaxReceiptTotal)
 )
 
 // EntryError says why one entry of a data file was rejected. Index is the

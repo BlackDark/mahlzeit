@@ -27,7 +27,7 @@ func TestListReceiptsFilters(t *testing.T) {
 	}
 	ids := make([]int64, len(specs))
 	for i, s := range specs {
-		r := must(a.Import(ctx, u, "upload", "r.png", receiptImage(uint8(150+i)), "", nil))
+		r := must(a.Import(ctx, u, "upload", "r.png", receiptImage(uint8(150+i)), ImportOptions{}))
 		ids[i] = r.ID
 		if s.check {
 			must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-10-05", Total: money.Cents(500 + i)}))

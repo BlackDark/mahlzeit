@@ -25,7 +25,7 @@
 
 ## Operations and integrations
 
-- **Agent access (MCP)**: personal API tokens let Claude or other MCP clients read months and receipts and upload new receipts for confirmation.
+- **Agent access (MCP)**: personal API tokens let Claude or other MCP clients read months and receipts, upload receipts (optionally prefilled and without AI reading), and update pending receipts for confirmation.
 - **Connection checks**: test AI (text-only ping/pong), IMAP (read-only) and WebDAV (folder listing) from Integrations, with provider, model, effort and timing info at a glance.
 - **Phone and desktop**: installable web app in German and English, dark theme by default, usable from 360 px wide.
 - **Self-hosted**: single Go binary + SQLite in one container (amd64/arm64), password or Pocket ID (OIDC) login. See [docs/OPERATIONS.md](OPERATIONS.md).

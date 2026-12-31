@@ -13,7 +13,7 @@ func TestMealChoiceFlow(t *testing.T) {
 	a, u := newTestApp(t, nil)
 	settings := Settings{CompanyName: "Muster GmbH", State: "BW", EmployeeName: "Max Muster", TaxModel: "A"}
 	must(a.SaveSettings(ctx, u, settings))
-	r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(1), "", nil))
+	r := must(a.Import(ctx, u, "upload", "bon.png", receiptImage(1), ImportOptions{}))
 	must(a.CheckReceipt(ctx, u, r.ID, ReceiptInput{Date: "2026-09-01", Total: 900, Merchant: "REWE"}))
 
 	var refused *Error

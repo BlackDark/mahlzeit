@@ -6,7 +6,9 @@ import (
 	"io"
 	"log/slog"
 	"slices"
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/blackdark/mahlzeit/internal/app"
 )
@@ -14,6 +16,7 @@ import (
 // fakeApp stores imports by content; failing contents return their error.
 type fakeApp struct {
 	stored    []string
+	notes     []string
 	lookupErr error
 	importErr map[string]error
 	onImport  func()
@@ -24,7 +27,7 @@ func (f *fakeApp) MailFileImported(_ context.Context, _ *app.User, _ string, dat
 	return slices.Contains(f.stored, string(data)), f.lookupErr
 }
 
-func (f *fakeApp) Import(_ context.Context, _ *app.User, _, _ string, data []byte, _ string, _ *app.MailMeta) (*app.Receipt, error) {
+func (f *fakeApp) Import(_ context.Context, _ *app.User, _, _ string, data []byte, opts app.ImportOptions) (*app.Receipt, error) {
 	if f.onImport != nil {
 		f.onImport()
 	}
@@ -32,6 +35,7 @@ func (f *fakeApp) Import(_ context.Context, _ *app.User, _, _ string, data []byt
 		return nil, err
 	}
 	f.stored = append(f.stored, string(data))
+	f.notes = append(f.notes, opts.Note)
 	return &app.Receipt{}, nil
 }
 
@@ -73,5 +77,21 @@ func TestImportMailKeepsMailOnShutdown(t *testing.T) {
 	f := &fakeApp{onImport: cancel, importErr: map[string]error{"a": app.Invalid("upload.unreadable", "unreadable")}}
 	if _, err := runImport(ctx, f); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancelled import: %v", err)
+	}
+}
+
+func TestImportMailTruncatesLongSubject(t *testing.T) {
+	f := &fakeApp{}
+	m := &Mail{
+		MessageID:   "m2",
+		From:        "max@example.com",
+		Subject:     strings.Repeat("ü", app.MaxReceiptNote+50),
+		Attachments: []Attachment{{Data: []byte("a")}},
+	}
+	if n, err := importMail(context.Background(), f, &app.User{}, Config{AllowedSenders: []string{m.From}}, m, slog.New(slog.NewTextHandler(io.Discard, nil))); err != nil || n != 1 {
+		t.Fatalf("importMail: %d %v", n, err)
+	}
+	if len(f.notes) != 1 || utf8.RuneCountInString(f.notes[0]) != app.MaxReceiptNote {
+		t.Fatalf("note rune len = %d, want %d", utf8.RuneCountInString(f.notes[0]), app.MaxReceiptNote)
 	}
 }
