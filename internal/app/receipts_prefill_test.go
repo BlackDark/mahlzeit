@@ -85,10 +85,30 @@ func TestImportPrefillAndSkipExtraction(t *testing.T) {
 	if totalOnly.Extraction != "queued" && totalOnly.Extraction != "processing" {
 		t.Fatalf("total-only extraction = %s", totalOnly.Extraction)
 	}
-	nextReading(t, reader).result <- readingResult{ex: Extraction{Date: "2026-11-07", Total: 999, Merchant: "Bäcker"}}
+	nextReading(t, reader).result <- readingResult{ex: Extraction{Date: "2026-11-07", Total: 999, MealPrice: 600, Merchant: "Bäcker"}}
 	totalOnly = waitExtraction(t, a, u, totalOnly.ID, "done")
-	if totalOnly.Date != "2026-11-07" || totalOnly.Total != 780 || totalOnly.Merchant != "Bäcker" {
+	if totalOnly.Date != "2026-11-07" || totalOnly.Total != 780 || totalOnly.MealPrice != 600 || totalOnly.Merchant != "Bäcker" {
 		t.Fatalf("total-only after extraction = %+v", totalOnly)
+	}
+
+	totalTooLowForMeal := must(a.Import(ctx, u, "upload", "total-low.png", receiptImage(180), ImportOptions{
+		ReceiptInput: ReceiptInput{Total: 780},
+		Via:          "mcp",
+	}))
+	nextReading(t, reader).result <- readingResult{ex: Extraction{Date: "2026-11-07", Total: 999, MealPrice: 850, Merchant: "Bäcker"}}
+	totalTooLowForMeal = waitExtraction(t, a, u, totalTooLowForMeal.ID, "done")
+	if totalTooLowForMeal.Total != 780 || totalTooLowForMeal.MealPrice != 0 {
+		t.Fatalf("total-only rejected mealPrice above total = %+v", totalTooLowForMeal)
+	}
+
+	totalAndMeal := must(a.Import(ctx, u, "upload", "total-meal.png", receiptImage(181), ImportOptions{
+		ReceiptInput: ReceiptInput{Total: 780, MealPrice: 500},
+		Via:          "mcp",
+	}))
+	nextReading(t, reader).result <- readingResult{ex: Extraction{Date: "2026-11-07", Total: 999, MealPrice: 600, Merchant: "Bäcker"}}
+	totalAndMeal = waitExtraction(t, a, u, totalAndMeal.ID, "done")
+	if totalAndMeal.Total != 780 || totalAndMeal.MealPrice != 500 {
+		t.Fatalf("prefilled mealPrice overwritten = %+v", totalAndMeal)
 	}
 
 	merchantOnly := must(a.Import(ctx, u, "upload", "merchant.png", receiptImage(178), ImportOptions{
