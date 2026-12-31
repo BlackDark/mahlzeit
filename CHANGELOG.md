@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.1](https://github.com/BlackDark/mahlzeit/compare/v0.16.0...v0.16.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **export:** export monthly reports with PDF 2.0 receipts ([#177](https://github.com/BlackDark/mahlzeit/issues/177)) ([a775d04](https://github.com/BlackDark/mahlzeit/commit/a775d04a8d98e4d195de68522823c68cd27ee61a))
+
+
+### Refactoring
+
+* **deps:** update dependency @tanstack/react-router to v1.172.0 ([#172](https://github.com/BlackDark/mahlzeit/issues/172)) ([e1e5586](https://github.com/BlackDark/mahlzeit/commit/e1e558632e4887ccc68cff744a4f645ee1a4eb7c))
+
 ## [0.16.0](https://github.com/BlackDark/mahlzeit/compare/v0.15.1...v0.16.0) (2026-12-26)
 
 
