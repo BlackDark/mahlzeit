@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.16.2](https://github.com/BlackDark/mahlzeit/compare/v0.16.1...v0.16.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/zitadel/oidc/v3 to v3.57.1 ([#184](https://github.com/BlackDark/mahlzeit/issues/184)) ([abc5366](https://github.com/BlackDark/mahlzeit/commit/abc53660d5d57218ec436e9f3d3c5c88cab59fc2))
+
+
+### Refactoring
+
+* **deps:** update dependency @tanstack/react-query to v5.109.0 ([#185](https://github.com/BlackDark/mahlzeit/issues/185)) ([15b0058](https://github.com/BlackDark/mahlzeit/commit/15b005806a51d06802c0fc026dfe688ffcfe5893))
+* **deps:** update dependency lucide-react to v1.97.0 ([#189](https://github.com/BlackDark/mahlzeit/issues/189)) ([3174d9b](https://github.com/BlackDark/mahlzeit/commit/3174d9b7e65099e2b059fbe28bc4c76ba9bd0ef3))
+
 ## [0.16.1](https://github.com/BlackDark/mahlzeit/compare/v0.16.0...v0.16.1) (2026-12-31)
 
 
